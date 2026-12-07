@@ -1,0 +1,145 @@
+// Onglet « DS » : un DS blanc d'1 h 30 par TD, avec chrono, corrigé masqué et auto-notation.
+import { h, rich, tex, store } from './ui.js';
+import { DOCS } from './data/exos.js';
+
+const DUREE = 90 * 60 * 1000;
+const fr = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+const pts = (x) => `${fr(x)} pt${x > 1 ? 's' : ''}`;
+
+/** Blocs d'énoncé et de correction → éléments. */
+export function dsBlocks(blocks) {
+  const out = [];
+  for (const b of blocks) {
+    if (b.p) out.push(h('p', { html: rich(b.p) }));
+    else if (b.f) out.push(h('div', { class: 'fbox' }, h('div', { html: tex(b.f, true) }), b.n ? h('small', { html: rich(b.n) }) : null));
+    else if (b.list) out.push(h('ul', {}, b.list.map((x) => h('li', { html: rich(x) }))));
+    else if (b.warn) out.push(h('div', { class: 'warn' }, h('b', {}, 'Piège'), h('span', { html: rich(b.warn) })));
+    else if (b.svg) out.push(h('figure', { class: 'ds-fig' }, h('div', { class: 'ds-svg', html: b.svg }), b.cap ? h('figcaption', { html: rich(b.cap) }) : null));
+    else if (b.fig) {
+      const [doc, page] = b.fig, d = DOCS[doc], [y0, y1] = b.crop || [0, 1];
+      // Recadrage : la boîte a le rapport de la bande voulue, l'image est décalée vers le haut.
+      const img = h('img', { src: `exos/${doc}/${page}.webp`, loading: 'lazy', decoding: 'async', alt: b.cap || `${d.t}, page ${page}`, style: { top: `${(-y0 / (y1 - y0)) * 100}%` } });
+      out.push(h('figure', { class: 'ds-fig' }, h('div', { class: 'ds-crop', style: { aspectRatio: `1 / ${(d.r * (y1 - y0)).toFixed(4)}` } }, img), b.cap ? h('figcaption', { html: rich(b.cap) }) : null));
+    }
+  }
+  return out;
+}
+
+const VERDICTS = [
+  [14, 'TD maîtrisé', 'Tu peux passer au suivant. Garde les questions ratées pour une relecture la veille.'],
+  [10, 'Presque', "Les bases sont là mais c'est fragile. Refais les questions ratées demain, sans le corrigé."],
+  [0, 'À reprendre', 'Relis le résumé, refais les exos clés du TD, puis retente ce DS dans quelques jours.'],
+];
+
+export function mountDS(root, list, { key }) {
+  let idx = Math.min(list.length - 1, Math.max(0, store.get('ds:pick:' + key) ?? 0)), cor = false, timer = 0, watch = null;
+  const wrap = h('div', { class: 'ds col' });
+  root.append(wrap);
+  const stop = () => { clearInterval(timer); timer = 0; };
+  const unwatch = () => { watch?.disconnect(); watch = null; };
+
+  const draw = (top) => {
+    stop();
+    const d = list[idx], sk = 'ds:' + d.id, st = store.get(sk, {}) || {};
+    st.marks ||= {};
+    const save = () => store.set(sk, st);
+    const all = d.exos.flatMap((e, i) => e.q.map((q, j) => ({ id: `${i}.${j}`, pts: q.pts, exo: i })));
+    const total = all.reduce((s, q) => s + q.pts, 0);
+
+    // ---- Chrono
+    const clock = h('div', { class: 'ds-clock num', role: 'timer' }), go = h('button', { type: 'button', class: 'btn solid' }), reset = h('button', { type: 'button', class: 'btn' }, 'Remettre à zéro');
+    // Chrono flottant : reste visible en haut quand le grand chrono sort de l'écran.
+    const mClock = h('span', { class: 'num' }), mGo = h('button', { type: 'button', 'aria-label': 'Pause ou reprise du chrono' });
+    const mini = h('div', { class: 'ds-mini', hidden: true }, h('div', { class: 'ds-mini-in', role: 'timer' }, mClock, mGo));
+    const left = () => (st.end ? Math.max(0, st.end - Date.now()) : st.left ?? DUREE);
+    const tick = () => {
+      const ms = left(), s = Math.ceil(ms / 1000);
+      clock.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      clock.classList.toggle('run', !!st.end && ms > 0);
+      clock.classList.toggle('over', ms === 0);
+      go.textContent = ms === 0 ? 'Temps écoulé' : st.end ? 'Pause' : ms < DUREE ? 'Reprendre' : 'Lancer le chrono';
+      go.disabled = ms === 0;
+      mClock.textContent = clock.textContent;
+      mini.classList.toggle('run', !!st.end && ms > 0); mini.classList.toggle('over', ms === 0);
+      mGo.textContent = st.end ? 'Pause' : ms < DUREE ? 'Reprendre' : 'Lancer'; mGo.hidden = ms === 0;
+      reset.hidden = ms === DUREE && !st.end;
+      if (ms === 0 && st.end) { st.end = null; st.left = 0; save(); stop(); }
+    };
+    go.onclick = () => {
+      if (st.end) { st.left = left(); st.end = null; stop(); } else { st.end = Date.now() + left(); st.left = null; timer = setInterval(tick, 500); }
+      save(); tick();
+    };
+    mGo.onclick = () => go.click();
+    watch?.disconnect();
+    watch = new IntersectionObserver(([e]) => { mini.hidden = e.isIntersecting; }, { root: root.closest('.scroll') || null });
+    watch.observe(clock);
+    reset.onclick = () => { st.end = null; st.left = null; save(); stop(); tick(); };
+    if (st.end) timer = setInterval(tick, 500);
+    tick();
+
+    // ---- Note
+    const scoreBox = h('div', { class: 'card ds-score' });
+    const score = () => {
+      const done = all.filter((q) => st.marks[q.id] != null), got = done.reduce((s, q) => s + st.marks[q.id], 0);
+      const kids = [h('div', { class: 'ds-note' }, h('span', { class: 'num big' }, fr(got)), h('span', { class: 'num' }, ` / ${fr(total)}`), h('span', { class: 'ds-left' }, done.length === all.length ? 'toutes les questions sont notées' : `${done.length} question${done.length > 1 ? 's' : ''} notée${done.length > 1 ? 's' : ''} sur ${all.length}`))];
+      kids.push(h('div', { class: 'ds-bars' }, d.exos.map((e, i) => {
+        const qs = all.filter((q) => q.exo === i), p = qs.reduce((s, q) => s + q.pts, 0), g = qs.reduce((s, q) => s + (st.marks[q.id] ?? 0), 0), seen = qs.some((q) => st.marks[q.id] != null);
+        return h('div', { class: 'ds-bar' }, h('span', {}, `Exercice ${i + 1}`), h('i', {}, h('b', { style: { width: `${(g / p) * 100}%` } })), h('span', { class: 'num' }, seen ? `${fr(g)} / ${fr(p)}` : `sur ${fr(p)}`));
+      })));
+      if (done.length === all.length) {
+        const [, t, msg] = VERDICTS.find(([min]) => got / total * 20 >= min);
+        kids.push(h('div', { class: 'ds-verdict' }, h('b', {}, t), h('span', {}, msg)));
+        const weak = d.exos.map((e, i) => ({ e, i, r: all.filter((q) => q.exo === i).reduce((s, q) => s + st.marks[q.id], 0) / all.filter((q) => q.exo === i).reduce((s, q) => s + q.pts, 0) })).filter((x) => x.r < 0.5);
+        if (weak.length) kids.push(h('p', { class: 'ds-weak' }, `À retravailler en priorité : ${weak.map((x) => `exercice ${x.i + 1} (${x.e.t})`).join(', ')}.`));
+      } else if (!done.length) kids.push(h('p', { class: 'ds-weak' }, 'Passe en mode Corrigé une fois le DS terminé, puis note chaque question : la note et le verdict apparaissent ici.'));
+      if (done.length) kids.push(h('button', { type: 'button', class: 'btn', onclick: () => { st.marks = {}; save(); draw(false); } }, 'Effacer ma notation'));
+      scoreBox.replaceChildren(...kids);
+    };
+
+    // ---- Sujet
+    const exos = d.exos.map((e, i) => {
+      const p = e.q.reduce((s, q) => s + q.pts, 0);
+      return h('section', { class: 'card ds-exo' },
+        h('header', {}, h('div', {}, h('div', { class: 'eyebrow' }, `Exercice ${i + 1}`), h('h3', { html: rich(e.t) })), h('span', { class: 'chip num' }, pts(p))),
+        h('p', { class: 'ds-from', html: rich(e.from) }),
+        ...dsBlocks(e.enonce),
+        h('ol', { class: 'ds-q' }, e.q.map((q, j) => {
+          const id = `${i}.${j}`;
+          const rate = (v) => { st.marks[id] = st.marks[id] === v ? null : v; if (st.marks[id] == null) delete st.marks[id]; save(); draw(false); };
+          const opts = q.pts > 0.5 ? [[0, 'Raté'], [q.pts / 2, 'À moitié'], [q.pts, 'Réussi']] : [[0, 'Raté'], [q.pts, 'Réussi']];
+          return h('li', {},
+            h('div', { class: 'ds-ql' }, h('div', { html: rich(q.q) }), h('span', { class: 'ds-pts num' }, pts(q.pts))),
+            cor ? h('div', { class: 'ds-corr' },
+              h('b', {}, 'Correction'), ...dsBlocks(q.corr),
+              h('p', { class: 'ds-crit', html: '<b>Barème.</b> ' + rich(q.crit) }),
+              h('div', { class: 'ds-rate', role: 'group', 'aria-label': `Ma note pour la question ${j + 1}` }, h('span', {}, 'Ma copie :'), opts.map(([v, t]) => h('button', { type: 'button', class: 'pick' + (st.marks[id] === v ? ' on' : ''), 'aria-pressed': String(st.marks[id] === v), onclick: () => rate(v) }, `${t} · ${fr(v)}`)))) : null);
+        })));
+    });
+
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Sujet ou corrigé' }, [[false, 'Sujet'], [true, 'Corrigé']].map(([v, t]) => h('button', { type: 'button', class: v === cor ? 'on' : '', 'aria-pressed': String(v === cor), onclick: () => { if (cor !== v) { cor = v; draw(false); } } }, t)));
+    wrap.replaceChildren(...[
+      mini,
+      list.length > 1 ? h('div', { class: 'rd-picks' }, list.map((x, i) => h('button', { type: 'button', class: 'pick' + (i === idx ? ' on' : ''), onclick: () => { idx = i; cor = false; store.set('ds:pick:' + key, i); draw(true); } }, x.td))) : null,
+      h('div', { class: 'card ds-head' },
+        h('div', { class: 'ds-ttl' },
+          h('div', { class: 'eyebrow' }, `DS blanc · ${d.td}`),
+          h('h2', { html: rich(d.title) }),
+          h('p', { html: rich(d.intro) }),
+          h('div', { class: 'ds-chips' }, h('span', { class: 'chip' }, '1 h 30'), h('span', { class: 'chip' }, `${fr(total)} points`), h('span', { class: 'chip' }, `${d.exos.length} exercices`), h('span', { class: 'chip' }, d.calc ? 'Calculatrice autorisée' : 'Sans calculatrice'), h('span', { class: 'chip' }, 'Sans document'))),
+        h('div', { class: 'ds-timer' }, clock, h('div', { class: 'ds-tbtn' }, go, reset))),
+      h('div', { class: 'ds-mode' }, seg, h('span', {}, cor ? 'Note chaque question avec le barème : sois aussi sévère qu\'un correcteur.' : 'Fais-le sur feuille, en conditions réelles. Le corrigé reste caché tant que tu ne le demandes pas.')),
+      ...exos,
+      scoreBox].filter(Boolean));
+    score();
+    if (top) root.closest('.scroll')?.scrollTo({ top: 0 });
+  };
+  draw(false);
+  return () => { stop(); unwatch(); };
+}
+
+/** Dernière note enregistrée pour un DS, ou null. */
+export function dsScore(d) {
+  const m = (store.get('ds:' + d.id, {}) || {}).marks || {}, n = d.exos.reduce((s, e) => s + e.q.length, 0);
+  const v = Object.values(m);
+  return v.length === n && n ? v.reduce((s, x) => s + x, 0) : null;
+}

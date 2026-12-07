@@ -1,0 +1,155 @@
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Atelier Électromagnétisme</h1>
+      <p>ING2 · Électromagnétisme 1 · Ch. 0 à 4, TD 0 à 5</p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="t-symetries" data-tab="symetries" aria-selected="true">Simulateur 3D</button>
+      <button role="tab" id="t-coordonnees" data-tab="coordonnees" aria-selected="false">Coordonnées &amp; dτ</button>
+      <button role="tab" id="t-charges" data-tab="charges" aria-selected="false">Calculs de charges</button>
+      <button role="tab" id="t-champ" data-tab="champ" aria-selected="false">Champ E(r)</button>
+      <span class="tgrp" aria-hidden="true">Conducteurs</span>
+      <button role="tab" id="t-conducteurs" data-tab="conducteurs" aria-selected="false">Équilibre</button>
+      <button role="tab" id="t-condensateurs" data-tab="condensateurs" aria-selected="false">Condensateurs</button>
+      <span class="tgrp" aria-hidden="true">Magnétisme</span>
+      <button role="tab" id="t-symb" data-tab="symb" aria-selected="false">Symétries de B</button>
+      <button role="tab" id="t-biot" data-tab="biot" aria-selected="false">Biot et Savart</button>
+      <button role="tab" id="t-ampere" data-tab="ampere" aria-selected="false">Ampère</button>
+      <button role="tab" id="t-hall" data-tab="hall" aria-selected="false">Hall et Lorentz</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== SIMULATEUR ===================== -->
+  <section class="wrap" id="p-symetries" role="tabpanel" aria-labelledby="t-symetries">
+    <div class="card simbar">
+      <div class="simbar-main">
+        <label class="ctl"><span class="cl">Distribution de charges</span><select id="symDist"></select></label>
+        <p class="note" id="symSrc"></p>
+      </div>
+      <div class="ctrls" id="symParams"></div>
+    </div>
+    <div class="grid">
+      <div class="stage">
+        <div class="viewport" id="symView">
+          <div class="mread" id="mRead"></div>
+          <div class="hint">attraper M pour le déplacer · glisser le fond : tourner · molette / pincer : zoom</div>
+        </div>
+        <div class="legend">
+          <span><i class="sw pos"></i>charges &gt; 0</span>
+          <span><i class="sw neg"></i>charges &lt; 0</span>
+          <span><i class="sw S"></i>plan de symétrie</span>
+          <span><i class="sw AS"></i>plan d'antisymétrie</span>
+          <span><i class="sw N"></i>ni l'un ni l'autre</span>
+          <span><i class="sw g"></i>surface de Gauss</span>
+          <span><i class="sw e"></i>E(M)</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <div class="mhead">
+            <p class="eyebrow" style="margin:0">Point M et repère</p>
+            <div class="seg" id="sysSeg" role="group" aria-label="Repère">
+              <button type="button" data-v="cart">Cartésien</button>
+              <button type="button" data-v="cyl">Cylindrique</button>
+              <button type="button" data-v="sph">Sphérique</button>
+            </div>
+          </div>
+          <div class="ctrls" id="symM" style="margin-top:12px"></div>
+          <div class="toggles" style="margin-top:12px">
+            <label><input type="checkbox" id="tgE" checked>Vecteur E(M)</label>
+            <label><input type="checkbox" id="tgBasis" checked>Base locale en M</label>
+          </div>
+          <div class="presets" id="presets"></div>
+        </div>
+        <nav class="stepper" id="stepper" aria-label="Étapes de la méthode">
+          <button type="button" data-s="1"><b>1</b>Repère</button>
+          <button type="button" data-s="2"><b>2</b>Symétries</button>
+          <button type="button" data-s="3"><b>3</b>Invariances</button>
+          <button type="button" data-s="4"><b>4</b>Gauss</button>
+        </nav>
+        <div class="card stepbody" id="stepBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COORDONNÉES ===================== -->
+  <section class="wrap" id="p-coordonnees" role="tabpanel" aria-labelledby="t-coordonnees" hidden>
+    <div class="grid">
+      <div class="stage">
+        <div class="viewport" id="coordView"><div class="hint">glisser : tourner · molette / pincer : zoom</div></div>
+        <p class="note" style="margin:0">Le bloc est l'élément de volume dτ construit à partir du point M. Les trois arêtes colorées sont les composantes de <span class="vec">dl</span> ; augmenter dθ ou dφ montre pourquoi on écrit r dθ et r sinθ dφ.</p>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <p class="eyebrow">Système de coordonnées</p>
+          <div class="seg" id="coordSys" role="group" aria-label="Système">
+            <button data-v="cart" aria-pressed="false">Cartésien</button>
+            <button data-v="cyl" aria-pressed="true">Cylindrique</button>
+            <button data-v="sph" aria-pressed="false">Sphérique</button>
+          </div>
+          <p class="eyebrow" style="margin-top:14px">Position de M</p>
+          <div class="ctrls" id="coordPos"></div>
+          <p class="eyebrow" style="margin-top:14px">Accroissements</p>
+          <div class="ctrls" id="coordInc"></div>
+          <div class="ctrls" style="margin-top:12px">
+            <label class="ctl"><span class="cl">Surface élémentaire mise en valeur</span><select id="coordFace"></select></label>
+          </div>
+        </div>
+        <div class="card"><dl class="formlist" id="coordForms"></dl></div>
+        <div class="card">
+          <p class="eyebrow">Approximation dτ contre volume exact du bloc</p>
+          <div class="stats" id="coordStats"></div>
+          <p class="note" id="coordNote" style="margin:10px 0 0"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CHARGES ===================== -->
+  <section class="wrap" id="p-charges" role="tabpanel" aria-labelledby="t-charges" hidden>
+    <div class="cgrid">
+      <div class="exlist" id="exList" aria-label="Exercices"></div>
+      <div class="panel" id="exDetail"></div>
+    </div>
+  </section>
+
+  <!-- ===================== CHAMP ===================== -->
+  <section class="wrap" id="p-champ" role="tabpanel" aria-labelledby="t-champ" hidden>
+    <div class="grid">
+      <div class="stage">
+        <div class="plotwrap" id="plotWrap">
+          <canvas id="plot" aria-label="Graphe du champ électrique"></canvas>
+          <div class="readout" id="readout" hidden></div>
+          <div class="plegend" id="plotLegend"></div>
+        </div>
+        <p class="note" style="margin:0" id="plotNote"></p>
+      </div>
+      <div class="panel">
+        <div class="card">
+          <p class="eyebrow">Distribution</p>
+          <div class="ctrls" style="grid-template-columns:minmax(0,1fr)">
+            <label class="ctl"><select id="plotDist" aria-label="Distribution"></select></label>
+          </div>
+          <p class="note" id="plotSrc" style="margin:6px 0 0"></p>
+          <div class="ctrls" id="plotParams" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <p class="eyebrow">Gauss, région par région</p>
+          <p id="plotGauss" style="margin:0"></p>
+          <div class="tablewrap"><table class="regions" id="plotRows"></table></div>
+          <p class="note" style="margin:10px 0 0">Survolez le graphe : la ligne de la région correspondante s'allume.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="p-conducteurs" role="tabpanel" aria-labelledby="t-conducteurs" hidden></section>
+  <section class="wrap" id="p-condensateurs" role="tabpanel" aria-labelledby="t-condensateurs" hidden></section>
+  <section class="wrap" id="p-symb" role="tabpanel" aria-labelledby="t-symb" hidden></section>
+  <section class="wrap" id="p-biot" role="tabpanel" aria-labelledby="t-biot" hidden></section>
+  <section class="wrap" id="p-ampere" role="tabpanel" aria-labelledby="t-ampere" hidden></section>
+  <section class="wrap" id="p-hall" role="tabpanel" aria-labelledby="t-hall" hidden></section>
+</main>
