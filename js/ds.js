@@ -128,7 +128,7 @@ export function mountDS(root, list, { key }) {
           h('p', { html: rich(d.intro) }),
           h('div', { class: 'ds-chips' }, h('span', { class: 'chip' }, dureeTxt), h('span', { class: 'chip' }, `${fr(total)} points`), h('span', { class: 'chip' }, `${d.exos.length} exercices`), h('span', { class: 'chip' }, d.calc ? 'Calculatrice autorisée' : 'Sans calculatrice'), h('span', { class: 'chip' }, 'Sans document'))),
         h('div', { class: 'ds-timer' }, clock, h('div', { class: 'ds-tbtn' }, go, reset))),
-      h('div', { class: 'ds-mode' }, seg, h('span', {}, cor ? 'Note chaque question avec le barème : sois aussi sévère qu\'un correcteur.' : 'Fais-le sur feuille, en conditions réelles. Le corrigé reste caché tant que tu ne le demandes pas.')),
+      h('div', { class: 'ds-mode' }, seg, h('span', {}, cor ? 'Note chaque question avec le barème : sois aussi sévère qu\'un correcteur.' : 'Fais-le sur feuille, en conditions réelles. Le corrigé reste caché tant que tu ne le demandes pas.'), h('button', { type: 'button', class: 'btn ds-print', onclick: () => window.print() }, 'Imprimer')),
       ...exos,
       scoreBox].filter(Boolean));
     score();
