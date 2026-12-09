@@ -25,6 +25,25 @@ export function dsBlocks(blocks) {
   return out;
 }
 
+// ---- Détail pas à pas d'une correction : un fichier par sujet, chargé seulement quand on ouvre le corrigé.
+const detCache = {};
+const loadDet = (id) => detCache[id] ||= import(`./data/ds-det/${id}.js`).then((m) => m.default[id] || {}, () => ({}));
+function mountDet(el, steps) {
+  let n = 0;
+  const draw = (focus) => {
+    if (!n) { el.replaceChildren(h('button', { type: 'button', class: 'btn det-open', onclick: () => { n = 1; draw(true); } }, 'Détail pas à pas', h('span', { class: 'num' }, `${steps.length} étapes`))); return; }
+    const items = steps.slice(0, n).map((s, i) => h('li', { class: 'det-step' }, h('div', { class: 'det-t' }, h('span', { class: 'num' }, String(i + 1)), h('b', { html: rich(s.t) })), h('div', { class: 'det-b' }, dsBlocks(s.b))));
+    el.replaceChildren(h('div', { class: 'det-h' }, h('b', {}, 'Détail pas à pas'), h('span', { class: 'num' }, `${n} / ${steps.length}`)),
+      h('ol', { class: 'det-list' }, items),
+      h('div', { class: 'det-nav' },
+        n < steps.length ? h('button', { type: 'button', class: 'btn solid', onclick: () => { n++; draw(true); } }, 'Étape suivante') : null,
+        n < steps.length ? h('button', { type: 'button', class: 'btn', onclick: () => { n = steps.length; draw(false); } }, 'Tout afficher') : null,
+        h('button', { type: 'button', class: 'btn', onclick: () => { n = 0; draw(false); } }, 'Replier')));
+    if (focus) items[n - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  draw(false);
+}
+
 const VERDICTS = [
   [14, 'TD maîtrisé', 'Tu peux passer au suivant. Garde les questions ratées pour une relecture la veille.'],
   [10, 'Presque', "Les bases sont là mais c'est fragile. Refais les questions ratées demain, sans le corrigé."],
@@ -112,6 +131,7 @@ export function mountDS(root, list, { key }) {
             h('div', { class: 'ds-ql' }, h('div', { html: rich(q.q) }), h('span', { class: 'ds-pts num' }, pts(q.pts))),
             cor ? h('div', { class: 'ds-corr' },
               h('b', {}, 'Correction'), ...dsBlocks(q.corr),
+              h('div', { class: 'ds-det', 'data-q': id, hidden: true }),
               h('p', { class: 'ds-crit', html: '<b>Barème.</b> ' + rich(q.crit) }),
               h('div', { class: 'ds-rate', role: 'group', 'aria-label': `Ma note pour la question ${j + 1}` }, h('span', {}, 'Ma copie :'), opts.map(([v, t]) => h('button', { type: 'button', class: 'pick' + (st.marks[id] === v ? ' on' : ''), 'aria-pressed': String(st.marks[id] === v), onclick: () => rate(v) }, `${t} · ${fr(v)}`)))) : null);
         })));
@@ -144,6 +164,7 @@ export function mountDS(root, list, { key }) {
       ...exos,
       scoreBox].filter(Boolean));
     score();
+    if (cor) loadDet(d.id).then((det) => wrap.querySelectorAll('.ds-det').forEach((el) => { const steps = det[el.dataset.q]; if (steps?.length && !el.firstChild) { el.hidden = false; mountDet(el, steps); } }));
     if (top) root.closest('.scroll')?.scrollTo({ top: 0 });
   };
   draw(false);
