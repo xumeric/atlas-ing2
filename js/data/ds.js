@@ -1,6 +1,7 @@
-// DS blancs (un par TD) et exos clés. Chaque lot vit dans son fichier.
+// DS blancs (un par TD, plus des sujets bis) et exos clés. Chaque lot vit dans son fichier.
 import emA from './ds/em-a.js';
 import emB from './ds/em-b.js';
+import emC from './ds/em-c.js';
 import elecA from './ds/elec-a.js';
 import elecB from './ds/elec-b.js';
 import elecC from './ds/elec-c.js';
@@ -9,7 +10,7 @@ import anA from './ds/an-a.js';
 import anB from './ds/an-b.js';
 import anC from './ds/an-c.js';
 
-export const DS = { ...emA, ...emB, ...elecA, ...elecB, ...elecC, ...elecD, ...anA, ...anB, ...anC };
+export const DS = { ...emA, ...emB, ...emC, ...elecA, ...elecB, ...elecC, ...elecD, ...anA, ...anB, ...anC };
 /** DS d'un chapitre, dans l'ordre des TD. */
 export const dsOf = (chapter) => Object.entries(DS).filter(([, d]) => d.chapter === chapter).map(([id, d]) => ({ id, ...d }));
 /** Tous les exos clés, avec leur document et leur TD. */
