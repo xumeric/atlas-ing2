@@ -15,6 +15,7 @@ export const SUBJECTS = [
       { id: 'em-5', num: 'Cours 5', title: 'Champ magnétique', cahier: A('FycqkbKt8VRu3Cqfd959cB') },
     ],
     links: [
+      { t: 'Sujets de synthèse : partiel blanc et spécial fil infini', u: '#em-sujets', k: 'Entraînement' },
       { t: 'Partiel blanc · Électromagnétisme', u: A('LBLfsvpxMEYDhwty7EhFsY'), k: 'Entraînement' },
       { t: 'Atelier : simulateurs et méthodes pas à pas', u: '#em-atelier', k: 'Atelier' },
     ],

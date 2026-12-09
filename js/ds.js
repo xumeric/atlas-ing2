@@ -2,7 +2,7 @@
 import { h, rich, tex, store } from './ui.js';
 import { DOCS } from './data/exos.js';
 
-const DUREE = 90 * 60 * 1000;
+const DUREE_DEF = 90;   // minutes, sauf si le sujet précise `duree`
 const fr = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
 const pts = (x) => `${fr(x)} pt${x > 1 ? 's' : ''}`;
 
@@ -41,6 +41,7 @@ export function mountDS(root, list, { key }) {
   const draw = (top) => {
     stop();
     const d = list[idx], sk = 'ds:' + d.id, st = store.get(sk, {}) || {};
+    const DUREE = (d.duree || DUREE_DEF) * 60 * 1000, dureeTxt = `${Math.floor(DUREE / 3600000)} h${DUREE % 3600000 ? ' ' + String(DUREE % 3600000 / 60000).padStart(2, '0') : ''}`;
     st.marks ||= {};
     const save = () => store.set(sk, st);
     const all = d.exos.flatMap((e, i) => e.q.map((q, j) => ({ id: `${i}.${j}`, pts: q.pts, exo: i })));
@@ -122,10 +123,10 @@ export function mountDS(root, list, { key }) {
       list.length > 1 ? h('div', { class: 'rd-picks' }, list.map((x, i) => h('button', { type: 'button', class: 'pick' + (i === idx ? ' on' : ''), onclick: () => { idx = i; cor = false; store.set('ds:pick:' + key, i); draw(true); } }, x.td))) : null,
       h('div', { class: 'card ds-head' },
         h('div', { class: 'ds-ttl' },
-          h('div', { class: 'eyebrow' }, `DS blanc · ${d.td}`),
+          h('div', { class: 'eyebrow' }, d.chapter.includes('-') ? `DS blanc · ${d.td}` : d.td),
           h('h2', { html: rich(d.title) }),
           h('p', { html: rich(d.intro) }),
-          h('div', { class: 'ds-chips' }, h('span', { class: 'chip' }, '1 h 30'), h('span', { class: 'chip' }, `${fr(total)} points`), h('span', { class: 'chip' }, `${d.exos.length} exercices`), h('span', { class: 'chip' }, d.calc ? 'Calculatrice autorisée' : 'Sans calculatrice'), h('span', { class: 'chip' }, 'Sans document'))),
+          h('div', { class: 'ds-chips' }, h('span', { class: 'chip' }, dureeTxt), h('span', { class: 'chip' }, `${fr(total)} points`), h('span', { class: 'chip' }, `${d.exos.length} exercices`), h('span', { class: 'chip' }, d.calc ? 'Calculatrice autorisée' : 'Sans calculatrice'), h('span', { class: 'chip' }, 'Sans document'))),
         h('div', { class: 'ds-timer' }, clock, h('div', { class: 'ds-tbtn' }, go, reset))),
       h('div', { class: 'ds-mode' }, seg, h('span', {}, cor ? 'Note chaque question avec le barème : sois aussi sévère qu\'un correcteur.' : 'Fais-le sur feuille, en conditions réelles. Le corrigé reste caché tant que tu ne le demandes pas.')),
       ...exos,
