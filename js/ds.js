@@ -117,9 +117,21 @@ export function mountDS(root, list, { key }) {
         })));
     });
 
+    // ---- En-tête d'examen, visible seulement à l'impression
+    const MAT = { em: 'Électromagnétisme', elec: "De l'atome à la puce", an: 'Analyse 3' };
+    const np = /^Partiel blanc(?: (\d+))?$/.exec(d.td);
+    const titre = np ? `Entraînement au partiel n° ${np[1] || 1}` : `Devoir surveillé d'entraînement · ${d.td}`;
+    const cut = d.intro.indexOf('Constantes pour tout le sujet');
+    const exam = h('div', { class: 'ds-exam' },
+      h('div', { class: 'ex-top' }, h('span', {}, `${MAT[d.id.split('-')[0]] || ''} · ING2 · Semestre 3`), h('span', {}, 'Année 2026-2027')),
+      h('div', { class: 'ex-box' }, h('b', {}, titre + (cor ? ' · Corrigé' : '')), h('span', {}, `Durée : ${dureeTxt}`)),
+      h('p', { class: 'ex-rules' }, `Documents non autorisés. ${d.calc ? 'Calculatrice autorisée.' : 'Calculatrice non autorisée.'} Téléphones et objets connectés interdits.`),
+      h('p', {}, `Le sujet comporte ${d.exos.length} exercices indépendants, notés sur ${fr(total)} points. Le barème est donné à titre indicatif. Toute réponse doit être justifiée ; la clarté de la rédaction est prise en compte.`),
+      cut >= 0 ? h('p', {}, h('b', {}, 'Données. '), h('span', { html: rich(d.intro.slice(cut)) })) : null);
     const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Sujet ou corrigé' }, [[false, 'Sujet'], [true, 'Corrigé']].map(([v, t]) => h('button', { type: 'button', class: v === cor ? 'on' : '', 'aria-pressed': String(v === cor), onclick: () => { if (cor !== v) { cor = v; draw(false); } } }, t)));
     wrap.replaceChildren(...[
       mini,
+      exam,
       list.length > 1 ? h('div', { class: 'rd-picks' }, list.map((x, i) => h('button', { type: 'button', class: 'pick' + (i === idx ? ' on' : ''), onclick: () => { idx = i; cor = false; store.set('ds:pick:' + key, i); draw(true); } }, x.td))) : null,
       h('div', { class: 'card ds-head' },
         h('div', { class: 'ds-ttl' },
