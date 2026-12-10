@@ -615,7 +615,7 @@ export default {
               { f: String.raw`M_1 = (1-\sqrt2,\ \sqrt2,\ \sqrt2) \qquad M_2 = (1+\sqrt2,\ -\sqrt2,\ -\sqrt2)` },
               { f: String.raw`F(M_1) = 1 - \sqrt2 + 2\sqrt2 + \sqrt2 = 1 + 2\sqrt2 \qquad F(M_2) = 1 + \sqrt2 - 2\sqrt2 - \sqrt2 = 1 - 2\sqrt2` },
               { p: String.raw`L'ensemble des contraintes est l'intersection d'un cylindre et d'un plan : une courbe fermée et bornée (une ellipse), donc compacte. $F$ y atteint son maximum $1 + 2\sqrt2$ en $M_1$ et son minimum $1 - 2\sqrt2$ en $M_2$.` },
-              { warn: String.raw`Calcule la valeur de $F$ avec ses trois termes. Oublier $x$ ou $z$ dans la valeur finale est une erreur fréquente : elle donne ici $2\sqrt2$ ou $3\sqrt2$ au lieu de $1 + 2\sqrt2$.` },
+              { warn: String.raw`Calcule la valeur de $F$ avec ses trois termes. Oublier $x$ ou $z$ dans la valeur finale est une erreur fréquente : elle donne ici $3\sqrt2$ ou $1 + \sqrt2$ au lieu de $1 + 2\sqrt2$.` },
             ],
             crit: String.raw`Lagrangien et cinq équations (0,5) ; $\lambda_2 = 1$ puis $y = z$ (0,5) ; les deux points (0,5) ; valeurs $1 + 2\sqrt2$ et $1 - 2\sqrt2$ avec la conclusion (0,5).`,
           },
