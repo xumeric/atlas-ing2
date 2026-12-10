@@ -1773,4 +1773,392 @@ return {
 };
 })();
 
-export default { ...part0, ...part1, ...part2, ...part3, ...part4 };
+// ---- em-h.js
+const part5 = (() => {
+// Troisième partiel blanc d'électromagnétisme : 2 h, tout le semestre, au niveau du premier partiel blanc, sur d'autres géométries de TD.
+
+const C = 'currentColor';
+const ACC = 'var(--acc)';
+const SUN = 'var(--sun)';
+const n1 = (v) => Math.round(v * 10) / 10;
+const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}">${body}</svg>`;
+const ln = (x1, y1, x2, y2, c = C, dash = '') =>
+  `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const head = (x, y, ang, c = C) => {
+  const h = 9, w = 3.8, ca = Math.cos(ang), sa = Math.sin(ang);
+  const bx = x - h * ca, by = y - h * sa;
+  return `<path d="M${n1(x)} ${n1(y)} L${n1(bx - w * sa)} ${n1(by + w * ca)} L${n1(bx + w * sa)} ${n1(by - w * ca)} Z" fill="${c}" stroke="${c}" stroke-width="1"/>`;
+};
+const arr = (x1, y1, x2, y2, c = C, dash = '') => ln(x1, y1, x2, y2, c, dash) + head(x2, y2, Math.atan2(y2 - y1, x2 - x1), c);
+const darr = (x1, y1, x2, y2, c = C) => arr(x1, y1, x2, y2, c) + head(x1, y1, Math.atan2(y1 - y2, x1 - x2), c);
+const tx = (x, y, s, anchor = 'start', c = C) => `<text x="${n1(x)}" y="${n1(y)}" fill="${c}" font-size="13" text-anchor="${anchor}">${s}</text>`;
+const it = (s) => `<tspan font-style="italic">${s}</tspan>`;
+const sb = (s) => `<tspan baseline-shift="sub" font-size="10">${s}</tspan>`;
+const circ = (cx, cy, r, c = C, dash = '') => `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(r)}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const dot = (x, y, c = C, r = 3) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" stroke="${c}" stroke-width="1"/>`;
+const rect = (x, y, w, h, c = C, dash = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const cOut = (x, y, c = C, r = 7) => circ(x, y, r, c) + dot(x, y, c, 1.6);
+const cIn = (x, y, c = C, r = 7) => { const d = r * 0.7; return circ(x, y, r, c) + ln(x - d, y - d, x + d, y + d, c) + ln(x - d, y + d, x + d, y - d, c); };
+const pol = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy - r * Math.sin(deg * Math.PI / 180)];
+
+// Exercice 1 : cylindre chargé en volume, vu en coupe (z vers le lecteur).
+const figCyl = (() => {
+  const cx = 160, cy = 150, R = 70;
+  let s = circ(cx, cy, R, ACC);
+  s += cOut(cx, cy) + tx(cx - 12, cy - 8, it('z'), 'end');
+  const [ax, ay] = pol(cx, cy, R, 215);
+  s += arr(cx, cy, ax, ay, ACC) + tx(ax + 34, ay - 8, it('R'), 'start', ACC);
+  s += tx(cx, cy - 34, 'ρ' + sb('0'), 'middle', ACC);
+  const [mx, my] = pol(cx, cy, 118, 15), [ux, uy] = pol(mx, my, 44, 15);
+  s += ln(cx, cy, mx, my, C, '4 4') + dot(mx, my) + tx(mx - 4, my + 20, it('M'), 'middle') + tx(cx + 50, cy - 20, it('r'));
+  s += arr(mx, my, ux, uy) + tx(ux + 4, uy - 6, `${it('u')}${sb('r')}`);
+  s += tx(350, 110, 'intérieur : densité de charge', 'start', ACC) + tx(350, 128, 'volumique uniforme ρ' + sb('0'), 'start', ACC);
+  s += tx(350, 166, 'extérieur : vide');
+  s += tx(350, 204, 'cylindre infini selon ' + it('z'));
+  return svg(560, 290, s);
+})();
+
+// Exercice 2 : condensateur sphérique en coupe.
+const figSph = (() => {
+  const cx = 170, cy = 160, ra = 44, rb = 118, rc = 136;
+  let s = circ(cx, cy, ra, ACC) + circ(cx, cy, rb, SUN) + circ(cx, cy, rc, SUN);
+  s += dot(cx, cy) + tx(cx - 8, cy + 16, it('O'), 'end');
+  const [ax, ay] = pol(cx, cy, ra, 140), [bx, by] = pol(cx, cy, rb, 40);
+  s += arr(cx, cy, ax, ay, ACC) + tx(ax + 20, ay + 6, `${it('R')}${sb('A')}`, 'start', ACC);
+  s += arr(cx, cy, bx, by, SUN) + tx(cx + 66, cy - 36, `${it('R')}${sb('B')}`, 'start', SUN);
+  s += tx(cx, cy + 32, it('A'), 'middle', ACC) + tx(cx, cy + rb + 14, it('B'), 'middle', SUN);
+  s += tx(cx, cy + 84, 'vide', 'middle');
+  s += tx(350, 80, 'armature ' + it('A') + ' : boule conductrice', 'start', ACC) + tx(350, 98, 'pleine, charge +' + it('Q'), 'start', ACC);
+  s += tx(350, 140, 'armature ' + it('B') + ' : conducteur creux,', 'start', SUN) + tx(350, 158, 'charge −' + it('Q') + ' sur sa face', 'start', SUN) + tx(350, 176, 'intérieure, de rayon ' + `${it('R')}${sb('B')}`, 'start', SUN);
+  s += tx(350, 218, 'entre les deux : vide');
+  return svg(580, 315, s);
+})();
+
+// Exercice 3 : solénoïde, coupe contenant l'axe puis coupe perpendiculaire à l'axe.
+const figSol = (() => {
+  const cy = 150, top = 80, bot = 220;
+  let s = '';
+  // coupe longitudinale
+  for (let x = 40; x <= 320; x += 28) { s += cOut(x, top, ACC, 6); s += cIn(x, bot, ACC, 6); }
+  s += arr(20, cy, 356, cy, C, '5 4') + tx(360, cy + 5, it('z'));
+  s += arr(180, cy, 180, 34) + tx(188, 40, it('x'));
+  s += dot(180, cy) + tx(174, cy + 17, it('O'), 'end');
+  s += tx(334, top + 5, it('I'), 'start', ACC) + tx(334, bot + 5, it('I'), 'start', ACC);
+  // contour d'Ampère
+  const xa = 222, xb = 306, yi = 118, yo = 48;
+  s += ln(xa, yi, xb, yi, SUN) + ln(xb, yi, xb, yo, SUN) + ln(xb, yo, xa, yo, SUN) + ln(xa, yo, xa, yi, SUN);
+  s += head(270, yi, 0, SUN) + head(258, yo, Math.PI, SUN);
+  s += tx(xa - 4, yi + 15, it('A'), 'end', SUN) + tx(xb + 4, yi + 15, it('B'), 'start', SUN) + tx(xb + 5, yo - 3, it('C'), 'start', SUN) + tx(xa - 5, yo - 3, it('D'), 'end', SUN);
+  s += darr(xa, yo - 18, xb, yo - 18) + tx((xa + xb) / 2, yo - 24, it('ℓ'), 'middle');
+  s += darr(60, cy - 2, 60, top + 8) + tx(68, 120, it('a'));
+  s += tx(180, 262, 'coupe contenant l\'axe', 'middle');
+  // coupe transversale
+  const ox = 500, oy = 150, a = 88;
+  s += circ(ox, oy, a, ACC);
+  s += head(ox - 2, oy - a, Math.PI, ACC) + tx(ox + 12, oy - a - 8, it('I'), 'start', ACC);
+  s += dot(ox, oy, SUN, 3) + tx(ox - 8, oy + 17, it('O'), 'end');
+  s += arr(ox, oy, ox + 52, oy, SUN) + tx(ox + 40, oy - 8, `${it('v')}${sb('0')}`, 'middle', SUN);
+  s += cOut(ox - 44, oy - 34) + tx(ox - 32, oy - 29, it('B'));
+  const [px, py] = pol(ox, oy, a, 300);
+  s += darr(ox, oy, px, py) + tx(ox + 32, oy + 40, it('a'));
+  s += arr(ox + 116, 232, ox + 156, 232) + tx(ox + 160, 236, it('x')) + arr(ox + 116, 232, ox + 116, 192) + tx(ox + 112, 188, it('y'), 'end') + cOut(ox + 116, 232) + tx(ox + 106, 250, it('z'), 'end');
+  s += tx(ox, 262, 'coupe perpendiculaire à l\'axe', 'middle');
+  return svg(680, 275, s);
+})();
+
+// Exercice 4 : carré de charges ponctuelles, puis quatre fils infinis.
+const figCarre = (() => {
+  const b = 62;
+  const panel = (ox, oy, part) => {
+    let s = rect(ox - b, oy - b, 2 * b, 2 * b, C, '3 5');
+    s += arr(ox - b - 44, oy, ox + b + 50, oy) + tx(ox + b + 54, oy + 4, it('x'));
+    s += arr(ox, oy + b + 40, ox, oy - b - 46) + tx(ox + 7, oy - b - 40, it('y'));
+    s += dot(ox, oy) + tx(ox - 7, oy + 16, it('O'), 'end');
+    const P = [['A', 1, -1], ['B', -1, -1], ['C', -1, 1], ['D', 1, 1]];
+    for (const [nm, sx, sy] of P) {
+      const x = ox + sx * b, y = oy + sy * b, up = sy < 0, col = up ? ACC : SUN;
+      if (part === 'A') s += dot(x, y, col, 4) + tx(x + sx * 12, y + (up ? -10 : 20), `${it(nm)}  ${up ? '+' : '−'}${it('q')}`, sx > 0 ? 'start' : 'end', col);
+      else s += (up ? cOut(x, y, col) : cIn(x, y, col)) + tx(x + sx * 13, y + (up ? -10 : 20), `${it(nm)}  ${it('I')}`, sx > 0 ? 'start' : 'end', col);
+    }
+    s += darr(ox - b, oy + b + 26, ox + b, oy + b + 26) + tx(ox + 22, oy + b + 42, `2${it('b')}`, 'middle');
+    return s;
+  };
+  let s = panel(160, 150, 'A') + panel(500, 150, 'B');
+  s += tx(160, 22, 'partie A : quatre charges ponctuelles', 'middle') + tx(500, 22, 'partie B : quatre fils infinis', 'middle');
+  s += cOut(424, 282) + tx(436, 286, 'courant vers toi (+' + it('z') + ')') + cIn(424, 304) + tx(436, 308, 'courant vers le fond (−' + it('z') + ')');
+  return svg(680, 318, s);
+})();
+
+return {
+  'em-partiel3': {
+    chapter: 'em',
+    td: 'Partiel blanc 3',
+    title: String.raw`Troisième partiel blanc : cylindre chargé, condensateur sphérique, solénoïde, quatre fils`,
+    intro: String.raw`Un troisième sujet de 2 h dans les conditions du partiel : sans calculatrice, sans document. Il est au niveau du premier partiel blanc, sur d'autres géométries de tes TD : chaque exercice démarre par des questions de cours et de méthode (symétries, théorème de Gauss, potentiel, capacité, théorème d'Ampère, champ d'un fil, forces de Lorentz et de Laplace). Les quatre exercices sont indépendants. Constantes pour tout le sujet : $\varepsilon_0 = \dfrac{1}{36\pi\cdot 10^{9}}\ \mathrm{F\cdot m^{-1}}$, donc $\dfrac{1}{4\pi\varepsilon_0} = 9\cdot 10^{9}$ SI ; $\mu_0 = 4\pi\cdot 10^{-7}\ \mathrm{T\cdot m\cdot A^{-1}}$ ; $e = 1{,}6\cdot 10^{-19}\ \mathrm{C}$ ; masse de l'électron $m = 9{,}1\cdot 10^{-31}\ \mathrm{kg}$ ; $\sqrt 2 \approx 1{,}41$ ; $\pi \approx 3{,}14$. Les vecteurs unitaires sont notés $\vec u$ dans les exercices 1 et 2 et $\vec e$ dans les exercices 3 et 4, comme dans tes cours. Toutes les bases utilisées sont directes.`,
+    calc: false,
+    duree: 120,
+    exos: [
+      // ---------------------------------------------------------------------
+      {
+        t: String.raw`Cylindre infini chargé en volume : charge, champ, potentiel, énergie`,
+        from: String.raw`dans l'esprit du TD1 (exercice 4), du TD2 (exercice 8) et du TD3 (exercices 2 et 5)`,
+        enonce: [
+          { p: String.raw`Un cylindre d'axe $(Oz)$ et de rayon $R$, assez long pour être considéré comme infini, est chargé en volume avec une densité uniforme $\rho_0 \gt 0$. L'extérieur est vide. On utilise les coordonnées cylindriques $(r, \theta, z)$.` },
+          { svg: figCyl, cap: String.raw`Coupe du cylindre par un plan perpendiculaire à son axe. L'axe $z$ pointe vers toi.` },
+          { p: String.raw`Données pour les applications numériques : $R = 2\ \mathrm{cm}$ ; charge par unité de longueur du cylindre $\lambda = 5\ \mathrm{nC\cdot m^{-1}}$.` },
+        ],
+        q: [
+          { q: String.raw`Donne l'unité de $\rho_0$. Calcule la charge $Q_h$ portée par une hauteur $h$ du cylindre, puis exprime la charge par unité de longueur $\lambda$ en fonction de $\rho_0$ et $R$.`, pts: 0.5,
+            corr: [
+              { p: String.raw`$\rho_0$ est une densité volumique de charge, en $\mathrm{C\cdot m^{-3}}$. Elle est uniforme : la charge est le produit de $\rho_0$ par le volume.` },
+              { f: String.raw`Q_h = \rho_0\times\pi R^2 h \qquad\qquad \lambda = \frac{Q_h}{h} = \rho_0\,\pi R^2` },
+              { p: String.raw`Avec les données : $\rho_0 = \dfrac{\lambda}{\pi R^2} = \dfrac{5\cdot 10^{-9}}{\pi\times 4\cdot 10^{-4}} \approx 4\cdot 10^{-6}\ \mathrm{C\cdot m^{-3}}$ (non demandé).` },
+            ],
+            crit: String.raw`Unité (0,25) ; $Q_h = \rho_0\pi R^2 h$ et $\lambda = \rho_0\pi R^2$ (0,25).` },
+          { q: String.raw`Par les symétries et les invariances de la distribution de charges, donne la direction de $\vec E(M)$ et la variable dont dépend sa norme. Quelle surface de Gauss choisis-tu ?`, pts: 1,
+            corr: [
+              { p: String.raw`Le plan qui contient l'axe $(Oz)$ et le point $M$ est un plan de symétrie des charges. Le plan perpendiculaire à l'axe passant par $M$ aussi (le cylindre est infini). $\vec E(M)$ appartient aux deux plans, donc à leur intersection : il est porté par $\vec u_r$.` },
+              { p: String.raw`La distribution est invariante par translation selon $z$ et par rotation autour de $(Oz)$ : la norme ne dépend ni de $z$ ni de $\theta$.` },
+              { f: String.raw`\vec E(M) = E(r)\,\vec u_r` },
+              { p: String.raw`Surface de Gauss : le cylindre d'axe $(Oz)$, de rayon $r$ et de hauteur $h$ passant par $M$, fermé par deux disques. Le flux est nul à travers les deux disques (champ parallèle aux disques) et vaut $E(r)\times 2\pi r\,h$ à travers la surface latérale.` },
+              { warn: String.raw`Une surface de Gauss est toujours fermée : n'oublie pas les deux disques, même si leur flux est nul. Il faut le dire.` },
+            ],
+            crit: String.raw`Deux plans de symétrie et champ radial (0,5) ; invariances et $E(r)$ (0,25) ; cylindre fermé de rayon $r$ et de hauteur $h$ (0,25).` },
+          { q: String.raw`Avec le théorème de Gauss, détermine $E(r)$ pour $r \le R$ puis pour $r \ge R$, en fonction de $\rho_0$, $R$, $r$ et $\varepsilon_0$. Écris aussi le champ extérieur en fonction de $\lambda$ : que reconnais-tu ? Le champ est-il continu en $r = R$ ? Calcule $E(R)$.`, pts: 1.5,
+            corr: [
+              { p: String.raw`Théorème de Gauss : $\Phi = E(r)\times 2\pi r\,h = \dfrac{Q_{\text{int}}}{\varepsilon_0}$.` },
+              { p: String.raw`Pour $r \le R$, la surface de Gauss est remplie de charges : $Q_{\text{int}} = \rho_0\,\pi r^2 h$.` },
+              { f: String.raw`E(r)\times 2\pi r\,h = \frac{\rho_0\,\pi r^2 h}{\varepsilon_0} \quad\Longrightarrow\quad E(r) = \frac{\rho_0\,r}{2\varepsilon_0} \qquad (r \le R)` },
+              { p: String.raw`Pour $r \ge R$, elle ne contient que la charge du cylindre de rayon $R$ : $Q_{\text{int}} = \rho_0\,\pi R^2 h = \lambda h$.` },
+              { f: String.raw`E(r) = \frac{\rho_0\,R^2}{2\varepsilon_0\,r} = \frac{\lambda}{2\pi\varepsilon_0\,r} \qquad (r \ge R)` },
+              { p: String.raw`À l'extérieur, c'est le champ d'un fil infini de densité linéique $\lambda$ placé sur l'axe. En $r = R$ les deux expressions donnent $\dfrac{\rho_0 R}{2\varepsilon_0}$ : le champ est continu (distribution volumique, pas de charge surfacique).` },
+              { f: String.raw`E(R) = \frac{\lambda}{2\pi\varepsilon_0 R} = 2\times 9\cdot 10^{9}\times\frac{5\cdot 10^{-9}}{2\cdot 10^{-2}} = 4{,}5\cdot 10^{3}\ \mathrm{V\cdot m^{-1}}` },
+              { warn: String.raw`À l'intérieur, la charge enfermée est $\rho_0\pi r^2 h$ avec le rayon $r$ de la surface de Gauss, pas $\rho_0\pi R^2 h$. Et $\dfrac{1}{2\pi\varepsilon_0} = 2\times 9\cdot 10^{9}$, pas $9\cdot 10^{9}$.` },
+            ],
+            crit: String.raw`$Q_{\text{int}}$ dans les deux zones (0,5) ; champ intérieur (0,25) ; champ extérieur et fil infini reconnu (0,25) ; continuité (0,25) ; $E(R) = 4{,}5\ \mathrm{kV\cdot m^{-1}}$ (0,25).` },
+          { q: String.raw`On choisit $V = 0$ sur l'axe ($r = 0$). Détermine le potentiel $V(r)$ à l'intérieur puis à l'extérieur du cylindre. Montre que $V(R) = -\dfrac{\lambda}{4\pi\varepsilon_0}$ et calcule sa valeur. Pourquoi ne peut-on pas choisir ici $V = 0$ à l'infini ?`, pts: 1,
+            corr: [
+              { p: String.raw`$\vec E = -\overrightarrow{\mathrm{grad}}\,V$ donne ici $E(r) = -\dfrac{dV}{dr}$. À l'intérieur, en partant de l'axe où $V = 0$ :` },
+              { f: String.raw`V(r) = -\int_0^r \frac{\rho_0\,r'}{2\varepsilon_0}\,dr' = -\frac{\rho_0\,r^2}{4\varepsilon_0} \qquad (r \le R)` },
+              { f: String.raw`V(R) = -\frac{\rho_0 R^2}{4\varepsilon_0} = -\frac{\lambda}{4\pi\varepsilon_0} = -9\cdot 10^{9}\times 5\cdot 10^{-9} = -45\ \mathrm{V}` },
+              { p: String.raw`À l'extérieur, on part de la surface, où le potentiel est continu :` },
+              { f: String.raw`V(r) = V(R) - \int_R^r \frac{\rho_0 R^2}{2\varepsilon_0\,r'}\,dr' = -\frac{\rho_0 R^2}{4\varepsilon_0}\left(1 + 2\ln\frac{r}{R}\right) \qquad (r \ge R)` },
+              { p: String.raw`Le potentiel extérieur varie en $\ln r$ : il tend vers $-\infty$ quand $r$ tend vers l'infini. On ne peut donc pas y fixer $V = 0$. C'est la conséquence du modèle de cylindre infini, qui porte une charge totale infinie. On fixe la référence à distance finie, comme dans le TD3 avec le fil infini.` },
+              { warn: String.raw`Le potentiel décroît quand on s'éloigne de l'axe : le champ pointe vers les potentiels décroissants. Un signe plus devant $\dfrac{\rho_0 r^2}{4\varepsilon_0}$ est une erreur de signe sur $E = -\dfrac{dV}{dr}$.` },
+            ],
+            crit: String.raw`$V$ intérieur avec le bon signe (0,25) ; $V(R) = -45\ \mathrm{V}$ (0,25) ; $V$ extérieur avec continuité en $R$ (0,25) ; logarithme qui diverge, pas de zéro à l'infini (0,25).` },
+          { q: String.raw`Un électron (charge $-e$) est lâché sans vitesse à la surface du cylindre ($r = R$). On suppose qu'il traverse le cylindre sans autre interaction que la force électrostatique. Dans quel sens part-il ? Avec quelle énergie cinétique arrive-t-il sur l'axe ? Donne-la en joules.`, pts: 0.5,
+            corr: [
+              { p: String.raw`$\vec F = -e\,\vec E$ : le champ est selon $+\vec u_r$, la force est selon $-\vec u_r$. L'électron part vers l'axe.` },
+              { p: String.raw`La force électrostatique est conservative : $E_c + E_P$ se conserve, avec $E_P = q\,V = -e\,V$.` },
+              { f: String.raw`0 + (-e)\,V(R) = E_c(\text{axe}) + (-e)\times 0 \quad\Longrightarrow\quad E_c = -e\,V(R) = e\times 45\ \mathrm{V}` },
+              { f: String.raw`E_c = 1{,}6\cdot 10^{-19}\times 45 = 7{,}2\cdot 10^{-18}\ \mathrm{J}` },
+              { warn: String.raw`Attention aux deux signes : $q = -e$ et $V(R) = -45\ \mathrm{V}$. Une énergie cinétique est toujours positive, c'est ton garde-fou.` },
+            ],
+            crit: String.raw`Sens du mouvement justifié et conservation de l'énergie avec $E_P = qV$ (0,25) ; $7{,}2\cdot 10^{-18}\ \mathrm{J}$ (0,25).` },
+        ],
+      },
+      // ---------------------------------------------------------------------
+      {
+        t: String.raw`Condensateur sphérique : champ, tension, capacité, énergie`,
+        from: String.raw`dans l'esprit du TD4 (exercice 4, puis exercice 6 pour la dernière question) et du TD3 (exercice 4)`,
+        enonce: [
+          { p: String.raw`Un condensateur sphérique est formé de deux conducteurs en équilibre, de même centre $O$. L'armature $A$ est une boule conductrice pleine de rayon $R_A$, qui porte la charge $+Q$ ($Q \gt 0$). L'armature $B$ est un conducteur creux qui entoure $A$ ; sa face intérieure, de rayon $R_B \gt R_A$, porte la charge $-Q$ (influence totale) et sa face extérieure n'est pas chargée. Entre les deux, le vide. On utilise les coordonnées sphériques de centre $O$ et on admet que $\vec E = E(r)\,\vec u_r$.` },
+          { svg: figSph, cap: String.raw`Coupe du condensateur sphérique par un plan passant par $O$.` },
+          { p: String.raw`Données : $R_A = 6\ \mathrm{cm}$, $R_B = 18\ \mathrm{cm}$, tension $U = V_A - V_B = 400\ \mathrm{V}$.` },
+        ],
+        q: [
+          { q: String.raw`$A$ est un conducteur en équilibre. Que vaut le champ dans le métal de $A$ ? Où se trouve sa charge ? Exprime les densités surfaciques de charge $\sigma_A$ (surface de $A$) et $\sigma_B$ (face intérieure de $B$) en fonction de $Q$, $R_A$ et $R_B$.`, pts: 0.5,
+            corr: [
+              { p: String.raw`Dans un conducteur en équilibre, les charges libres sont immobiles : $\vec E = \vec 0$ dans tout le métal, le potentiel y est uniforme et la charge se répartit en surface.` },
+              { p: String.raw`Par symétrie sphérique, la charge est répartie uniformément sur chaque sphère :` },
+              { f: String.raw`\sigma_A = \frac{Q}{4\pi R_A^2} \qquad\qquad \sigma_B = \frac{-Q}{4\pi R_B^2}` },
+              { p: String.raw`Les deux armatures portent des charges opposées mais pas des densités opposées : la face de $B$ est plus grande, sa densité est plus faible en valeur absolue.` },
+            ],
+            crit: String.raw`Champ nul dans le métal et charge en surface (0,25) ; $\sigma_A$ et $\sigma_B$ avec le signe (0,25).` },
+          { q: String.raw`Avec le théorème de Gauss, détermine $E(r)$ entre les armatures ($R_A \lt r \lt R_B$). Justifie que le champ est nul dans le métal de $B$ et à l'extérieur du condensateur.`, pts: 1,
+            corr: [
+              { p: String.raw`Surface de Gauss : la sphère de centre $O$ et de rayon $r$. Le champ y est normal et de norme constante : $\Phi = E(r)\times 4\pi r^2$.` },
+              { p: String.raw`Pour $R_A \lt r \lt R_B$, la sphère contient toute l'armature $A$ : $Q_{\text{int}} = +Q$.` },
+              { f: String.raw`E(r)\times 4\pi r^2 = \frac{Q}{\varepsilon_0} \quad\Longrightarrow\quad \vec E = \frac{Q}{4\pi\varepsilon_0\,r^2}\,\vec u_r \qquad (R_A \lt r \lt R_B)` },
+              { p: String.raw`Dans le métal de $B$, le champ est nul car c'est un conducteur en équilibre. On le retrouve avec Gauss : une sphère tracée dans ce métal contient $+Q - Q = 0$. À l'extérieur, la sphère de Gauss contient toujours une charge totale nulle (la face extérieure de $B$ n'est pas chargée) : $E = 0$.` },
+              { p: String.raw`Le champ est confiné entre les armatures : c'est ce qui fait de l'ensemble un condensateur.` },
+              { warn: String.raw`Entre les armatures, la charge $-Q$ de $B$ est à l'extérieur de la surface de Gauss : elle ne compte pas dans $Q_{\text{int}}$.` },
+            ],
+            crit: String.raw`Sphère de Gauss et flux $E\,4\pi r^2$ (0,25) ; $Q_{\text{int}} = Q$ et $E = \frac{Q}{4\pi\varepsilon_0 r^2}$ (0,5) ; champ nul dans $B$ et à l'extérieur, justifié (0,25).` },
+          { q: String.raw`Exprime la tension $U = V_A - V_B$ en fonction de $Q$, $R_A$, $R_B$ et $\varepsilon_0$. Déduis-en que la capacité vaut $C = \dfrac{4\pi\varepsilon_0\,R_A R_B}{R_B - R_A}$.`, pts: 1,
+            corr: [
+              { p: String.raw`On fait circuler le champ de $A$ vers $B$ le long d'un rayon ($d\vec l = dr\,\vec u_r$) :` },
+              { f: String.raw`U = V_A - V_B = \int_{R_A}^{R_B} E(r)\,dr = \frac{Q}{4\pi\varepsilon_0}\left[-\frac1r\right]_{R_A}^{R_B} = \frac{Q}{4\pi\varepsilon_0}\left(\frac{1}{R_A} - \frac{1}{R_B}\right)` },
+              { f: String.raw`U = \frac{Q}{4\pi\varepsilon_0}\,\frac{R_B - R_A}{R_A R_B} \quad\Longrightarrow\quad C = \frac{Q}{U} = \frac{4\pi\varepsilon_0\,R_A R_B}{R_B - R_A}` },
+              { p: String.raw`$U$ est positive : l'armature positive est au potentiel le plus élevé, le champ va de $A$ vers $B$. La capacité ne dépend que de la géométrie.` },
+              { warn: String.raw`Le champ n'est pas uniforme : $U$ n'est pas $E\times(R_B - R_A)$. Il faut intégrer.` },
+            ],
+            crit: String.raw`Circulation posée de $R_A$ à $R_B$ (0,25) ; primitive de $\frac{1}{r^2}$ et expression de $U$ (0,5) ; $C = \frac{Q}{U}$ et résultat (0,25).` },
+          { q: String.raw`Calcule la capacité $C$, la charge $Q$, le champ $E(R_A)$ juste à la surface de $A$ et l'énergie $W$ emmagasinée. Vérifie que $E(R_A) = \dfrac{\sigma_A}{\varepsilon_0}$ (théorème de Coulomb).`, pts: 1.5,
+            corr: [
+              { f: String.raw`\frac{R_A R_B}{R_B - R_A} = \frac{0{,}06\times 0{,}18}{0{,}12} = 0{,}09\ \mathrm{m} \qquad C = \frac{0{,}09}{9\cdot 10^{9}} = 10^{-11}\ \mathrm{F} = 10\ \mathrm{pF}` },
+              { f: String.raw`Q = C\,U = 10^{-11}\times 400 = 4\cdot 10^{-9}\ \mathrm{C} = 4\ \mathrm{nC}` },
+              { f: String.raw`E(R_A) = \frac{Q}{4\pi\varepsilon_0 R_A^2} = \frac{9\cdot 10^{9}\times 4\cdot 10^{-9}}{36\cdot 10^{-4}} = 10^{4}\ \mathrm{V\cdot m^{-1}}` },
+              { f: String.raw`W = \frac12\,C\,U^2 = \frac12\,Q\,U = \frac12\times 4\cdot 10^{-9}\times 400 = 8\cdot 10^{-7}\ \mathrm{J} = 0{,}8\ \mathrm{\mu J}` },
+              { p: String.raw`Théorème de Coulomb : au voisinage d'un conducteur en équilibre, $E = \dfrac{\sigma}{\varepsilon_0}$. Ici :` },
+              { f: String.raw`\frac{\sigma_A}{\varepsilon_0} = \frac{Q}{4\pi R_A^2\,\varepsilon_0} = E(R_A)` },
+              { p: String.raw`C'est bien la même expression. Le champ est maximal à la surface de $A$ et tombe à $E(R_B) = \dfrac{E(R_A)}{9} \approx 1{,}1\cdot 10^{3}\ \mathrm{V\cdot m^{-1}}$ sur $B$.` },
+            ],
+            crit: String.raw`$C = 10\ \mathrm{pF}$ (0,5) ; $Q = 4\ \mathrm{nC}$ (0,25) ; $E(R_A) = 10^4\ \mathrm{V\cdot m^{-1}}$ (0,25) ; accord avec $\frac{\sigma_A}{\varepsilon_0}$ (0,25) ; $W = 0{,}8\ \mathrm{\mu J}$ (0,25).` },
+          { q: String.raw`On rapproche maintenant les armatures : $R_B = R_A + d$ avec $d$ très petit devant $R_A$. Montre que la capacité devient $C \approx \dfrac{\varepsilon_0\,S}{d}$, où $S$ est l'aire de la sphère $A$. À quel condensateur cela te fait-il penser ? Calcule $C$ pour $R_A = 6\ \mathrm{cm}$ et $d = 1\ \mathrm{mm}$.`, pts: 0.5,
+            corr: [
+              { p: String.raw`Au numérateur, $R_B \approx R_A$ ; au dénominateur, $R_B - R_A = d$ exactement :` },
+              { f: String.raw`C = \frac{4\pi\varepsilon_0\,R_A\,(R_A + d)}{d} \approx \frac{4\pi\varepsilon_0\,R_A^2}{d} = \frac{\varepsilon_0\,S}{d} \qquad \text{avec } S = 4\pi R_A^2` },
+              { p: String.raw`C'est la capacité d'un condensateur plan de surface $S$ et d'épaisseur $d$. Vues de près, deux sphères très proches ressemblent à deux plans parallèles : la courbure ne se voit plus et le champ est presque uniforme entre elles.` },
+              { f: String.raw`C \approx \frac{R_A^2}{9\cdot 10^{9}\times d} = \frac{36\cdot 10^{-4}}{9\cdot 10^{9}\times 10^{-3}} = 4\cdot 10^{-10}\ \mathrm{F} = 400\ \mathrm{pF}` },
+              { warn: String.raw`Ne remplace pas $R_B$ par $R_A$ dans la différence $R_B - R_A$ : tu trouverais une capacité infinie. L'approximation ne se fait que dans le produit.` },
+            ],
+            crit: String.raw`Approximation faite au bon endroit et $C \approx \frac{\varepsilon_0 S}{d}$ (0,25) ; condensateur plan reconnu et $400\ \mathrm{pF}$ (0,25).` },
+        ],
+      },
+      // ---------------------------------------------------------------------
+      {
+        t: String.raw`Solénoïde long : théorème d'Ampère, électron dans le champ, force de Laplace`,
+        from: String.raw`dans l'esprit du TD5 (exercice 5) et du cours (mouvement d'une particule chargée, force de Laplace)`,
+        enonce: [
+          { p: String.raw`Un solénoïde d'axe $(Oz)$, de rayon $a$ et de longueur $L$ très grande devant $a$, comporte $N$ spires jointives parcourues par un courant permanent d'intensité $I$. On le considère comme infini, formé de $n = \dfrac{N}{L}$ spires circulaires par unité de longueur. Le courant tourne dans le sens de $+\vec e_\theta$ (coordonnées cylindriques d'axe $(Oz)$). L'intérieur et l'extérieur sont vides. On admet que le champ magnétique est nul à l'extérieur du solénoïde.` },
+          { svg: figSol, cap: String.raw`À gauche, coupe par le plan $(xOz)$ : le courant sort de la figure en haut et y rentre en bas ; $ABCD$ est le contour de la deuxième question. À droite, coupe par le plan $(xOy)$ pour les questions sur l'électron : l'axe $z$ pointe vers toi.` },
+          { p: String.raw`Données : $N = 1000$ spires, $L = 62{,}8\ \mathrm{cm}$ (soit $0{,}2\,\pi$ mètre), $a = 2\ \mathrm{cm}$, $I = 5\ \mathrm{A}$.` },
+        ],
+        q: [
+          { q: String.raw`Par les symétries et les invariances de la distribution de courants, donne la direction de $\vec B(M)$ en un point $M$ intérieur au solénoïde et la variable dont il dépend.`, pts: 1,
+            corr: [
+              { p: String.raw`Le plan perpendiculaire à l'axe passant par $M$ est un plan de symétrie des courants : le solénoïde est infini et chaque spire est parallèle à ce plan. $\vec B$ est un pseudo-vecteur : il est orthogonal à ce plan, donc porté par $\vec e_z$.` },
+              { p: String.raw`La distribution est invariante par translation selon $z$ et par rotation autour de $(Oz)$ : $B$ ne dépend ni de $z$ ni de $\theta$.` },
+              { f: String.raw`\vec B(M) = B(r)\,\vec e_z` },
+              { warn: String.raw`Pour $\vec B$, la règle est l'inverse de celle de $\vec E$ : il est perpendiculaire aux plans de symétrie des courants. Le plan contenant l'axe et $M$ est ici un plan d'antisymétrie, et $\vec B$ est contenu dans ce plan : les deux arguments sont cohérents.` },
+            ],
+            crit: String.raw`Plan de symétrie des courants identifié (0,25) ; $\vec B$ orthogonal à ce plan, selon $\vec e_z$ (0,5) ; invariances et $B(r)$ (0,25).` },
+          { q: String.raw`Applique le théorème d'Ampère au contour rectangulaire $ABCD$ de la figure : $AB$, de longueur $\ell$, est à l'intérieur à la distance $r$ de l'axe, $CD$ est à l'extérieur, et le contour est parcouru dans le sens $A \to B \to C \to D$. Montre que $\vec B = \mu_0\,n\,I\,\vec e_z$ à l'intérieur. Le champ dépend-il de $r$ ? Calcule $n$ puis $B$.`, pts: 2,
+            corr: [
+              { p: String.raw`Circulation de $\vec B$ sur chaque côté :` },
+              { list: [
+                String.raw`sur $AB$ : $d\vec l = dz\,\vec e_z$ et $\vec B = B(r)\,\vec e_z$, la circulation vaut $B(r)\,\ell$ ;`,
+                String.raw`sur $BC$ et $DA$ : $d\vec l$ est selon $\vec e_r$, perpendiculaire à $\vec B$ à l'intérieur, et $\vec B$ est nul à l'extérieur : circulation nulle ;`,
+                String.raw`sur $CD$ : le champ est nul à l'extérieur, circulation nulle.`,
+              ] },
+              { p: String.raw`Courant enlacé : la surface du rectangle est traversée par $n\,\ell$ spires, chacune parcourue par $I$. Avec le sens de parcours choisi, la règle du tire-bouchon donne une normale vers toi sur la figure, dans le sens du courant qui traverse le rectangle : $I_{\text{enlacé}} = +n\,\ell\,I$.` },
+              { f: String.raw`\oint \vec B\cdot d\vec l = B(r)\,\ell = \mu_0\,n\,\ell\,I \quad\Longrightarrow\quad \vec B = \mu_0\,n\,I\,\vec e_z` },
+              { p: String.raw`Le résultat ne dépend pas de $r$ : le champ est uniforme dans tout l'intérieur du solénoïde.` },
+              { f: String.raw`n = \frac{N}{L} = \frac{1000}{0{,}2\,\pi} = \frac{5000}{\pi} \approx 1{,}6\cdot 10^{3}\ \text{spires par mètre}` },
+              { f: String.raw`B = \mu_0\,\frac{N}{L}\,I = \frac{4\pi\cdot 10^{-7}\times 1000\times 5}{0{,}2\,\pi} = 10^{-2}\ \mathrm{T} = 10\ \mathrm{mT}` },
+              { warn: String.raw`Le courant enlacé n'est pas $I$ ni $N I$ : le rectangle n'attrape que les $n\,\ell$ spires situées sur sa longueur. Vérifie le sens avec la main droite : les doigts suivent le courant, le pouce donne $\vec B$, ici vers $+\vec e_z$.` },
+            ],
+            crit: String.raw`Circulation sur les quatre côtés, seule $AB$ compte (0,5) ; $I_{\text{enlacé}} = n\ell I$ avec le signe justifié (0,5) ; $\vec B = \mu_0 n I\,\vec e_z$ (0,25) ; champ uniforme (0,25) ; $n$ voisin de $1{,}6\cdot 10^{3}\ \mathrm{m^{-1}}$ (0,25) ; $B = 10\ \mathrm{mT}$ (0,25).` },
+          { q: String.raw`Un électron (charge $-e$, masse $m$) passe en $O$, sur l'axe, avec la vitesse $\vec v_0 = v_0\,\vec e_x$, où $v_0 = 1{,}6\cdot 10^{7}\ \mathrm{m\cdot s^{-1}}$. On néglige son poids. Exprime la force qu'il subit en $O$ (direction, sens, norme) et calcule sa norme. Justifie que la norme de sa vitesse reste égale à $v_0$. On admet que la trajectoire est un cercle, et que pour un mouvement circulaire de rayon $R_c$ à la vitesse constante $v_0$ l'accélération est dirigée vers le centre et vaut $\dfrac{v_0^2}{R_c}$. Exprime $R_c$ et calcule-le. L'électron touche-t-il la paroi du solénoïde ?`, pts: 1.5,
+            corr: [
+              { p: String.raw`Il n'y a pas de champ électrique : la force de Lorentz se réduit à sa partie magnétique. Avec $\vec e_x\wedge\vec e_z = -\vec e_y$ :` },
+              { f: String.raw`\vec f = (-e)\,\vec v_0\wedge\vec B = -e\,v_0\,B\,(\vec e_x\wedge\vec e_z) = +e\,v_0\,B\,\vec e_y` },
+              { f: String.raw`f = e\,v_0\,B = 1{,}6\cdot 10^{-19}\times 1{,}6\cdot 10^{7}\times 10^{-2} = 2{,}56\cdot 10^{-14}\ \mathrm{N}` },
+              { p: String.raw`Cette force est à chaque instant perpendiculaire à la vitesse : elle ne travaille pas. D'après le théorème de l'énergie cinétique, la norme de la vitesse reste $v_0$ ; seule sa direction change.` },
+              { p: String.raw`Deuxième loi de Newton projetée vers le centre du cercle :` },
+              { f: String.raw`m\,\frac{v_0^2}{R_c} = e\,v_0\,B \quad\Longrightarrow\quad R_c = \frac{m\,v_0}{e\,B} = \frac{9{,}1\cdot 10^{-31}\times 1{,}6\cdot 10^{7}}{1{,}6\cdot 10^{-19}\times 10^{-2}} = 9{,}1\cdot 10^{-3}\ \mathrm{m} = 9{,}1\ \mathrm{mm}` },
+              { p: String.raw`Le cercle passe par $O$ et son centre est sur l'axe $(Oy)$, en $y = +R_c$ (du côté où pointe la force). Le point de la trajectoire le plus éloigné de l'axe du solénoïde est diamétralement opposé à $O$, à la distance $2R_c = 18{,}2\ \mathrm{mm}$. C'est inférieur à $a = 20\ \mathrm{mm}$ : l'électron ne touche pas la paroi, il tourne indéfiniment dans le plan $(xOy)$.` },
+              { warn: String.raw`Deux pièges de signe : la charge est $-e$ et $\vec e_x\wedge\vec e_z = -\vec e_y$. Les deux signes moins se compensent. Et pour la paroi, c'est le diamètre $2R_c$ qu'il faut comparer à $a$, pas le rayon.` },
+            ],
+            crit: String.raw`Force $+e v_0 B\,\vec e_y$ avec le bon sens (0,5) ; $2{,}56\cdot 10^{-14}\ \mathrm{N}$ (0,25) ; force perpendiculaire à la vitesse, pas de travail (0,25) ; $R_c = \frac{m v_0}{eB} = 9{,}1\ \mathrm{mm}$ (0,25) ; comparaison de $2R_c$ avec $a$ (0,25).` },
+          { q: String.raw`Exprime la durée $T$ d'un tour en fonction de $m$, $e$ et $B$. Dépend-elle de la vitesse $v_0$ ? Donne sa valeur approchée.`, pts: 0.5,
+            corr: [
+              { p: String.raw`L'électron parcourt la circonférence $2\pi R_c$ à la vitesse constante $v_0$ :` },
+              { f: String.raw`T = \frac{2\pi R_c}{v_0} = \frac{2\pi\,m}{e\,B}` },
+              { p: String.raw`$T$ ne dépend pas de $v_0$ : un électron plus rapide décrit un cercle plus grand, dans le même temps. C'est la propriété utilisée dans le cyclotron.` },
+              { f: String.raw`T = \frac{2\pi\times 9{,}1\cdot 10^{-31}}{1{,}6\cdot 10^{-19}\times 10^{-2}} \approx 6{,}28\times 5{,}7\cdot 10^{-10} \approx 3{,}6\cdot 10^{-9}\ \mathrm{s}` },
+            ],
+            crit: String.raw`$T = \frac{2\pi m}{eB}$, indépendante de $v_0$ (0,25) ; valeur voisine de $3{,}6\ \mathrm{ns}$ (0,25).` },
+          { q: String.raw`On retire l'électron. On place dans le solénoïde une tige conductrice rectiligne de longueur $\ell' = 3\ \mathrm{cm}$, portée par l'axe $(Ox)$ et centrée sur $O$, parcourue par un courant $i = 2\ \mathrm{A}$ dans le sens de $+\vec e_x$. Calcule la force de Laplace qu'elle subit (expression vectorielle et norme). Que vaudrait cette force si la tige était placée le long de l'axe $(Oz)$ ?`, pts: 0.5,
+            corr: [
+              { p: String.raw`Le champ est uniforme sur toute la tige. Pour un fil rectiligne dans un champ uniforme, $\vec F = i\,\vec\ell'\wedge\vec B$ avec $\vec\ell' = \ell'\,\vec e_x$ orienté dans le sens du courant :` },
+              { f: String.raw`\vec F = i\,\ell'\,B\,(\vec e_x\wedge\vec e_z) = -i\,\ell'\,B\,\vec e_y \qquad F = 2\times 3\cdot 10^{-2}\times 10^{-2} = 6\cdot 10^{-4}\ \mathrm{N}` },
+              { p: String.raw`Le long de l'axe $(Oz)$, $d\vec l$ est parallèle à $\vec B$ : le produit vectoriel est nul, la tige ne subit aucune force.` },
+              { p: String.raw`Remarque : la force sur la tige est selon $-\vec e_y$ alors que la force sur l'électron était selon $+\vec e_y$. C'est cohérent : dans la tige, un courant selon $+\vec e_x$ correspond à des électrons qui vont vers $-\vec e_x$.` },
+            ],
+            crit: String.raw`$\vec F = -i\ell' B\,\vec e_y$ et $6\cdot 10^{-4}\ \mathrm{N}$ (0,25) ; force nulle le long de l'axe, justifiée (0,25).` },
+        ],
+      },
+      // ---------------------------------------------------------------------
+      {
+        t: String.raw`Aux sommets d'un carré : quatre charges, puis quatre fils infinis`,
+        from: String.raw`dans l'esprit du cours sur les charges ponctuelles (champ, potentiel, travail) et du TD5 (exercice 2), sur une même géométrie`,
+        enonce: [
+          { p: String.raw`Dans le plan $(xOy)$, on considère le carré de centre $O$ et de côté $2b$, de sommets $A(b, b)$, $B(-b, b)$, $C(-b, -b)$ et $D(b, -b)$. Chaque sommet est à la distance $b\sqrt 2$ de $O$.` },
+          { svg: figCarre, cap: String.raw`Les deux situations étudiées, dans le plan $(xOy)$. L'axe $z$ pointe vers toi.` },
+          { p: String.raw`Partie A. Quatre charges ponctuelles sont placées aux sommets : $+q$ en $A$ et en $B$, $-q$ en $C$ et en $D$, avec $q \gt 0$. Il n'y a aucun courant. On prend $V = 0$ à l'infini.` },
+          { p: String.raw`Partie B. Les charges sont retirées. Quatre fils rectilignes infinis, parallèles à $(Oz)$, passent par les sommets. Ils sont parcourus par des courants de même intensité $I$ : dans le sens de $+\vec e_z$ pour les fils passant par $A$ et $B$, dans le sens de $-\vec e_z$ pour les fils passant par $C$ et $D$.` },
+          { p: String.raw`Données : $b = 3\ \mathrm{cm}$, $q = 1\ \mathrm{nC}$, $I = 3\ \mathrm{A}$.` },
+        ],
+        q: [
+          { q: String.raw`Partie A. Par un argument de symétrie, donne la direction du champ $\vec E(O)$. Calcule ensuite $\vec E(O)$ en additionnant les champs des quatre charges (expression vectorielle, puis valeur numérique de la norme).`, pts: 1.5,
+            corr: [
+              { p: String.raw`Le plan $(yOz)$ est un plan de symétrie des charges (il échange $A$ et $B$, qui portent la même charge, et $C$ et $D$ aussi). Le plan $(xOy)$ contient toutes les charges : c'est aussi un plan de symétrie. $O$ appartient aux deux : $\vec E(O)$ est dans leur intersection, il est porté par $\vec e_y$.` },
+              { p: String.raw`Chaque charge est à la distance $b\sqrt 2$ de $O$ : les quatre champs ont la même norme.` },
+              { f: String.raw`E_1 = \frac{q}{4\pi\varepsilon_0\,(b\sqrt 2)^2} = \frac{q}{8\pi\varepsilon_0\,b^2}` },
+              { p: String.raw`Le champ d'une charge positive s'éloigne d'elle, celui d'une charge négative pointe vers elle :` },
+              { list: [
+                String.raw`charge $+q$ en $A$ : champ de $A$ vers $O$, selon $\dfrac{-\vec e_x - \vec e_y}{\sqrt 2}$ ;`,
+                String.raw`charge $+q$ en $B$ : champ de $B$ vers $O$, selon $\dfrac{\vec e_x - \vec e_y}{\sqrt 2}$ ;`,
+                String.raw`charge $-q$ en $C$ : champ de $O$ vers $C$, selon $\dfrac{-\vec e_x - \vec e_y}{\sqrt 2}$ ;`,
+                String.raw`charge $-q$ en $D$ : champ de $O$ vers $D$, selon $\dfrac{\vec e_x - \vec e_y}{\sqrt 2}$.`,
+              ] },
+              { p: String.raw`Les composantes selon $\vec e_x$ se compensent deux à deux, les quatre composantes selon $\vec e_y$ s'ajoutent :` },
+              { f: String.raw`\vec E(O) = -4\times\frac{E_1}{\sqrt 2}\,\vec e_y = -\frac{\sqrt 2\;q}{4\pi\varepsilon_0\,b^2}\,\vec e_y` },
+              { f: String.raw`E(O) = \sqrt 2\times\frac{9\cdot 10^{9}\times 10^{-9}}{9\cdot 10^{-4}} = \sqrt 2\cdot 10^{4} \approx 1{,}4\cdot 10^{4}\ \mathrm{V\cdot m^{-1}}` },
+              { p: String.raw`Le champ va des charges positives (en haut) vers les charges négatives (en bas) : le sens est cohérent.` },
+              { warn: String.raw`On additionne des vecteurs, pas des normes : $4E_1$ est faux. Et la distance est $b\sqrt 2$ (demi-diagonale), pas $b$.` },
+            ],
+            crit: String.raw`Direction par les deux plans de symétrie (0,25) ; norme $E_1$ avec la distance $b\sqrt 2$ (0,25) ; sens des quatre champs (0,5) ; $\vec E(O) = -\frac{\sqrt 2 q}{4\pi\varepsilon_0 b^2}\,\vec e_y$ (0,25) ; $1{,}4\cdot 10^{4}\ \mathrm{V\cdot m^{-1}}$ (0,25).` },
+          { q: String.raw`Calcule le potentiel $V(O)$. Quel travail un opérateur doit-il fournir pour amener une cinquième charge $q'$ de l'infini jusqu'en $O$ ? Un potentiel nul en un point impose-t-il un champ nul en ce point ?`, pts: 0.5,
+            corr: [
+              { p: String.raw`Le potentiel est un scalaire : on additionne les potentiels des quatre charges, toutes à la distance $b\sqrt 2$.` },
+              { f: String.raw`V(O) = \frac{1}{4\pi\varepsilon_0\,b\sqrt 2}\,(q + q - q - q) = 0` },
+              { p: String.raw`Travail de l'opérateur : $W_{\text{op}} = q'\,\big(V(O) - V(\infty)\big) = 0$. Il ne coûte rien d'amener une charge en $O$.` },
+              { p: String.raw`Pourtant $\vec E(O)$ n'est pas nul. Le champ est lié aux variations du potentiel ($\vec E = -\overrightarrow{\mathrm{grad}}\,V$), pas à sa valeur : ici $V$ diminue quand on descend le long de $(Oy)$, des charges positives vers les charges négatives.` },
+            ],
+            crit: String.raw`$V(O) = 0$ par somme de scalaires (0,25) ; travail nul et $V = 0$ n'impose pas $\vec E = \vec 0$ (0,25).` },
+          { q: String.raw`Partie B. Rappelle l'expression du champ magnétique créé par un fil infini parcouru par un courant $I$, à la distance $r$ du fil (résultat du cours). Donne la norme $B_1$ du champ créé en $O$ par un seul des quatre fils et calcule-la. Détermine ensuite la direction et le sens du champ créé en $O$ par chacun des fils, puis le champ total $\vec B(O)$ (expression vectorielle et valeur numérique).`, pts: 2,
+            corr: [
+              { p: String.raw`Fil infini porté par l'axe d'un repère cylindrique, courant dans le sens de l'axe : les lignes de champ sont des cercles centrés sur le fil, orientés par la règle du tire-bouchon.` },
+              { f: String.raw`\vec B = \frac{\mu_0\,I}{2\pi\,r}\,\vec e_\theta` },
+              { f: String.raw`B_1 = \frac{\mu_0\,I}{2\pi\,b\sqrt 2} = \frac{4\pi\cdot 10^{-7}\times 3}{2\pi\times 3\cdot 10^{-2}\times\sqrt 2} = \frac{2\cdot 10^{-5}}{\sqrt 2} \approx 1{,}4\cdot 10^{-5}\ \mathrm{T}` },
+              { p: String.raw`Pour un fil passant par $P$ avec un courant selon $+\vec e_z$, le champ en $O$ est selon $\vec e_z\wedge\vec u$, où $\vec u$ est le vecteur unitaire de $P$ vers $O$. Il est perpendiculaire à $PO$. Pour un courant selon $-\vec e_z$, on change le signe. On utilise $\vec e_z\wedge\vec e_x = \vec e_y$ et $\vec e_z\wedge\vec e_y = -\vec e_x$ :` },
+              { list: [
+                String.raw`fil $A$ (courant $+\vec e_z$), $\vec u = \dfrac{-\vec e_x - \vec e_y}{\sqrt 2}$ : champ selon $\dfrac{\vec e_x - \vec e_y}{\sqrt 2}$ ;`,
+                String.raw`fil $B$ (courant $+\vec e_z$), $\vec u = \dfrac{\vec e_x - \vec e_y}{\sqrt 2}$ : champ selon $\dfrac{\vec e_x + \vec e_y}{\sqrt 2}$ ;`,
+                String.raw`fil $C$ (courant $-\vec e_z$), $\vec u = \dfrac{\vec e_x + \vec e_y}{\sqrt 2}$ : champ selon $\dfrac{\vec e_x - \vec e_y}{\sqrt 2}$ ;`,
+                String.raw`fil $D$ (courant $-\vec e_z$), $\vec u = \dfrac{-\vec e_x + \vec e_y}{\sqrt 2}$ : champ selon $\dfrac{\vec e_x + \vec e_y}{\sqrt 2}$.`,
+              ] },
+              { p: String.raw`Les composantes selon $\vec e_y$ se compensent, les quatre composantes selon $\vec e_x$ s'ajoutent :` },
+              { f: String.raw`\vec B(O) = 4\times\frac{B_1}{\sqrt 2}\,\vec e_x = \frac{\mu_0\,I}{\pi\,b}\,\vec e_x` },
+              { f: String.raw`B(O) = \frac{4\pi\cdot 10^{-7}\times 3}{\pi\times 3\cdot 10^{-2}} = 4\cdot 10^{-5}\ \mathrm{T} = 40\ \mathrm{\mu T}` },
+              { warn: String.raw`Le champ d'un fil n'est pas dirigé vers le fil ni à l'opposé : il est perpendiculaire à la droite qui joint le fil au point $O$. Fais le dessin des quatre vecteurs avant de sommer.` },
+            ],
+            crit: String.raw`Champ du fil infini (0,25) ; $B_1$ avec la distance $b\sqrt 2$ et sa valeur (0,5) ; direction et sens des quatre champs (0,75) ; $\vec B(O) = \frac{\mu_0 I}{\pi b}\,\vec e_x$ (0,25) ; $40\ \mathrm{\mu T}$ (0,25).` },
+          { q: String.raw`Vérifie la direction de $\vec B(O)$ par un argument de symétrie utilisant le plan $(yOz)$. Compare avec le rôle que jouait ce même plan pour $\vec E(O)$ dans la partie A.`, pts: 0.5,
+            corr: [
+              { p: String.raw`Le plan $(yOz)$ échange les fils $A$ et $B$, parcourus par le même courant, et les fils $C$ et $D$ aussi. Les courants, parallèles à ce plan, gardent leur sens dans la symétrie : c'est un plan de symétrie des courants, et il contient $O$.` },
+              { p: String.raw`$\vec B$ est un pseudo-vecteur : en un point d'un plan de symétrie des courants, il est orthogonal à ce plan. $\vec B(O)$ est donc porté par $\vec e_x$, ce que donne le calcul.` },
+              { p: String.raw`Dans la partie A, le même plan était un plan de symétrie des charges et $\vec E(O)$ était contenu dans ce plan (selon $\vec e_y$). Même plan, conclusions opposées : $\vec E$ est dans les plans de symétrie, $\vec B$ leur est perpendiculaire.` },
+            ],
+            crit: String.raw`Plan $(yOz)$ reconnu comme plan de symétrie des courants et $\vec B$ orthogonal (0,25) ; comparaison avec $\vec E$ contenu dans le plan (0,25).` },
+          { q: String.raw`On ajoute un cinquième fil infini, parallèle aux autres, passant par $O$ et parcouru par un courant $I' = 5\ \mathrm{A}$ dans le sens de $+\vec e_z$. Calcule la force de Laplace exercée par les quatre premiers fils sur une longueur $\ell = 1\ \mathrm{m}$ de ce fil (expression vectorielle et valeur numérique). Vers quels fils est-il poussé ? Est-ce cohérent avec ce que tu sais de deux fils parallèles parcourus par des courants de même sens ?`, pts: 1,
+            corr: [
+              { p: String.raw`En tout point du cinquième fil, le champ créé par les quatre autres est le même : $\vec B(O) = B(O)\,\vec e_x$ (tout est invariant par translation selon $z$). Fil rectiligne dans un champ uniforme, avec $\vec\ell = \ell\,\vec e_z$ dans le sens du courant :` },
+              { f: String.raw`\vec F = I'\,\vec\ell\wedge\vec B(O) = I'\,\ell\,B(O)\,(\vec e_z\wedge\vec e_x) = I'\,\ell\,B(O)\,\vec e_y = \frac{\mu_0\,I\,I'\,\ell}{\pi\,b}\,\vec e_y` },
+              { f: String.raw`F = 5\times 1\times 4\cdot 10^{-5} = 2\cdot 10^{-4}\ \mathrm{N}` },
+              { p: String.raw`La force est selon $+\vec e_y$ : le fil est poussé vers le côté $AB$, donc vers les deux fils parcourus dans le même sens que lui, et il s'éloigne des fils $C$ et $D$ parcourus en sens inverse. C'est cohérent : deux fils parallèles parcourus par des courants de même sens s'attirent, de sens contraires ils se repoussent. Les quatre fils poussent ici dans le même sens.` },
+              { warn: String.raw`Dans la force de Laplace sur le cinquième fil, le champ est celui créé par les autres fils seulement. Le fil ne subit pas son propre champ.` },
+            ],
+            crit: String.raw`$\vec F = I'\vec\ell\wedge\vec B$ posé avec le champ des quatre fils (0,25) ; sens $+\vec e_y$ par le produit vectoriel (0,25) ; $2\cdot 10^{-4}\ \mathrm{N}$ (0,25) ; interprétation attraction et répulsion (0,25).` },
+        ],
+      },
+    ],
+  },
+};
+})();
+
+export default { ...part0, ...part1, ...part2, ...part3, ...part5, ...part4 };
