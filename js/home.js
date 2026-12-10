@@ -39,7 +39,6 @@ void main(){
   } else {                       // terres claires, mers sombres
     float n = fbm(p * 3.0 + 21.0); float land = smoothstep(0.46, 0.5, n);
     col = mix(deep, mix(mid * 0.8, hi * 0.85, smoothstep(0.5, 0.78, n)), land);
-    float ice = smoothstep(0.82, 0.9, abs(p.z) + 0.08 * n); col = mix(col, vec3(0.93), ice);
   }
   float d = dot(normalize(vN), uSun); float lit = smoothstep(-0.15, 0.55, d);
   vec3 V = normalize(cameraPosition - vW); float rim = pow(1.0 - max(dot(normalize(vN), V), 0.0), 3.0);
@@ -107,9 +106,9 @@ export function mountHome(root) {
       if (s.ready) links.push(['Flashcards', `#${s.id}-flash`], ['QCM', `#${s.id}-qcm`]);
       if (dsOf(s.id).length) links.push(['Sujets (DS)', `#${s.id}-sujets`]);
       if (s.id === 'em') links.push(['Atelier', '#em-atelier']);
-      P.pins = links.map(([txt, href]) => { const L = stage.label(`<i></i>${txt}`, [0, 0, 0], { cls: 'pin' }); L.el.style.setProperty('--c', s.color); L.el.addEventListener('click', () => { location.hash = href; }); L.show(false); return L; });
+      P.pins = links.map(([txt, href]) => { const L = stage.label(`<i></i>${txt}`, [0, 0, 0], { cls: 'pin' }); L.el.style.setProperty('--c', s.color); L.el.addEventListener('click', () => visit(href, P)); L.show(false); return L; });
       // Une étiquette par lune : le chapitre.
-      P.tags = P.moons.map((o) => { const L = stage.label(o.ch.num.replace('Chapitre', 'Chap.'), [0, 0, 0], { cls: 'mtag', dy: -16 }); L.el.title = o.ch.title; L.el.style.setProperty('--c', s.color); if (s.ready) L.el.addEventListener('click', () => { location.hash = o.ch.id; }); L.show(false); return L; });
+      P.tags = P.moons.map((o) => { const L = stage.label(o.ch.num.replace('Chapitre', 'Chap.'), [0, 0, 0], { cls: 'mtag', dy: -16 }); L.el.title = o.ch.title; L.el.style.setProperty('--c', s.color); if (s.ready) L.el.addEventListener('click', () => visit('#' + o.ch.id, P)); L.show(false); return L; });
       return P;
     });
 
@@ -117,22 +116,37 @@ export function mountHome(root) {
     const HOME = { r: 27, t: new THREE.Vector3(0, 0, 0) };
     let cur = null, tw = null;
     const ease = (x) => 1 - Math.pow(1 - x, 3);
-    const fly = (t, r) => { tw = { t0: performance.now(), a: stage.view.target.clone(), b: t.clone(), r0: stage.view.r, r1: r }; };
+    const fly = (t, r, d = 1100, e = ease) => { tw = { t0: performance.now(), a: stage.view.target.clone(), b: t.clone(), r0: stage.view.r, r1: r, d, e }; };
+    // Visite : la caméra plonge vers la planète, un voile de sa couleur couvre l'écran, puis la page s'ouvre.
+    let leaving = false;
+    const visit = (href, P) => {
+      if (leaving) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { location.hash = href; return; }
+      leaving = true;
+      const veil = h('div', { class: 'warp', style: { '--c': P.s.color } });
+      document.body.append(veil);
+      [...P.pins, ...P.tags].forEach((l) => l.show(false)); back.style.display = 'none';
+      fly(P.c, 2.3 / stage.fit, 800, (x) => x * x * x);
+      requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('on')));
+      let gone = false; const go = () => { if (gone) return; gone = true; location.hash = href; setTimeout(() => veil.classList.add('out'), 320); setTimeout(() => veil.remove(), 1100); };
+      veil.addEventListener('transitionend', go, { once: true }); setTimeout(go, 1300);
+    };
     const span = (P) => (P.wide ? 11.5 : 10.5);                       // hauteur de scène visible autour de la planète
     const back = h('button', { class: 'home-back', type: 'button', onclick: () => focus(null) }, 'Recentrer la vue');
     host.append(back);
     function focus(P) {
-      if (cur) { cur.slow = 1; cur.label.show(true); cur.pins.forEach((l) => l.show(false)); cur.tags.forEach((l) => l.show(false)); }
+      if (cur) { cur.slow = 1; cur.pins.forEach((l) => l.show(false)); cur.tags.forEach((l) => l.show(false)); }
       cur = P; stage.spin = 0;
       back.textContent = P ? '← Retour au système' : 'Recentrer la vue';
       back.classList.toggle('on', !!P);
+      planets.forEach((q) => q.label.show(!P));
       if (!P) return fly(HOME.t, HOME.r);
-      P.slow = 0.3; P.label.show(false); P.pins.forEach((l) => l.show(true)); P.tags.forEach((l) => l.show(true));
+      P.slow = 0.3; P.pins.forEach((l) => l.show(true)); P.tags.forEach((l) => l.show(true));
       fly(P.c, span(P) / 0.65 / Math.min(1, stage.w / stage.h) / stage.fit);
     }
     const X = new THREE.Vector3(), Y = new THREE.Vector3(), W = new THREE.Vector3();
     stage.onTick(() => {
-      if (tw) { const x = Math.min(1, (performance.now() - tw.t0) / 1100), k = ease(x); stage.view.target.lerpVectors(tw.a, tw.b, k); stage.view.r = tw.r0 + (tw.r1 - tw.r0) * k; if (x >= 1) tw = null; }
+      if (tw) { const x = Math.min(1, (performance.now() - tw.t0) / tw.d), k = tw.e(x); stage.view.target.lerpVectors(tw.a, tw.b, k); stage.view.r = tw.r0 + (tw.r1 - tw.r0) * k; if (x >= 1) tw = null; }
       if (stage.view.target.length() > 16) stage.view.target.setLength(16);
       if (!cur) return;
       // Les points restent disposés autour de la planète, face à la caméra.
@@ -150,10 +164,10 @@ export function mountHome(root) {
     const ray = new THREE.Raycaster(), cv = stage.canvas;
     const hit = (e) => { const q = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, -((e.clientY - q.top) / q.height) * 2 + 1), stage.camera); const x = ray.intersectObjects(planets.map((p) => p.body))[0]; return x && planets.find((p) => p.body === x.object); };
     let down = null;
-    cv.addEventListener('pointerdown', (e) => { tw = null; down = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null; });
-    cv.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 500) { const p = hit(e); if (p) { if (p === cur) location.hash = p.s.id; else focus(p); } } down = null; });
+    cv.addEventListener('pointerdown', (e) => { if (!leaving) tw = null; down = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null; });
+    cv.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 500) { const p = hit(e); if (p) { if (p === cur) visit('#' + p.s.id, p); else focus(p); } } down = null; });
     cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) return; const p = hit(e); cv.style.cursor = p ? 'pointer' : ''; planets.forEach((q) => { q.uni.uHot.value = q === p ? 1 : 0; }); });
-    cv.addEventListener('wheel', () => { tw = null; }, { passive: true });
+    cv.addEventListener('wheel', () => { if (!leaving) tw = null; }, { passive: true });
   }
 
   const exams = SUBJECTS.slice().sort((a, b) => a.exam.localeCompare(b.exam));
