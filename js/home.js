@@ -4,6 +4,7 @@ import { h, hm, dayLabel, daysUntil, jLabel, paris } from './ui.js';
 import { SUBJECTS } from './data/subjects.js';
 import { upcoming, evTitle, evMeta } from './planning.js';
 import { dsOf } from './data/ds.js';
+import { todayCard, offlineCard, flashSums, mastery, subjectMastery, examChapters } from './revise.js';
 
 // Emplacements et styles : pris dans l'ordre des matières, donc valables pour n'importe quel semestre.
 const SLOTS = [[-6.4, 3.0, 1.2], [4.6, 5.0, -1.4], [-3.4, -5.4, -1.6], [6.4, -3.4, 1.6], [0, 0.6, 4.6], [0.6, -0.6, -4.8]];
@@ -20,7 +21,7 @@ float fbm(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a 
 const VERT = `varying vec3 vP; varying vec3 vN; varying vec3 vW;
 void main(){ vP = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 // Surface : relief procédural dans la couleur de la matière, éclairé par un soleil fixe, bord lumineux.
-const FRAG = `uniform vec3 uC; uniform vec3 uSun; uniform float uStyle; uniform float uT; uniform float uHot; varying vec3 vP; varying vec3 vN; varying vec3 vW;
+const FRAG = `uniform vec3 uC; uniform vec3 uSun; uniform float uStyle; uniform float uT; uniform float uHot; uniform float uProg; varying vec3 vP; varying vec3 vN; varying vec3 vW;
 ${NOISE}
 void main(){
   vec3 p = normalize(vP), col; float glow = 0.0;
@@ -43,16 +44,16 @@ void main(){
   float d = dot(normalize(vN), uSun); float lit = smoothstep(-0.15, 0.55, d);
   vec3 V = normalize(cameraPosition - vW); float rim = pow(1.0 - max(dot(normalize(vN), V), 0.0), 3.0);
   vec3 outc = col * (0.2 + 0.95 * lit) + hi * glow * 0.5 * (1.0 - lit) + uC * rim * (0.25 + 0.75 * lit) * 0.9;
-  gl_FragColor = vec4(outc * (1.0 + 0.25 * uHot), 1.0);
+  gl_FragColor = vec4(outc * (0.72 + 0.5 * uProg + 0.25 * uHot), 1.0);
 }`;
-const HALO = `uniform vec3 uC; uniform vec3 uSun; uniform float uHot; varying vec3 vN; varying vec3 vW;
+const HALO = `uniform vec3 uC; uniform vec3 uSun; uniform float uHot; uniform float uProg; varying vec3 vN; varying vec3 vW;
 void main(){ vec3 V = normalize(cameraPosition - vW); float f = pow(max(dot(normalize(vN), -V), 0.0), 2.6); float lit = 0.35 + 0.65 * smoothstep(-0.4, 0.6, dot(normalize(-vN), uSun));
-  gl_FragColor = vec4(uC, f * lit * (0.9 + 0.5 * uHot)); }`;
+  gl_FragColor = vec4(uC, f * lit * (0.55 + 0.9 * uProg + 0.5 * uHot)); }`;
 
 function planet(stage, s, c, style, idx) {
   const R = 1.55, grp = new THREE.Group(), spinG = new THREE.Group(), C = new THREE.Color(s.color);
   grp.position.set(...c); grp.rotation.set(0.35 * Math.sin(idx * 2.1), 0.3 * Math.cos(idx * 1.3), 0);
-  const uni = { uC: { value: C }, uSun: { value: SUN }, uStyle: { value: ['ocean', 'lava', 'gas', 'forest'].indexOf(style) }, uT: { value: 0 }, uHot: { value: 0 } };
+  const uni = { uC: { value: C }, uSun: { value: SUN }, uStyle: { value: ['ocean', 'lava', 'gas', 'forest'].indexOf(style) }, uT: { value: 0 }, uHot: { value: 0 }, uProg: { value: 0 } };
   const body = new THREE.Mesh(new THREE.SphereGeometry(R, 72, 48), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG }));
   body.rotation.x = Math.PI / 2;   // axe des pôles sur z (bandes horizontales)
   const halo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.22, 48, 32), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: HALO, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -98,6 +99,7 @@ export function mountHome(root) {
       const d = daysUntil(new Date(s.exam), now);
       P.label = stage.label(`<b>${s.short}</b><small>${jLabel(d)} · ${s.chapters.length} chapitres</small>`, P.top, { cls: 'ulabel' });
       P.label.el.style.setProperty('--c', s.color);
+      P.days = jLabel(d);
       P.label.el.addEventListener('click', () => focus(P));
       P.label.el.addEventListener('pointerenter', () => { P.uni.uHot.value = 1; });
       P.label.el.addEventListener('pointerleave', () => { P.uni.uHot.value = 0; });
@@ -111,6 +113,17 @@ export function mountHome(root) {
       P.tags = P.moons.map((o) => { const L = stage.label(o.ch.num.replace('Chapitre', 'Chap.'), [0, 0, 0], { cls: 'mtag', dy: -16 }); L.el.title = o.ch.title; L.el.style.setProperty('--c', s.color); if (s.ready) L.el.addEventListener('click', () => visit('#' + o.ch.id, P)); L.show(false); return L; });
       return P;
     });
+
+    // Progression : une lune s'allume quand son chapitre est maîtrisé (QCM et flashcards), la planète gagne en éclat.
+    const GREY = new THREE.Color('#4a4a5c');
+    const paint = (sums) => planets.forEach((P) => {
+      const s = P.s, sum = sums?.[s.id], inExam = new Set(examChapters(s).map((c) => c.id));
+      P.moons.forEach((o, i) => { const m = mastery(o.ch, sum); o.m.material.color.copy(GREY).lerp(new THREE.Color(s.color).lerp(new THREE.Color('#ffffff'), 0.5), Math.pow(m, 0.7)); o.m.scale.setScalar(1 + 0.7 * m);
+        P.tags[i].el.classList.toggle('ok', m >= 0.8); P.tags[i].el.classList.toggle('off', !inExam.has(o.ch.id)); P.tags[i].html(o.ch.num.replace('Chapitre', 'Chap.') + (m >= 0.8 ? ' ✓' : m > 0.02 ? ` · ${Math.round(m * 100)} %` : '')); });
+      const g = subjectMastery(s, sum); P.uni.uProg.value = g;
+      P.label.html(`<b>${s.short}</b><small>${P.days} · ${Math.round(g * 100)} % maîtrisé</small><i style="--p:${Math.round(g * 100)}%"></i>`);
+    });
+    paint(null); flashSums().then(paint, () => {});
 
     // Approche d'une planète : la caméra glisse vers elle, ses points d'accès apparaissent.
     const HOME = { r: 27, t: new THREE.Vector3(0, 0, 0) };
@@ -179,8 +192,8 @@ export function mountHome(root) {
   }));
   const evCard = h('div', { class: 'card rail-card' }, h('h2', {}, 'Prochains créneaux'), h('div', { class: 'none', style: { color: 'var(--dim)' } }, 'Chargement…'));
   view.append(h('div', { class: 'home-ui' },
-    h('div', { class: 'home-title' }, h('h1', {}, 'Atlas ING2'), h('p', {}, 'Une planète par matière, une lune par chapitre. Fais tourner le système, zoome, et touche une planète pour t’en approcher.'), h('div', { class: 'home-spacer' })),
-    h('div', { class: 'home-rail' }, examCard, evCard)));
+    h('div', { class: 'home-title' }, h('h1', {}, 'Atlas ING2'), h('p', {}, 'Une planète par matière, une lune par chapitre : elles s’allument à mesure que tu maîtrises. Touche une planète pour t’en approcher.'), h('div', { class: 'home-spacer' })),
+    h('div', { class: 'home-rail' }, todayCard(), examCard, evCard, offlineCard())));
 
   upcoming(5).then((list) => {
     const today = paris(now).key;

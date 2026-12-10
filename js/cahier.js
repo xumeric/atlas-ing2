@@ -16,6 +16,9 @@ const build = (html) => {
   return art;
 };
 
+/** Prépare l'ouverture du cahier complet à une section donnée. */
+export const aimSection = (key, idx) => { pending = { key, idx }; };
+
 /** Volet latéral : une seule section d'un cahier, lue sans quitter l'exercice. */
 let drawer = null;
 // La page se resserre à gauche du volet : l'exercice reste visible à côté du cours.

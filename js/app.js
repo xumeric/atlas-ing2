@@ -14,23 +14,22 @@ import { mountAtelier, ATELIER } from './atelier.js';
 import { dsOf, CLES } from './data/ds.js';
 import { mountDS } from './ds.js';
 import { mountFlash } from './flash.js';
+import { loadContent, mountErrors, mountSearch, mountFiche, registerSW } from './revise.js';
+import { qcmErrors } from './qcm.js';
 
 const side = document.getElementById('side'), main = document.getElementById('main');
 let cleanup = null;
-const content = {};
-async function loadContent(subId) {
-  if (!(subId in content)) {
-    try { content[subId] = (await import(`./data/${subId}-content.js`)).default; }
-    catch (e) { console.error(e); content[subId] = null; }
-  }
-  return content[subId];
-}
+registerSW();
 
 // ---- Route ----------------------------------------------------------------
 function parse() {
   const hsh = location.hash.replace(/^#/, '');
   if (!hsh || hsh === 'accueil') return { view: 'home' };
   if (hsh === 'planning') return { view: 'planning' };
+  if (hsh === 'recherche') return { view: 'search' };
+  if (hsh === 'erreurs') return { view: 'errors' };
+  const mfi = hsh.match(/^([a-z]+)-fiche$/);
+  if (mfi && bySubject[mfi[1]]?.ready) return { view: 'fiche', sub: bySubject[mfi[1]] };
   if (bySubject[hsh]) return { view: 'subject', sub: bySubject[hsh] };
   if (hsh === 'em-atelier') return { view: 'atelier', sub: bySubject.em };
   const ms = hsh.match(/^([a-z]+)-sujets$/);
@@ -75,7 +74,7 @@ function setSide(off) {
 
 function renderSide(route) {
   lastRoute = route;
-  const now = new Date(), pill = (on) => (on ? h('span', { class: 'pillbg' }) : null);
+  const now = new Date(), pill = (on) => (on ? h('span', { class: 'pillbg' }) : null), nErr = Object.keys(qcmErrors()).length;
   const inv = (c) => '#' + c.slice(1).match(/../g).map((x) => (255 - parseInt(x, 16)).toString(16).padStart(2, '0')).join('');
   const kids = [
     h('div', { class: 'brand' }, h('div', {}, h('b', {}, 'Atlas ING2'), h('span', {}, 'Semestre 3 · révisions')),
@@ -83,6 +82,8 @@ function renderSide(route) {
         h('span', { class: 'side-ico' + (sideOff() ? ' pin' : '') }))),
     h('a', { class: 'nav' + (route.view === 'home' ? ' on' : ''), href: '#accueil' }, h('span', { class: 'lbl' }, 'Accueil'), pill(route.view === 'home')),
     h('a', { class: 'nav' + (route.view === 'planning' ? ' on' : ''), href: '#planning' }, h('span', { class: 'lbl' }, 'Planning'), pill(route.view === 'planning')),
+    h('a', { class: 'nav' + (route.view === 'search' ? ' on' : ''), href: '#recherche', title: 'Raccourci : touche /' }, h('span', { class: 'lbl' }, 'Rechercher'), pill(route.view === 'search')),
+    h('a', { class: 'nav' + (route.view === 'errors' ? ' on' : ''), href: '#erreurs' }, h('span', { class: 'lbl' }, 'Mes erreurs'), nErr ? h('span', { class: 'j' }, String(nErr)) : null, pill(route.view === 'errors')),
     h('div', { class: 'side-h' }, 'Matières'),
   ];
   for (const s of SUBJECTS) {
@@ -94,6 +95,7 @@ function renderSide(route) {
       s.chapters.forEach((c, i) => kids.push(h('a', { class: 'nav sub' + (route.ch?.id === c.id ? ' on' : ''), href: '#' + c.id, title: c.title }, h('span', { class: 'n' }, c.num.match(/\d+/)?.[0] ?? String(i)), h('span', { class: 'lbl' }, c.title), pill(route.ch?.id === c.id))));
       kids.push(h('a', { class: 'nav sub' + (route.view === 'allquiz' ? ' on' : ''), href: `#${s.id}-qcm` }, h('span', { class: 'n' }, '?'), h('span', { class: 'lbl' }, 'QCM de toute la matière'), pill(route.view === 'allquiz')));
       kids.push(h('a', { class: 'nav sub' + (route.view === 'flash' ? ' on' : ''), href: `#${s.id}-flash` }, h('span', { class: 'n' }, '▤'), h('span', { class: 'lbl' }, 'Flashcards formules'), pill(route.view === 'flash')));
+      kids.push(h('a', { class: 'nav sub' + (route.view === 'fiche' ? ' on' : ''), href: `#${s.id}-fiche` }, h('span', { class: 'n' }, '★'), h('span', { class: 'lbl' }, 'Fiche veille de partiel'), pill(route.view === 'fiche')));
       if (SUBJECT_DOCS[s.id]) kids.push(h('a', { class: 'nav sub' + (route.view === 'docs' ? ' on' : ''), href: `#${s.id}-docs` }, h('span', { class: 'n' }, '≡'), h('span', { class: 'lbl' }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices'), pill(route.view === 'docs')));
       if (dsOf(s.id).length) kids.push(h('a', { class: 'nav sub' + (route.view === 'sujets' ? ' on' : ''), href: `#${s.id}-sujets` }, h('span', { class: 'n' }, '∑'), h('span', { class: 'lbl' }, 'Sujets de synthèse'), pill(route.view === 'sujets')));
       if (s.id === 'em') kids.push(h('a', { class: 'nav sub' + (route.view === 'atelier' ? ' on' : ''), href: '#em-atelier' }, h('span', { class: 'n' }, '◎'), h('span', { class: 'lbl' }, 'Atelier'), pill(route.view === 'atelier')));
@@ -117,7 +119,7 @@ async function viewSubject(root, s) {
   col.append(h('div', { class: 'sub-head' },
     h('div', { class: 'eyebrow' }, h('span', { class: 'dot' }), examLine(s), h('span', { class: 'chip sun num' }, jLabel(daysUntil(new Date(s.exam), now)))),
     h('h1', {}, s.name), h('p', {}, 'Au programme : ' + s.program.charAt(0).toLowerCase() + s.program.slice(1) + '.')));
-  if (s.ready) col.append(h('div', { class: 'sub-actions' }, h('a', { class: 'btn solid', href: `#${s.id}-qcm` }, 'QCM de toute la matière'), h('a', { class: 'btn', href: `#${s.id}-flash` }, 'Flashcards formules'), SUBJECT_DOCS[s.id] ? h('a', { class: 'btn', href: `#${s.id}-docs` }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices') : null, h('a', { class: 'btn', href: '#' + s.chapters[0].id }, 'Commencer par le ' + s.chapters[0].num.toLowerCase())));
+  if (s.ready) col.append(h('div', { class: 'sub-actions' }, h('a', { class: 'btn solid', href: `#${s.id}-qcm` }, 'QCM de toute la matière'), h('a', { class: 'btn', href: `#${s.id}-flash` }, 'Flashcards formules'), h('a', { class: 'btn', href: `#${s.id}-fiche` }, 'Fiche veille de partiel'), SUBJECT_DOCS[s.id] ? h('a', { class: 'btn', href: `#${s.id}-docs` }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices') : null, h('a', { class: 'btn', href: '#' + s.chapters[0].id }, 'Commencer par le ' + s.chapters[0].num.toLowerCase())));
   else col.append(h('p', { class: 'note' }, "Les schémas interactifs et les QCM intégrés de cette matière arrivent dans la prochaine version du site. En attendant, tes cahiers et tes pages d'entraînement sont rassemblés ici."));
   col.append(h('h2', { class: 'sec-h' }, 'Chapitres'));
   col.append(h('div', { class: 'rows' }, s.chapters.map((c) => {
@@ -275,7 +277,7 @@ async function viewAllQuiz(root, sub) {
   const data = await loadContent(sub.id), pad = h('div', { class: 'pad' });
   root.append(subHead(sub, 'tous les chapitres', 'QCM de toute la matière'), h('div', { class: 'chap-body' }, h('div', { class: 'scroll' }, pad)));
   if (!data) { pad.append(h('p', { class: 'note' }, "Les questions n'ont pas pu être chargées. Recharge la page.")); return; }
-  const all = sub.chapters.flatMap((c) => (data[c.id]?.qcm || []).map((q) => ({ ...q, from: c.num })));
+  const all = sub.chapters.flatMap((c) => (data[c.id]?.qcm || []).map((q) => ({ ...q, from: c.num, ch: c.id })));
   mountQuiz(pad, all, { key: sub.id + '-all', limit: 20 });
 }
 
@@ -318,12 +320,18 @@ async function render(route) {
   else if (route.view === 'sujets') c = viewSujets(root, route.sub);
   else if (route.view === 'flash') { const pad = h('div', { class: 'pad' }); root.append(subHead(route.sub, 'toute la matière', 'Flashcards : formules à connaître par cœur'), h('div', { class: 'chap-body' }, h('div', { class: 'scroll' }, pad))); c = await mountFlash(pad, route.sub); }
   else if (route.view === 'atelier') c = await viewAtelier(root, route.sub);
+  else if (route.view === 'search') { const pad = h('div', { class: 'pad' }); root.append(h('div', { class: 'scroll' }, pad)); c = mountSearch(pad); }
+  else if (route.view === 'errors') { const pad = h('div', { class: 'pad' }); root.append(h('div', { class: 'scroll' }, pad)); await mountErrors(pad); }
+  else if (route.view === 'fiche') { const pad = h('div', { class: 'pad' }); root.append(subHead(route.sub, 'toute la matière', 'Fiche veille de partiel'), h('div', { class: 'chap-body' }, h('div', { class: 'scroll' }, pad))); await mountFiche(pad, route.sub, renderSheet); }
   else if (route.view === 'plan') c = await viewPlan(root, route.sub, route.key);
   if (mine !== token) { c?.(); return; }
   cleanup = c;
   // Reprend la lecture là où elle s'était arrêtée (cahier, résumé, exos, DS).
   trackScroll(root, route.view === 'chapter' || route.view === 'allquiz' ? null : location.hash.replace(/^#/, ''));
   document.title = 'Atlas ING2';
+  // Dernière page de travail, proposée sur l'accueil (« Reprendre »).
+  const W = { chapter: () => `${route.sub.short} · ${route.ch.num} · ${{ schemas: 'schémas', resume: 'résumé', cahier: 'cahier', exos: 'exos', ds: 'DS', atelier: 'atelier', qcm: 'QCM' }[route.tab] || ''}`, flash: () => `${route.sub.short} · flashcards`, sujets: () => `${route.sub.short} · sujets de synthèse`, docs: () => `${route.sub.short} · annales et exercices`, plan: () => `${route.sub.short} · ${CAHIERS[route.key].title}`, allquiz: () => `${route.sub.short} · QCM de toute la matière`, fiche: () => `${route.sub.short} · fiche veille de partiel` }[route.view];
+  if (W) store.set('last', { h: location.hash, t: W() });
 }
 
 // Changement de page animé : la pastille glisse, le contenu suit le sens de l'onglet.
@@ -339,4 +347,6 @@ async function go() {
   started = true;
 }
 addEventListener('hashchange', go);
+// Touche / : ouvre la recherche depuis n'importe quelle page.
+addEventListener('keydown', (e) => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, textarea, select, [contenteditable]')) { e.preventDefault(); location.hash = 'recherche'; } });
 go();
