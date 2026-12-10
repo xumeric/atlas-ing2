@@ -754,3 +754,8 @@ html[data-nav='back']::view-transition-new(body) { animation: vt-in-l .5s cubic-
 .warp { position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 55%, #fff) 0, var(--c) 22%, color-mix(in srgb, var(--c) 30%, #07070b) 55%, #07070b 85%); transition: opacity .4s ease-in .38s; }
 .warp.on { opacity: 1; }
 .warp.out { opacity: 0; transition: opacity .6s ease-out; }
+.ds-hbtn { display: flex; gap: 8px; align-items: center; flex: none; }
+.ds-qr { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+.ds-one { font-size: 12px; padding: 4px 10px; white-space: nowrap; }
+.btn.ds-one { padding: 6px 12px; }
+@media print { .ds-one { display: none !important; } }

@@ -52,6 +52,7 @@ const VERDICTS = [
 
 export function mountDS(root, list, { key }) {
   let idx = Math.min(list.length - 1, Math.max(0, store.get('ds:pick:' + key) ?? 0)), cor = false, timer = 0, watch = null;
+  const open = new Set();   // questions dont on a demandé le corrigé une par une
   const wrap = h('div', { class: 'ds col' });
   root.append(wrap);
   const stop = () => { clearInterval(timer); timer = 0; };
@@ -120,7 +121,8 @@ export function mountDS(root, list, { key }) {
     const exos = d.exos.map((e, i) => {
       const p = e.q.reduce((s, q) => s + q.pts, 0);
       return h('section', { class: 'card ds-exo' },
-        h('header', {}, h('div', {}, h('div', { class: 'eyebrow' }, `Exercice ${i + 1}`), h('h3', { html: rich(e.t) })), h('span', { class: 'chip num' }, pts(p))),
+        h('header', {}, h('div', {}, h('div', { class: 'eyebrow' }, `Exercice ${i + 1}`), h('h3', { html: rich(e.t) })),
+          h('div', { class: 'ds-hbtn' }, cor ? null : (() => { const ids = e.q.map((_, j) => `${i}.${j}`), allOn = ids.every((x) => open.has(x)); return h('button', { type: 'button', class: 'btn ds-one' + (allOn ? ' on' : ''), 'aria-pressed': String(allOn), onclick: () => { ids.forEach((x) => (allOn ? open.delete(x) : open.add(x))); draw(false); } }, allOn ? "Masquer le corrigé" : "Corrigé de l'exercice"); })(), h('span', { class: 'chip num' }, pts(p)))),
         h('p', { class: 'ds-from', html: rich(e.from) }),
         ...dsBlocks(e.enonce),
         h('ol', { class: 'ds-q' }, e.q.map((q, j) => {
@@ -128,8 +130,9 @@ export function mountDS(root, list, { key }) {
           const rate = (v) => { st.marks[id] = st.marks[id] === v ? null : v; if (st.marks[id] == null) delete st.marks[id]; save(); draw(false); };
           const opts = q.pts > 0.5 ? [[0, 'Raté'], [q.pts / 2, 'À moitié'], [q.pts, 'Réussi']] : [[0, 'Raté'], [q.pts, 'Réussi']];
           return h('li', {},
-            h('div', { class: 'ds-ql' }, h('div', { html: rich(q.q) }), h('span', { class: 'ds-pts num' }, pts(q.pts))),
-            cor ? h('div', { class: 'ds-corr' },
+            h('div', { class: 'ds-ql' }, h('div', { html: rich(q.q) }), h('span', { class: 'ds-qr' }, h('span', { class: 'ds-pts num' }, pts(q.pts)),
+              cor ? null : h('button', { type: 'button', class: 'pick ds-one' + (open.has(id) ? ' on' : ''), 'aria-pressed': String(open.has(id)), 'aria-label': `Corrigé de la question ${j + 1}`, onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(false); } }, open.has(id) ? 'Masquer' : 'Corrigé'))),
+            cor || open.has(id) ? h('div', { class: 'ds-corr' },
               h('b', {}, 'Correction'), ...dsBlocks(q.corr),
               h('div', { class: 'ds-det', 'data-q': id, hidden: true }),
               h('p', { class: 'ds-crit', html: '<b>Barème.</b> ' + rich(q.crit) }),
@@ -148,11 +151,11 @@ export function mountDS(root, list, { key }) {
       h('p', { class: 'ex-rules' }, `Documents non autorisés. ${d.calc ? 'Calculatrice autorisée.' : 'Calculatrice non autorisée.'} Téléphones et objets connectés interdits.`),
       h('p', {}, `Le sujet comporte ${d.exos.length} exercices indépendants, notés sur ${fr(total)} points. Le barème est donné à titre indicatif. Toute réponse doit être justifiée ; la clarté de la rédaction est prise en compte.`),
       cut >= 0 ? h('p', {}, h('b', {}, 'Données. '), h('span', { html: rich(d.intro.slice(cut)) })) : null);
-    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Sujet ou corrigé' }, [[false, 'Sujet'], [true, 'Corrigé']].map(([v, t]) => h('button', { type: 'button', class: v === cor ? 'on' : '', 'aria-pressed': String(v === cor), onclick: () => { if (cor !== v) { cor = v; draw(false); } } }, t)));
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Sujet ou corrigé' }, [[false, 'Sujet'], [true, 'Corrigé']].map(([v, t]) => h('button', { type: 'button', class: v === cor ? 'on' : '', 'aria-pressed': String(v === cor), onclick: () => { if (cor !== v) { cor = v; open.clear(); draw(false); } } }, t)));
     wrap.replaceChildren(...[
       mini,
       exam,
-      list.length > 1 ? h('div', { class: 'rd-picks' }, list.map((x, i) => h('button', { type: 'button', class: 'pick' + (i === idx ? ' on' : ''), onclick: () => { idx = i; cor = false; store.set('ds:pick:' + key, i); draw(true); } }, x.td))) : null,
+      list.length > 1 ? h('div', { class: 'rd-picks' }, list.map((x, i) => h('button', { type: 'button', class: 'pick' + (i === idx ? ' on' : ''), onclick: () => { idx = i; cor = false; open.clear(); store.set('ds:pick:' + key, i); draw(true); } }, x.td))) : null,
       h('div', { class: 'card ds-head' },
         h('div', { class: 'ds-ttl' },
           h('div', { class: 'eyebrow' }, d.chapter.includes('-') ? `DS blanc · ${d.td}` : d.td),
@@ -160,11 +163,11 @@ export function mountDS(root, list, { key }) {
           h('p', { html: rich(d.intro) }),
           h('div', { class: 'ds-chips' }, h('span', { class: 'chip' }, dureeTxt), h('span', { class: 'chip' }, `${fr(total)} points`), h('span', { class: 'chip' }, `${d.exos.length} exercices`), h('span', { class: 'chip' }, d.calc ? 'Calculatrice autorisée' : 'Sans calculatrice'), h('span', { class: 'chip' }, 'Sans document'))),
         h('div', { class: 'ds-timer' }, clock, h('div', { class: 'ds-tbtn' }, go, reset))),
-      h('div', { class: 'ds-mode' }, seg, h('span', {}, cor ? 'Note chaque question avec le barème : sois aussi sévère qu\'un correcteur.' : 'Fais-le sur feuille, en conditions réelles. Le corrigé reste caché tant que tu ne le demandes pas.'), h('button', { type: 'button', class: 'btn ds-print', onclick: () => window.print() }, 'Imprimer')),
+      h('div', { class: 'ds-mode' }, seg, h('span', {}, cor ? 'Note chaque question avec le barème : sois aussi sévère qu\'un correcteur.' : 'Fais-le sur feuille, en conditions réelles. Le corrigé reste caché : affiche-le question par question, par exercice, ou en entier ici.'), h('button', { type: 'button', class: 'btn ds-print', onclick: () => window.print() }, 'Imprimer')),
       ...exos,
       scoreBox].filter(Boolean));
     score();
-    if (cor) loadDet(d.id).then((det) => wrap.querySelectorAll('.ds-det').forEach((el) => { const steps = det[el.dataset.q]; if (steps?.length && !el.firstChild) { el.hidden = false; mountDet(el, steps); } }));
+    if (cor || open.size) loadDet(d.id).then((det) => wrap.querySelectorAll('.ds-det').forEach((el) => { const steps = det[el.dataset.q]; if (steps?.length && !el.firstChild) { el.hidden = false; mountDet(el, steps); } }));
     if (top) root.closest('.scroll')?.scrollTo({ top: 0 });
   };
   draw(false);
