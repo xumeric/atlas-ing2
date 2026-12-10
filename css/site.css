@@ -654,3 +654,27 @@ html[data-nav='back']::view-transition-new(body) { animation: vt-in-l .5s cubic-
   .ds-svg { --text: #ececf1; --mute: #9494a2; --dim: #5d5d6a; --acc: #8fd0ff; --sun: #ffd84a; --line: rgba(255, 255, 255, 0.085); --line-2: rgba(255, 255, 255, 0.16); }
   .ds-svg svg { filter: invert(1) hue-rotate(180deg) saturate(1.6) brightness(.8); max-width: 440px; }
 }
+
+/* Blocs « Exos » des cahiers : énoncé sur place, réponse à révéler */
+.exi-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.exi-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .03); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.exi-chip small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.exi-chip:hover { border-color: var(--mute); }
+.exi-chip.on { background: #f3f3f6; border-color: #f3f3f6; color: #0b0b0f; }
+.exi-chip.on small { color: #55555f; }
+.exi-panel { margin: 8px 0 16px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .025); }
+.exi-note { margin: 0 0 10px; font-size: 12.5px; color: var(--mute); }
+.exi-pages { display: grid; gap: 8px; }
+.exi-pages .pg { margin: 0; }
+.exi-pg { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: #1b1b1b; }
+.exi-pg img { position: absolute; left: 0; width: 100%; max-width: none; filter: invert(.91) hue-rotate(180deg) contrast(.96); background: #fff; }
+.exi-cover { position: absolute; left: 0; width: 100%; padding: 0; border: 0; border-block: 1px dashed rgba(255, 255, 255, .16); background: #15151b; color: var(--mute); font: inherit; font-size: 11.5px; letter-spacing: .03em; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: opacity .25s; }
+.exi-cover:hover { color: var(--text); background: #1a1a22; }
+.exi-cover.off { opacity: 0; pointer-events: none; }
+.exi-all { margin: 10px 0 0; }
+.exi-aid { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.exi-aid > b { display: block; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+.exi-enonce > b { display: block; margin-bottom: 6px; }
+.exi-enonce > :last-child, .exi-ans > :last-child { margin-bottom: 0; }
+.exi-ans { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+@media print { .exi-chips, .exi-panel { display: none; } }
