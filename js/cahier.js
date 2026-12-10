@@ -72,7 +72,7 @@ export async function mountCahier(root, key) {
     return null;
   }
   const art = build(html);
-  if (/^elec-[4-7]$/.test(key)) mountExosInline(art);   // énoncés et réponses dépliables dans les blocs « Exos »
+  if (/^elec-[4-7]$/.test(key)) mountExosInline(art, key);   // énoncés et réponses dépliables dans les blocs « Exos »
   const heads = [...art.querySelectorAll('h2[id]')];
   const links = meta.toc.map((t, i) => h('button', { type: 'button', onclick: () => heads[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t));
   root.append(h('div', { class: 'cahier-wrap' },

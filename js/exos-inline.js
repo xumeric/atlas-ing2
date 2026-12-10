@@ -25,25 +25,31 @@ function slice(doc, [page, y0, y1], covers) {
   return box;
 }
 
-function polyPanel(num) {
+function polyPanel(num, todo) {
   const segs = POLY[num], covers = [];
   const pages = segs.map((s) => slice('elec-poly', s, covers));
   const aide = (AIDES['elec-poly'] || []).find((x) => x.ref === `Exercice ${num}`);
   let shown = false;
   const all = covers.length ? h('button', { type: 'button', class: 'btn exi-all', onclick: () => { shown = !shown; covers.forEach((c) => c.classList.toggle('off', shown)); all.textContent = shown ? 'Remasquer la correction' : 'Afficher toute la correction'; } }, 'Afficher toute la correction') : null;
+  const qs = aide?.q || [], mine = todo ? qs.filter((q) => todo.includes(q.n)) : qs, rest = todo ? qs.filter((q) => !todo.includes(q.n)) : [];
+  const names = qs.map((q) => q.n);
+  const row = (qq) => {
+    const out = h('div', { class: 'aid-out' });
+    const btns = AID.filter(([k]) => qq[k]).map(([k, label]) => {
+      const box = h('div', { class: 'aid-txt ' + k, hidden: true }, h('b', {}, label), h('span', { html: rich(qq[k]) }));
+      out.append(box);
+      return toggleBtn(label, box);
+    });
+    return h('div', { class: 'aid-q' }, h('div', { class: 'aid-row' }, qq.n ? h('span', { class: 'aid-n', html: rich(qq.n) }) : null, h('span', { class: 'aid-btns' }, btns)), out);
+  };
   return [
+    h('p', { class: 'exi-todo' }, h('b', {}, 'À faire ici'), todo ? `${todo.join(', ')}` : names.length > 1 ? `tout l'exercice : ${names[0]} ${names.length > 2 ? 'à' : 'et'} ${names.at(-1)}` : names.length ? `tout l'exercice : ${names[0]}` : "tout l'exercice",
+      todo ? h('small', {}, "Le reste de l'exercice sert dans une autre partie du cours : pas besoin de le faire maintenant.") : null),
     h('p', { class: 'exi-note' }, covers.length ? 'Voici l\'énoncé du poly. La correction écrite dessous est masquée : fais l\'exercice, puis touche une zone pour la découvrir.' : 'Voici l\'énoncé du poly.'),
     h('div', { class: 'exi-pages' }, pages),
     all,
-    aide ? h('div', { class: 'exi-aid' }, h('b', {}, 'Si tu bloques'), aide.q.map((qq) => {
-      const out = h('div', { class: 'aid-out' });
-      const btns = AID.filter(([k]) => qq[k]).map(([k, label]) => {
-        const box = h('div', { class: 'aid-txt ' + k, hidden: true }, h('b', {}, label), h('span', { html: rich(qq[k]) }));
-        out.append(box);
-        return toggleBtn(label, box);
-      });
-      return h('div', { class: 'aid-q' }, h('div', { class: 'aid-row' }, qq.n ? h('span', { class: 'aid-n', html: rich(qq.n) }) : null, h('span', { class: 'aid-btns' }, btns)), out);
-    })) : null,
+    mine.length ? h('div', { class: 'exi-aid' }, h('b', {}, 'Si tu bloques'), mine.map(row)) : null,
+    rest.length ? h('details', { class: 'exi-rest' }, h('summary', {}, `Les autres questions de l'exercice (${rest.length})`), rest.map(row)) : null,
   ];
 }
 
@@ -84,14 +90,16 @@ function coursPanel(h3) {
 }
 
 /** Repère les exercices cités dans un item : [libellé du bouton, fabrique du panneau]. */
-function refs(li, art, block) {
+function refs(li, art, block, key) {
+  let sec = block; while (sec && !(sec.tagName === 'H2' && sec.id)) sec = sec.previousElementSibling;
+  const faire = FAIRE[key]?.[sec?.id] || {};
   const out = [], h3s = [...art.querySelectorAll('h3')];
   const cours = (h3, label) => { if (h3) out.push([label, () => coursPanel(h3)]); };
   for (const s of li.querySelectorAll('strong')) {
     const t = s.textContent.trim();
     let m;
     if (/^Ex\.? ?\d/.test(t) || /^Ex \./.test(t)) {
-      for (const num of t.match(/\d+\.\d+/g) || []) if (POLY[num]) out.push([`Ex ${num}`, () => polyPanel(num)]);
+      for (const num of t.match(/\d+\.\d+/g) || []) if (POLY[num]) out.push([`Ex ${num}`, () => polyPanel(num, faire[num]), faire[num]?.join(', ')]);
     } else if ((m = t.match(/(20\d\d-20\d\d)/)) && PARTIELS[m[1]]) {
       const q = t.match(/Q(\d+)(?:\s*(?:à|et)\s*Q?(\d+))?/);
       const fet = !q && /Partiel 2022-2023/.test(t) ? [24, 24] : null;   // « pourquoi des FET pour la logique »
@@ -113,22 +121,22 @@ function refs(li, art, block) {
   return out;
 }
 
-export function mountExosInline(art) {
+export function mountExosInline(art, key) {
   for (const block of art.querySelectorAll('p[data-exos]')) {
     const ol = block.nextElementSibling;
     if (ol?.tagName !== 'OL') continue;
     for (const li of ol.children) {
-      const list = refs(li, art, block);
+      const list = refs(li, art, block, key);
       if (!list.length) continue;
       const panel = h('div', { class: 'exi-panel', hidden: true });
       let cur = -1;
-      const chips = list.map(([label, make], i) => h('button', { type: 'button', class: 'exi-chip', 'aria-expanded': 'false', onclick: () => {
+      const chips = list.map(([label, make, todo], i) => h('button', { type: 'button', class: 'exi-chip', 'aria-expanded': 'false', onclick: () => {
         const open = cur !== i;
         cur = open ? i : -1;
         chips.forEach((c, j) => { c.classList.toggle('on', j === cur); c.setAttribute('aria-expanded', String(j === cur)); });
         panel.hidden = !open;
         if (open) panel.replaceChildren(...make().flat().filter(Boolean));
-      } }, h('small', {}, 'Énoncé'), label));
+      } }, h('small', {}, 'Énoncé'), label, todo ? h('em', {}, todo) : null));
       li.append(h('div', { class: 'exi-chips' }, chips), panel);
     }
   }
@@ -142,3 +150,27 @@ const MASQUES = {"43":[[0.6676,0.9008]],"44":[[0.0815,0.3119],[0.3826,0.5564],[0
 const PARTIELS = {"2020-2021":["elec-p2021","elec-p2021c",[2,5,8,11,14,17,20]],"2022-2023":["elec-p2223","elec-p2223c",[4,8,12,17,19,21,24,28]],"2023-2024":["elec-p2324","elec-p2324c",[7,11,13,21,30,35,38,48]]};
 // Figure de l'énoncé sur la page précédente : première page à montrer pour ces questions.
 const CONTEXTE = {'2022-2023:9':2,'2022-2023:13':3,'2023-2024:25':4};
+// Questions à faire pour chaque exercice cité, selon la partie du cahier. Absent = tout l'exercice.
+const FAIRE = {
+  'elec-4': {
+    s2: { '5.1': ['AD5.1'], '5.3': ['AD5.6', 'AD5.7'] },
+    s3: { '5.1': ['AD5.1', 'AD5.2.a', 'AD5.2.b', 'AD5.2.c'] },
+    s5: { '5.1': ['AD5.3.a', 'AD5.3.b', 'AD5.3.c'] },
+  },
+  'elec-5': {
+    s2: { '6.1': ['AD6.2'] },
+    s3: { '6.1': ['AD6.1'], '6.4': ['Q6.2', 'Q6.5'] },
+    s4: { '6.1': ['AD6.3', 'AD6.4'], '6.4': ['Q6.3', 'Q6.4', 'Q6.6', 'Q6.7', 'Q6.8', 'Q6.9'] },
+  },
+  'elec-6': {
+    s2: { '7.9': ['ES7.3'] },
+    s3: { '7.9': ['ES7.3', 'ES7.4'], '7.10': ['ES7.6'] },
+  },
+  'elec-7': {
+    s1: { '9.9': ['ES9.6'], '9.10': ['ES9.8'] },
+    s2: { '10.6': ['ES10.9', 'ES10.10', 'ES10.11'] },
+    s3: { '9.10': ['ES9.8'] },
+    s4: { '9.6': ['Q9.3'] },
+    s5: { '9.2': ['AD9.3'], '9.6': ['Q9.4'], '9.10': ['ES9.9'] },
+  },
+};
