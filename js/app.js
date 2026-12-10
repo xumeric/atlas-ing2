@@ -13,6 +13,7 @@ import { mountCahier } from './cahier.js';
 import { mountAtelier, ATELIER } from './atelier.js';
 import { dsOf, CLES } from './data/ds.js';
 import { mountDS } from './ds.js';
+import { mountFlash } from './flash.js';
 
 const side = document.getElementById('side'), main = document.getElementById('main');
 let cleanup = null;
@@ -34,6 +35,8 @@ function parse() {
   if (hsh === 'em-atelier') return { view: 'atelier', sub: bySubject.em };
   const ms = hsh.match(/^([a-z]+)-sujets$/);
   if (ms && bySubject[ms[1]] && dsOf(ms[1]).length) return { view: 'sujets', sub: bySubject[ms[1]] };
+  const mf = hsh.match(/^([a-z]+)-flash$/);
+  if (mf && bySubject[mf[1]]?.ready) return { view: 'flash', sub: bySubject[mf[1]] };
   const mq = hsh.match(/^([a-z]+)-(qcm|docs|plan)$/);
   if (mq && bySubject[mq[1]] && mq[2] === 'qcm') return { view: 'allquiz', sub: bySubject[mq[1]] };
   if (mq && SUBJECT_DOCS[mq[1]] && mq[2] === 'docs') return { view: 'docs', sub: bySubject[mq[1]] };
@@ -90,6 +93,7 @@ function renderSide(route) {
     if (open && s.ready) {
       s.chapters.forEach((c, i) => kids.push(h('a', { class: 'nav sub' + (route.ch?.id === c.id ? ' on' : ''), href: '#' + c.id, title: c.title }, h('span', { class: 'n' }, c.num.match(/\d+/)?.[0] ?? String(i)), h('span', { class: 'lbl' }, c.title), pill(route.ch?.id === c.id))));
       kids.push(h('a', { class: 'nav sub' + (route.view === 'allquiz' ? ' on' : ''), href: `#${s.id}-qcm` }, h('span', { class: 'n' }, '?'), h('span', { class: 'lbl' }, 'QCM de toute la matière'), pill(route.view === 'allquiz')));
+      kids.push(h('a', { class: 'nav sub' + (route.view === 'flash' ? ' on' : ''), href: `#${s.id}-flash` }, h('span', { class: 'n' }, '▤'), h('span', { class: 'lbl' }, 'Flashcards formules'), pill(route.view === 'flash')));
       if (SUBJECT_DOCS[s.id]) kids.push(h('a', { class: 'nav sub' + (route.view === 'docs' ? ' on' : ''), href: `#${s.id}-docs` }, h('span', { class: 'n' }, '≡'), h('span', { class: 'lbl' }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices'), pill(route.view === 'docs')));
       if (dsOf(s.id).length) kids.push(h('a', { class: 'nav sub' + (route.view === 'sujets' ? ' on' : ''), href: `#${s.id}-sujets` }, h('span', { class: 'n' }, '∑'), h('span', { class: 'lbl' }, 'Sujets de synthèse'), pill(route.view === 'sujets')));
       if (s.id === 'em') kids.push(h('a', { class: 'nav sub' + (route.view === 'atelier' ? ' on' : ''), href: '#em-atelier' }, h('span', { class: 'n' }, '◎'), h('span', { class: 'lbl' }, 'Atelier'), pill(route.view === 'atelier')));
@@ -113,7 +117,7 @@ async function viewSubject(root, s) {
   col.append(h('div', { class: 'sub-head' },
     h('div', { class: 'eyebrow' }, h('span', { class: 'dot' }), examLine(s), h('span', { class: 'chip sun num' }, jLabel(daysUntil(new Date(s.exam), now)))),
     h('h1', {}, s.name), h('p', {}, 'Au programme : ' + s.program.charAt(0).toLowerCase() + s.program.slice(1) + '.')));
-  if (s.ready) col.append(h('div', { class: 'sub-actions' }, h('a', { class: 'btn solid', href: `#${s.id}-qcm` }, 'QCM de toute la matière'), SUBJECT_DOCS[s.id] ? h('a', { class: 'btn', href: `#${s.id}-docs` }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices') : null, h('a', { class: 'btn', href: '#' + s.chapters[0].id }, 'Commencer par le ' + s.chapters[0].num.toLowerCase())));
+  if (s.ready) col.append(h('div', { class: 'sub-actions' }, h('a', { class: 'btn solid', href: `#${s.id}-qcm` }, 'QCM de toute la matière'), h('a', { class: 'btn', href: `#${s.id}-flash` }, 'Flashcards formules'), SUBJECT_DOCS[s.id] ? h('a', { class: 'btn', href: `#${s.id}-docs` }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices') : null, h('a', { class: 'btn', href: '#' + s.chapters[0].id }, 'Commencer par le ' + s.chapters[0].num.toLowerCase())));
   else col.append(h('p', { class: 'note' }, "Les schémas interactifs et les QCM intégrés de cette matière arrivent dans la prochaine version du site. En attendant, tes cahiers et tes pages d'entraînement sont rassemblés ici."));
   col.append(h('h2', { class: 'sec-h' }, 'Chapitres'));
   col.append(h('div', { class: 'rows' }, s.chapters.map((c) => {
@@ -312,6 +316,7 @@ async function render(route) {
   else if (route.view === 'allquiz') await viewAllQuiz(root, route.sub);
   else if (route.view === 'docs') viewDocs(root, route.sub);
   else if (route.view === 'sujets') c = viewSujets(root, route.sub);
+  else if (route.view === 'flash') { const pad = h('div', { class: 'pad' }); root.append(subHead(route.sub, 'toute la matière', 'Flashcards : formules à connaître par cœur'), h('div', { class: 'chap-body' }, h('div', { class: 'scroll' }, pad))); c = await mountFlash(pad, route.sub); }
   else if (route.view === 'atelier') c = await viewAtelier(root, route.sub);
   else if (route.view === 'plan') c = await viewPlan(root, route.sub, route.key);
   if (mine !== token) { c?.(); return; }
