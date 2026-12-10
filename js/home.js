@@ -1,86 +1,126 @@
-// Accueil : le prochain partiel en grand, une carte animée par matière, les créneaux à venir sur le côté.
-import { Stage, rnd } from './engine.js';
-import { h, hm, dayLabel, daysUntil, jLabel, paris, store } from './ui.js';
+// Accueil : un petit système de planètes à faire tourner, une planète par matière, ses chapitres en lunes.
+import { Stage, THREE, rnd } from './engine.js';
+import { h, hm, dayLabel, daysUntil, jLabel, paris } from './ui.js';
 import { SUBJECTS } from './data/subjects.js';
 import { upcoming, evTitle, evMeta } from './planning.js';
-import { bestScore } from './qcm.js';
-import { dsOf } from './data/ds.js';
 
-const svg = (inner, label) => { const d = h('div', { class: 'emb', role: 'img', 'aria-label': label }); d.innerHTML = `<svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`; return d; };
-// Un dessin par matière, tracé dans sa couleur (var(--c)) et animé doucement.
-const EMBLEM = {
-  // Charge ponctuelle : lignes de champ radiales et équipotentielles qui s'éloignent.
-  em: () => svg(`<g fill="none" stroke="var(--c)">${[0, 1, 2, 3].map((i) => `<circle class="e-ring" style="animation-delay:${-i * 1.5}s" cx="160" cy="65" r="14"/>`).join('')}
-    <g stroke-width="1" opacity=".55">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6, c = Math.cos(a), s = Math.sin(a); return `<path class="e-line" d="M${160 + 20 * c} ${65 + 20 * s}L${160 + 170 * c} ${65 + 170 * s}"/>`; }).join('')}</g></g>
-    <circle cx="160" cy="65" r="11" fill="var(--c)"/><path d="M154 65h12M160 59v12" stroke="#0b0b0f" stroke-width="2.2" stroke-linecap="round"/>`, 'Charge et lignes de champ'),
-  // Transistor NPN : un petit signal entre par la base, un grand sort au collecteur.
-  elec: () => svg(`<g fill="none" stroke="var(--c)" stroke-linecap="round" stroke-linejoin="round">
-    <path class="w-in" stroke-width="1.6" d="M0 65 ${Array.from({ length: 13 }, (_, i) => `Q${5 + i * 10} ${i % 2 ? 71 : 59} ${10 + i * 10} 65`).join(' ')}"/>
-    <path class="w-out" stroke-width="1.8" d="M190 38 ${Array.from({ length: 13 }, (_, i) => `Q${195 + i * 10} ${i % 2 ? 12 : 64} ${200 + i * 10} 38`).join(' ')}"/>
-    <g stroke-width="1.8"><circle cx="160" cy="65" r="26" opacity=".5"/><path d="M130 65h18M148 47v36M148 57l20-14v-24M148 73l20 14v24"/><path d="M168 87l-9-1 5-7z" fill="var(--c)"/></g></g>`, 'Transistor qui amplifie un signal'),
-  // Intégrale : l'aire sous une courbe qui se remplit.
-  an: () => svg(`<defs><clipPath id="an-clip"><rect class="a-fill" x="40" y="0" width="240" height="130"/></clipPath></defs>
-    <path d="M40 112C80 112 96 30 140 30S200 84 232 70 268 40 280 36V112Z" fill="var(--c)" opacity=".2" clip-path="url(#an-clip)"/>
-    <g fill="none" stroke="var(--c)" stroke-linecap="round"><path stroke-width="2" d="M40 112C80 112 96 30 140 30S200 84 232 70 268 40 280 36"/>
-    <path stroke-width="1" opacity=".5" d="M28 112H296M40 14V118"/><g class="a-bars" stroke-width="1" opacity=".45">${Array.from({ length: 11 }, (_, i) => `<path d="M${60 + i * 20} 112V${[98, 66, 38, 30, 38, 58, 74, 74, 66, 50, 40][i]}"/>`).join('')}</g></g>
-    <text x="58" y="48" font-size="30" fill="var(--c)" opacity=".8" font-family="Georgia, serif" font-style="italic">∫</text>`, 'Aire sous une courbe'),
-  // Graphe : un parcours qui allume les sommets l'un après l'autre.
-  gr: () => { const P = [[52, 66], [112, 28], [118, 100], [180, 62], [236, 26], [244, 102], [290, 62]], E = [[0, 1], [0, 2], [1, 3], [2, 3], [1, 4], [3, 4], [3, 5], [2, 5], [4, 6], [5, 6]], ORD = [0, 1, 2, 3, 4, 5, 6];
-    return svg(`<g stroke="var(--c)" stroke-width="1.2" opacity=".4">${E.map(([a, b]) => `<path d="M${P[a]}L${P[b]}"/>`).join('')}</g>
-    <g fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round">${[[0, 1], [1, 3], [3, 5], [5, 6]].map(([a, b], i) => `<path class="g-path" pathLength="1" style="animation-delay:${i * 0.9}s" d="M${P[a]}L${P[b]}"/>`).join('')}</g>
-    ${P.map((p, i) => `<circle class="g-node" style="animation-delay:${ORD.indexOf(i) * 0.55}s" cx="${p[0]}" cy="${p[1]}" r="7" fill="#0b0b0f" stroke="var(--c)" stroke-width="1.8"/>`).join('')}`, 'Graphe parcouru'); },
-};
+// Emplacements et styles : pris dans l'ordre des matières, donc valables pour n'importe quel semestre.
+const SLOTS = [[-6.4, 3.0, 1.2], [4.6, 5.0, -1.4], [-3.4, -5.4, -1.6], [6.4, -3.4, 1.6], [0, 0.6, 4.6], [0.6, -0.6, -4.8]];
+const STYLES = ['ocean', 'lava', 'gas', 'forest', 'ocean', 'gas'];
+const SUN = new THREE.Vector3(-0.45, -0.35, 0.82).normalize();
 
-const left = (d, now) => { const ms = d - now; if (ms <= 0) return null; const m = Math.floor(ms / 60000), j = Math.floor(m / 1440), hh = Math.floor((m % 1440) / 60), mm = m % 60; return [[j, 'j'], [hh, 'h'], [mm, 'min']]; };
+const NOISE = `
+vec3 hash3(vec3 p){ p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6))); return fract(sin(p) * 43758.5453); }
+float vnoise(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = hash3(i).x, b = hash3(i + vec3(1,0,0)).x, c = hash3(i + vec3(0,1,0)).x, d = hash3(i + vec3(1,1,0)).x;
+  float e = hash3(i + vec3(0,0,1)).x, g = hash3(i + vec3(1,0,1)).x, h2 = hash3(i + vec3(0,1,1)).x, k = hash3(i + vec3(1,1,1)).x;
+  return mix(mix(mix(a, b, f.x), mix(c, d, f.x), f.y), mix(mix(e, g, f.x), mix(h2, k, f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vnoise(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }`;
+const VERT = `varying vec3 vP; varying vec3 vN; varying vec3 vW;
+void main(){ vP = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+// Surface : relief procédural dans la couleur de la matière, éclairé par un soleil fixe, bord lumineux.
+const FRAG = `uniform vec3 uC; uniform vec3 uSun; uniform float uStyle; uniform float uT; uniform float uHot; varying vec3 vP; varying vec3 vN; varying vec3 vW;
+${NOISE}
+void main(){
+  vec3 p = normalize(vP), col; float glow = 0.0;
+  vec3 deep = uC * 0.16, mid = uC * 0.72, hi = mix(uC, vec3(1.0), 0.55);
+  if (uStyle < 0.5) {            // océan et continents, nuages qui dérivent
+    float n = fbm(p * 2.3 + 3.0); float land = smoothstep(0.5, 0.56, n);
+    col = mix(mix(deep, mid, smoothstep(0.2, 0.52, n)), mix(mid, hi, smoothstep(0.56, 0.8, n)), land);
+    float cl = smoothstep(0.56, 0.78, fbm(p * 3.4 + vec3(uT * 0.03, 0.0, 9.0))); col = mix(col, vec3(0.95), cl * 0.5);
+  } else if (uStyle < 1.5) {     // roche sombre parcourue de veines brillantes
+    float n = fbm(p * 2.8 + 11.0); float v = 1.0 - abs(2.0 * fbm(p * 4.2 + 2.0) - 1.0); v = smoothstep(0.86, 0.98, v);
+    col = mix(deep * 0.7, mid * 0.55, n); glow = v * (0.75 + 0.25 * sin(uT * 1.3 + n * 20.0)); col += hi * glow;
+  } else if (uStyle < 2.5) {     // géante gazeuse à bandes
+    float w = fbm(p * vec3(1.4, 1.4, 5.0) + 5.0); float b = sin(p.z * 15.0 + w * 5.5 + uT * 0.05);
+    col = mix(deep * 1.6, mid, smoothstep(-0.7, 0.3, b)); col = mix(col, hi, smoothstep(0.55, 1.0, b) * 0.75);
+    float spot = smoothstep(0.22, 0.0, length(p - normalize(vec3(0.75, 0.5, -0.32)))); col = mix(col, hi, spot * 0.7);
+  } else {                       // terres claires, mers sombres
+    float n = fbm(p * 3.0 + 21.0); float land = smoothstep(0.46, 0.5, n);
+    col = mix(deep, mix(mid * 0.8, hi * 0.85, smoothstep(0.5, 0.78, n)), land);
+    float ice = smoothstep(0.82, 0.9, abs(p.z) + 0.08 * n); col = mix(col, vec3(0.93), ice);
+  }
+  float d = dot(normalize(vN), uSun); float lit = smoothstep(-0.15, 0.55, d);
+  vec3 V = normalize(cameraPosition - vW); float rim = pow(1.0 - max(dot(normalize(vN), V), 0.0), 3.0);
+  vec3 outc = col * (0.2 + 0.95 * lit) + hi * glow * 0.5 * (1.0 - lit) + uC * rim * (0.25 + 0.75 * lit) * 0.9;
+  gl_FragColor = vec4(outc * (1.0 + 0.25 * uHot), 1.0);
+}`;
+const HALO = `uniform vec3 uC; uniform vec3 uSun; uniform float uHot; varying vec3 vN; varying vec3 vW;
+void main(){ vec3 V = normalize(cameraPosition - vW); float f = pow(max(dot(normalize(vN), -V), 0.0), 2.6); float lit = 0.35 + 0.65 * smoothstep(-0.4, 0.6, dot(normalize(-vN), uSun));
+  gl_FragColor = vec4(uC, f * lit * (0.9 + 0.5 * uHot)); }`;
+
+function planet(stage, s, c, style, idx) {
+  const R = 1.55, grp = new THREE.Group(), spinG = new THREE.Group(), C = new THREE.Color(s.color);
+  grp.position.set(...c); grp.rotation.set(0.35 * Math.sin(idx * 2.1), 0.3 * Math.cos(idx * 1.3), 0);
+  const uni = { uC: { value: C }, uSun: { value: SUN }, uStyle: { value: ['ocean', 'lava', 'gas', 'forest'].indexOf(style) }, uT: { value: 0 }, uHot: { value: 0 } };
+  const body = new THREE.Mesh(new THREE.SphereGeometry(R, 72, 48), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG }));
+  body.rotation.x = Math.PI / 2;   // axe des pôles sur z (bandes horizontales)
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(R * 1.22, 48, 32), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: HALO, side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  spinG.add(body); grp.add(spinG, halo); stage.root.add(grp);
+  // Anneau de poussière pour les géantes gazeuses.
+  if (style === 'gas') {
+    const n = 2600, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const a = Math.random() * 2 * Math.PI, r = R * (1.45 + 0.75 * Math.pow(Math.random(), 0.8)) * (Math.random() < 0.12 ? 1.02 : 1); pos.set([r * Math.cos(a), r * Math.sin(a), rnd(-0.015, 0.015)], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const ring = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.045, color: new THREE.Color(s.color).lerp(new THREE.Color('#ffffff'), 0.35), transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
+    ring.rotation.x = 0.42; grp.add(ring); stage.onTick((t, dt) => { ring.rotation.z += dt * 0.03; });
+  }
+  // Une lune par chapitre, sur deux orbites inclinées.
+  const moons = s.chapters.map((ch, i) => {
+    const orbit = new THREE.Group(), k = i % 2, rad = R * (1.5 + 0.3 * k + 0.07 * (i % 3)) + (style === 'gas' ? 2.1 : 0);
+    orbit.rotation.set(0.5 + 0.9 * k + 0.12 * i, 0.35 * i, 0);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.014 * (i % 3), 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(s.color).lerp(new THREE.Color('#ffffff'), 0.45) }));
+    const path = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 96 }, (_, j) => new THREE.Vector3(rad * Math.cos(j / 96 * 2 * Math.PI), rad * Math.sin(j / 96 * 2 * Math.PI), 0))), new THREE.LineBasicMaterial({ color: C, transparent: true, opacity: 0.09 }));
+    orbit.add(m, path); grp.add(orbit);
+    return { m, rad, a0: i * 2.4, w: (0.32 - 0.02 * i) * (k ? -1 : 1) };
+  });
+  stage.onTick((t, dt) => {
+    uni.uT.value = t; spinG.rotation.z += dt * 0.09;
+    for (const o of moons) o.m.position.set(o.rad * Math.cos(o.a0 + o.w * t), o.rad * Math.sin(o.a0 + o.w * t), 0);
+  });
+  return { s, body, uni, top: [c[0], c[1], c[2] - R - 1.3] };
+}
 
 export function mountHome(root) {
   const host = h('div', {}), view = h('div', { class: 'home' }, host);
   root.append(view);
-  // Fond : un ciel de points discrets qui tourne lentement.
-  const stage = new Stage(host, { r: 22, th: 1.15, ph: 0.4, spin: 0.02, maxFit: 2.3 });
-  if (stage.ok) {
-    stage.points(Array.from({ length: 1500 }, () => [rnd(-18, 18), rnd(-18, 18), rnd(-10, 10)]), { color: '#8b8ba0', size: 0.055, opacity: 0.55 });
-    stage.points(Array.from({ length: 160 }, () => [rnd(-18, 18), rnd(-18, 18), rnd(-10, 10)]), { color: '#ffffff', size: 0.1, opacity: 0.6 });
-  }
+  const stage = new Stage(host, { r: 27, th: 1.15, ph: 0.4, spin: 0.03, maxFit: 2.3 });
   const now = new Date();
+  if (stage.ok) {
+    // Ciel : étoiles lointaines et quelques étoiles plus vives.
+    const far = () => { const a = Math.random() * 2 * Math.PI, z = rnd(-1, 1), r = rnd(26, 60), q = Math.sqrt(1 - z * z); return [r * q * Math.cos(a), r * q * Math.sin(a), r * z]; };
+    stage.points(Array.from({ length: 2200 }, far), { color: '#9a9ab4', size: 0.1, opacity: 0.7 });
+    stage.points(Array.from({ length: 220 }, far), { color: '#ffffff', size: 0.22, opacity: 0.8 });
+    stage.points(Array.from({ length: 500 }, () => [rnd(-14, 14), rnd(-14, 14), rnd(-8, 8)]), { color: '#8b8ba0', size: 0.04, opacity: 0.45 });
+    const planets = SUBJECTS.map((s, i) => {
+      const P = planet(stage, s, SLOTS[i % SLOTS.length], STYLES[i % STYLES.length], i);
+      const d = daysUntil(new Date(s.exam), now);
+      const L = stage.label(`<b>${s.short}</b><small>${jLabel(d)} · ${s.chapters.length} chapitres</small>`, P.top, { cls: 'ulabel' });
+      L.el.style.setProperty('--c', s.color);
+      L.el.addEventListener('click', () => { location.hash = s.id; });
+      L.el.addEventListener('pointerenter', () => { P.uni.uHot.value = 1; });
+      L.el.addEventListener('pointerleave', () => { P.uni.uHot.value = 0; });
+      return P;
+    });
+    // Clic (ou appui bref) sur une planète : on entre dans la matière. Survol : elle s'éclaire.
+    const ray = new THREE.Raycaster(), cv = stage.canvas;
+    const hit = (e) => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), stage.camera); const x = ray.intersectObjects(planets.map((p) => p.body))[0]; return x && planets.find((p) => p.body === x.object); };
+    let down = null;
+    cv.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY, performance.now()]; });
+    cv.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6 && performance.now() - down[2] < 500) { const p = hit(e); if (p) location.hash = p.s.id; } down = null; });
+    cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) return; const p = hit(e); cv.style.cursor = p ? 'pointer' : ''; planets.forEach((q) => { q.uni.uHot.value = q === p ? 1 : 0; }); });
+  }
+
   const exams = SUBJECTS.slice().sort((a, b) => a.exam.localeCompare(b.exam));
-  const next = exams.find((s) => new Date(s.exam) > now);
-
-  // Prochain partiel : compte à rebours mis à jour chaque demi-minute.
-  const count = h('div', { class: 'hero-count num' });
-  const tick = () => { const t = next && left(new Date(next.exam), new Date()); count.replaceChildren(...(t ? t.map(([v, u]) => h('span', {}, h('b', {}, String(v).padStart(2, '0')), h('small', {}, u))) : [h('span', {}, h('small', {}, "c'est maintenant"))])); };
-  tick(); const timer = setInterval(tick, 30000);
-  const hero = next ? h('a', { class: 'card hero', href: '#' + next.id, style: { '--c': next.color } },
-    h('div', {}, h('small', { class: 'hero-k' }, 'Prochain partiel'), h('b', { class: 'hero-n' }, next.name), h('span', { class: 'hero-d' }, `${dayLabel(new Date(next.exam))}, ${hm(new Date(next.exam))}`)), count)
-    : h('div', { class: 'card hero' }, h('div', {}, h('small', { class: 'hero-k' }, 'Partiels'), h('b', { class: 'hero-n' }, 'Tous les partiels sont passés')));
-
-  const cards = SUBJECTS.map((s) => {
-    const d = new Date(s.exam), n = daysUntil(d, now);
-    const qcm = s.chapters.filter((c) => bestScore(c.id)).length;
-    const sues = Object.values(store.get('flash:' + s.id, {}) || {}).filter((v) => v >= 2).length;
-    const go = (e) => { if (!e.target.closest('a')) location.hash = s.id; };
-    const link = (href, t) => h('a', { href }, t);
-    return h('article', { class: 'card subj', style: { '--c': s.color }, onclick: go },
-      (EMBLEM[s.id] || EMBLEM.gr)(),
-      h('div', { class: 'subj-b' },
-        h('div', { class: 'subj-h' }, h('h2', {}, h('a', { href: '#' + s.id }, s.name)), h('span', { class: 'subj-j' + (s.id === next?.id ? ' next' : '') }, jLabel(n))),
-        h('p', { class: 'subj-d' }, `${dayLabel(d)}, ${hm(d)}`),
-        h('div', { class: 'subj-s num' }, h('span', {}, `${s.chapters.length} chapitres`), h('span', {}, `QCM ${qcm}/${s.chapters.length}`), sues ? h('span', {}, `${sues} carte${sues > 1 ? 's' : ''} sue${sues > 1 ? 's' : ''}`) : null),
-        h('div', { class: 'subj-l' }, link('#' + s.chapters[0].id, 'Cours'), link(`#${s.id}-flash`, 'Flashcards'), link(`#${s.id}-qcm`, 'QCM'), dsOf(s.id).length ? link(`#${s.id}-sujets`, 'Sujets') : null)));
-  });
-
-  const nextId = next?.id;
-  const examCard = h('div', { class: 'card rail-card' }, h('h2', {}, 'Calendrier des partiels'), exams.map((s) => {
+  const nextId = exams.find((s) => new Date(s.exam) > now)?.id;
+  const examCard = h('div', { class: 'card rail-card' }, h('h2', {}, 'Partiels'), exams.map((s) => {
     const d = new Date(s.exam);
     return h('a', { class: 'exam' + (s.id === nextId ? ' next' : ''), href: '#' + s.id, style: { '--c': s.color } },
       h('span', { class: 'bar' }), h('span', {}, h('b', {}, s.name), h('small', {}, `${dayLabel(d)}, ${hm(d)}`)), h('span', { class: 'j' }, jLabel(daysUntil(d, now))));
   }));
   const evCard = h('div', { class: 'card rail-card' }, h('h2', {}, 'Prochains créneaux'), h('div', { class: 'none', style: { color: 'var(--dim)' } }, 'Chargement…'));
   view.append(h('div', { class: 'home-ui' },
-    h('div', { class: 'home-main' },
-      h('header', { class: 'home-title' }, h('h1', {}, 'Atlas ING2'), h('p', {}, 'Semestre 3 · tes quatre matières, du cours au partiel.')),
-      hero,
-      h('div', { class: 'subjs' }, cards)),
+    h('div', { class: 'home-title' }, h('h1', {}, 'Atlas ING2'), h('p', {}, 'Une planète par matière, une lune par chapitre. Fais tourner le système, zoome, et clique sur une planète pour y entrer.'), h('div', { class: 'home-spacer' })),
     h('div', { class: 'home-rail' }, examCard, evCard)));
 
   upcoming(5).then((list) => {
@@ -92,5 +132,5 @@ export function mountHome(root) {
       h('div', { style: { marginTop: '12px' } }, h('a', { class: 'btn', href: '#planning' }, 'Ouvrir le planning')));
   }).catch(() => { evCard.replaceChildren(h('h2', {}, 'Prochains créneaux'), h('div', { style: { color: 'var(--dim)' } }, "L'emploi du temps n'a pas pu être chargé.")); });
 
-  return () => { clearInterval(timer); stage.dispose(); };
+  return () => stage.dispose();
 }
