@@ -739,3 +739,15 @@ html[data-nav='back']::view-transition-new(body) { animation: vt-in-l .5s cubic-
 @media (min-width: 700px) and (max-width: 1100px) {
   .home-rail { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
 }
+.home .stage { touch-action: none; }
+.pin, .mtag { pointer-events: auto; cursor: pointer; text-shadow: none; animation: pin-in .5s .35s both; }
+.pin { display: flex; align-items: center; gap: 8px; padding: 9px 15px 9px 12px; border-radius: 999px; font-size: 14px; background: rgba(12, 12, 18, .72); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .2s, border-color .2s; }
+.pin i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent), 0 0 14px var(--c); animation: pin-pulse 2.4s ease-in-out infinite; }
+.pin:hover { background: color-mix(in srgb, var(--c) 22%, rgba(12, 12, 18, .8)); border-color: var(--c); }
+.mtag { font: 10.5px var(--mono); color: var(--mute); padding: 3px 7px; border-radius: 999px; background: rgba(8, 8, 12, .6); border: 1px solid var(--line); }
+.mtag:hover { color: var(--text); border-color: var(--c); }
+@keyframes pin-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pin-pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 10%, transparent), 0 0 18px var(--c); } }
+.home-back { position: absolute; z-index: 3; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; font: inherit; font-size: 13px; color: var(--mute); background: rgba(12, 12, 18, .6); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; }
+.home-back.on { color: var(--text); border-color: rgba(255, 255, 255, .28); }
+@media (prefers-reduced-motion: reduce) { .pin, .pin i, .mtag { animation: none; } }

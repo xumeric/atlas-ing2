@@ -3,6 +3,7 @@ import { Stage, THREE, rnd } from './engine.js';
 import { h, hm, dayLabel, daysUntil, jLabel, paris } from './ui.js';
 import { SUBJECTS } from './data/subjects.js';
 import { upcoming, evTitle, evMeta } from './planning.js';
+import { dsOf } from './data/ds.js';
 
 // Emplacements et styles : pris dans l'ordre des matières, donc valables pour n'importe quel semestre.
 const SLOTS = [[-6.4, 3.0, 1.2], [4.6, 5.0, -1.4], [-3.4, -5.4, -1.6], [6.4, -3.4, 1.6], [0, 0.6, 4.6], [0.6, -0.6, -4.8]];
@@ -67,18 +68,19 @@ function planet(stage, s, c, style, idx) {
   }
   // Une lune par chapitre, sur deux orbites inclinées.
   const moons = s.chapters.map((ch, i) => {
-    const orbit = new THREE.Group(), k = i % 2, rad = R * (1.5 + 0.3 * k + 0.07 * (i % 3)) + (style === 'gas' ? 2.1 : 0);
+    const orbit = new THREE.Group(), k = i % 2, rad = R * (1.5 + 0.3 * k + 0.07 * (i % 3)) + (style === 'gas' ? 1.3 : 0);
     orbit.rotation.set(0.5 + 0.9 * k + 0.12 * i, 0.35 * i, 0);
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.05 + 0.014 * (i % 3), 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(s.color).lerp(new THREE.Color('#ffffff'), 0.45) }));
     const path = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 96 }, (_, j) => new THREE.Vector3(rad * Math.cos(j / 96 * 2 * Math.PI), rad * Math.sin(j / 96 * 2 * Math.PI), 0))), new THREE.LineBasicMaterial({ color: C, transparent: true, opacity: 0.09 }));
     orbit.add(m, path); grp.add(orbit);
-    return { m, rad, a0: i * 2.4, w: (0.32 - 0.02 * i) * (k ? -1 : 1) };
+    return { m, rad, ch, a: i * 2.4, w: (0.32 - 0.02 * i) * (k ? -1 : 1) };
   });
   stage.onTick((t, dt) => {
     uni.uT.value = t; spinG.rotation.z += dt * 0.09;
-    for (const o of moons) o.m.position.set(o.rad * Math.cos(o.a0 + o.w * t), o.rad * Math.sin(o.a0 + o.w * t), 0);
+    for (const o of moons) { o.a += o.w * dt * P.slow; o.m.position.set(o.rad * Math.cos(o.a), o.rad * Math.sin(o.a), 0); }
   });
-  return { s, body, uni, top: [c[0], c[1], c[2] - R - 1.3] };
+  const P = { s, body, uni, moons, slow: 1, c: new THREE.Vector3(...c), wide: style === 'gas', top: [c[0], c[1], c[2] - R - 1.3] };
+  return P;
 }
 
 export function mountHome(root) {
@@ -95,20 +97,63 @@ export function mountHome(root) {
     const planets = SUBJECTS.map((s, i) => {
       const P = planet(stage, s, SLOTS[i % SLOTS.length], STYLES[i % STYLES.length], i);
       const d = daysUntil(new Date(s.exam), now);
-      const L = stage.label(`<b>${s.short}</b><small>${jLabel(d)} · ${s.chapters.length} chapitres</small>`, P.top, { cls: 'ulabel' });
-      L.el.style.setProperty('--c', s.color);
-      L.el.addEventListener('click', () => { location.hash = s.id; });
-      L.el.addEventListener('pointerenter', () => { P.uni.uHot.value = 1; });
-      L.el.addEventListener('pointerleave', () => { P.uni.uHot.value = 0; });
+      P.label = stage.label(`<b>${s.short}</b><small>${jLabel(d)} · ${s.chapters.length} chapitres</small>`, P.top, { cls: 'ulabel' });
+      P.label.el.style.setProperty('--c', s.color);
+      P.label.el.addEventListener('click', () => focus(P));
+      P.label.el.addEventListener('pointerenter', () => { P.uni.uHot.value = 1; });
+      P.label.el.addEventListener('pointerleave', () => { P.uni.uHot.value = 0; });
+      // Points d'accès autour de la planète, visibles une fois qu'on s'en est approché.
+      const links = [['Cours', '#' + s.id]];
+      if (s.ready) links.push(['Flashcards', `#${s.id}-flash`], ['QCM', `#${s.id}-qcm`]);
+      if (dsOf(s.id).length) links.push(['Sujets (DS)', `#${s.id}-sujets`]);
+      if (s.id === 'em') links.push(['Atelier', '#em-atelier']);
+      P.pins = links.map(([txt, href]) => { const L = stage.label(`<i></i>${txt}`, [0, 0, 0], { cls: 'pin' }); L.el.style.setProperty('--c', s.color); L.el.addEventListener('click', () => { location.hash = href; }); L.show(false); return L; });
+      // Une étiquette par lune : le chapitre.
+      P.tags = P.moons.map((o) => { const L = stage.label(o.ch.num.replace('Chapitre', 'Chap.'), [0, 0, 0], { cls: 'mtag', dy: -16 }); L.el.title = o.ch.title; L.el.style.setProperty('--c', s.color); if (s.ready) L.el.addEventListener('click', () => { location.hash = o.ch.id; }); L.show(false); return L; });
       return P;
     });
-    // Clic (ou appui bref) sur une planète : on entre dans la matière. Survol : elle s'éclaire.
+
+    // Approche d'une planète : la caméra glisse vers elle, ses points d'accès apparaissent.
+    const HOME = { r: 27, t: new THREE.Vector3(0, 0, 0) };
+    let cur = null, tw = null;
+    const ease = (x) => 1 - Math.pow(1 - x, 3);
+    const fly = (t, r) => { tw = { t0: performance.now(), a: stage.view.target.clone(), b: t.clone(), r0: stage.view.r, r1: r }; };
+    const span = (P) => (P.wide ? 11.5 : 10.5);                       // hauteur de scène visible autour de la planète
+    const back = h('button', { class: 'home-back', type: 'button', onclick: () => focus(null) }, 'Recentrer la vue');
+    host.append(back);
+    function focus(P) {
+      if (cur) { cur.slow = 1; cur.label.show(true); cur.pins.forEach((l) => l.show(false)); cur.tags.forEach((l) => l.show(false)); }
+      cur = P; stage.spin = 0;
+      back.textContent = P ? '← Retour au système' : 'Recentrer la vue';
+      back.classList.toggle('on', !!P);
+      if (!P) return fly(HOME.t, HOME.r);
+      P.slow = 0.3; P.label.show(false); P.pins.forEach((l) => l.show(true)); P.tags.forEach((l) => l.show(true));
+      fly(P.c, span(P) / 0.65 / Math.min(1, stage.w / stage.h) / stage.fit);
+    }
+    const X = new THREE.Vector3(), Y = new THREE.Vector3(), W = new THREE.Vector3();
+    stage.onTick(() => {
+      if (tw) { const x = Math.min(1, (performance.now() - tw.t0) / 1100), k = ease(x); stage.view.target.lerpVectors(tw.a, tw.b, k); stage.view.r = tw.r0 + (tw.r1 - tw.r0) * k; if (x >= 1) tw = null; }
+      if (stage.view.target.length() > 16) stage.view.target.setLength(16);
+      if (!cur) return;
+      // Les points restent disposés autour de la planète, face à la caméra.
+      X.setFromMatrixColumn(stage.camera.matrixWorld, 0); Y.setFromMatrixColumn(stage.camera.matrixWorld, 1);
+      const u = 2 * Math.tan(Math.PI / 10) * stage.view.r * stage.fit / stage.h, n = cur.pins.length;
+      const rx = Math.max(1.9, Math.min(3.5, stage.w * u / 2 - 62 * u)), ry = 2.75;
+      cur.pins.forEach((L, i) => { const a = Math.PI / 2 - (i + 0.5) * 2 * Math.PI / n; W.copy(cur.c).addScaledVector(X, rx * Math.cos(a)).addScaledVector(Y, ry * Math.sin(a)); L.set([W.x, W.y, W.z]); });
+      cur.tags.forEach((L, i) => { cur.moons[i].m.getWorldPosition(W); L.set([W.x, W.y, W.z]); });
+    });
+    const onKey = (e) => { if (e.key === 'Escape' && cur) focus(null); };
+    addEventListener('keydown', onKey); stage._offKey = () => removeEventListener('keydown', onKey);
+    view.addEventListener('gesturestart', (e) => e.preventDefault());
+
+    // Clic (ou appui bref) sur une planète : on s'en approche ; un second clic ouvre la matière. Survol : elle s'éclaire.
     const ray = new THREE.Raycaster(), cv = stage.canvas;
-    const hit = (e) => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), stage.camera); const x = ray.intersectObjects(planets.map((p) => p.body))[0]; return x && planets.find((p) => p.body === x.object); };
+    const hit = (e) => { const q = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, -((e.clientY - q.top) / q.height) * 2 + 1), stage.camera); const x = ray.intersectObjects(planets.map((p) => p.body))[0]; return x && planets.find((p) => p.body === x.object); };
     let down = null;
-    cv.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY, performance.now()]; });
-    cv.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6 && performance.now() - down[2] < 500) { const p = hit(e); if (p) location.hash = p.s.id; } down = null; });
+    cv.addEventListener('pointerdown', (e) => { tw = null; down = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null; });
+    cv.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 500) { const p = hit(e); if (p) { if (p === cur) location.hash = p.s.id; else focus(p); } } down = null; });
     cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) return; const p = hit(e); cv.style.cursor = p ? 'pointer' : ''; planets.forEach((q) => { q.uni.uHot.value = q === p ? 1 : 0; }); });
+    cv.addEventListener('wheel', () => { tw = null; }, { passive: true });
   }
 
   const exams = SUBJECTS.slice().sort((a, b) => a.exam.localeCompare(b.exam));
@@ -120,7 +165,7 @@ export function mountHome(root) {
   }));
   const evCard = h('div', { class: 'card rail-card' }, h('h2', {}, 'Prochains créneaux'), h('div', { class: 'none', style: { color: 'var(--dim)' } }, 'Chargement…'));
   view.append(h('div', { class: 'home-ui' },
-    h('div', { class: 'home-title' }, h('h1', {}, 'Atlas ING2'), h('p', {}, 'Une planète par matière, une lune par chapitre. Fais tourner le système, zoome, et clique sur une planète pour y entrer.'), h('div', { class: 'home-spacer' })),
+    h('div', { class: 'home-title' }, h('h1', {}, 'Atlas ING2'), h('p', {}, 'Une planète par matière, une lune par chapitre. Fais tourner le système, zoome, et touche une planète pour t’en approcher.'), h('div', { class: 'home-spacer' })),
     h('div', { class: 'home-rail' }, examCard, evCard)));
 
   upcoming(5).then((list) => {
@@ -132,5 +177,5 @@ export function mountHome(root) {
       h('div', { style: { marginTop: '12px' } }, h('a', { class: 'btn', href: '#planning' }, 'Ouvrir le planning')));
   }).catch(() => { evCard.replaceChildren(h('h2', {}, 'Prochains créneaux'), h('div', { style: { color: 'var(--dim)' } }, "L'emploi du temps n'a pas pu être chargé.")); });
 
-  return () => stage.dispose();
+  return () => { stage._offKey?.(); stage.dispose(); };
 }

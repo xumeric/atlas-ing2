@@ -92,18 +92,22 @@ export class Stage {
 
   _bind() {
     const c = this.canvas, pts = new Map();
-    let pinch = 0;
+    let pinch = 0, mid = null, multi = false;
+    const two = () => { const [a, b] = [...pts.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]), [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]]; };
     c.addEventListener('pointerdown', (e) => {
-      c.setPointerCapture(e.pointerId);
+      // Un premier doigt (ou la souris) : aucun autre contact n'est en cours, on oublie les contacts fantômes.
+      if (e.isPrimary) { pts.clear(); multi = false; }
+      try { c.setPointerCapture(e.pointerId); } catch {}
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       this.spin = 0;
-      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+      if (pts.size === 2) { [pinch, mid] = two(); multi = true; }
     });
     c.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return;
       const prev = pts.get(e.pointerId);
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size === 1) {
+        if (multi) return; // fin de pincement : le doigt restant ne fait pas tourner la scène
         if (this.lock) { // scène plate : on déplace au lieu de tourner
           const u = 2 * Math.tan(Math.PI / 10) * this.view.r * this.fit / this.h;
           this.view.target.x -= (e.clientX - prev[0]) * u; this.view.target.z += (e.clientY - prev[1]) * u;
@@ -112,19 +116,40 @@ export class Stage {
         this.view.ph -= (e.clientX - prev[0]) * 0.006;
         this.view.th = Math.min(Math.PI - 0.06, Math.max(0.06, this.view.th - (e.clientY - prev[1]) * 0.006));
       } else if (pts.size === 2) {
-        const [a, b] = [...pts.values()];
-        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (pinch) this.view.r = Math.min(80, Math.max(2, this.view.r * pinch / d));
-        pinch = d;
+        const [d, m] = two();
+        if (pinch && d > 20) { this.panBy(m[0] - mid[0], m[1] - mid[1]); this.zoomAt(m[0], m[1], pinch / d); }
+        pinch = d; mid = m;
       }
     });
-    const up = (e) => { pts.delete(e.pointerId); pinch = 0; };
+    const up = (e) => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) multi = false; };
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
+    c.addEventListener('lostpointercapture', up);
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.view.r = Math.min(80, Math.max(2, this.view.r * Math.exp(e.deltaY * 0.0012)));
+      this.zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * 0.0012));
     }, { passive: false });
+  }
+
+  /** Zoom d'un facteur k en gardant fixe le point de la scène situé sous (cx, cy). */
+  zoomAt(cx, cy, k) {
+    const v = this.view, r1 = Math.min(80, Math.max(2, v.r * k));
+    if (!this.lock) {
+      const q = this.canvas.getBoundingClientRect(), u = 2 * Math.tan(Math.PI / 10) * v.r * this.fit / this.h;
+      const P = v.target.clone()
+        .addScaledVector(new V3().setFromMatrixColumn(this.camera.matrixWorld, 0), (cx - q.left - q.width / 2) * u)
+        .addScaledVector(new V3().setFromMatrixColumn(this.camera.matrixWorld, 1), -(cy - q.top - q.height / 2) * u);
+      v.target.sub(P).multiplyScalar(r1 / v.r).add(P);
+    }
+    v.r = r1;
+  }
+
+  /** Déplace la vue de (dx, dy) pixels : la scène suit les doigts. */
+  panBy(dx, dy) {
+    const v = this.view, u = 2 * Math.tan(Math.PI / 10) * v.r * this.fit / this.h;
+    if (this.lock) { v.target.x -= dx * u; v.target.z += dy * u; return; }
+    v.target.addScaledVector(new V3().setFromMatrixColumn(this.camera.matrixWorld, 0), -dx * u)
+      .addScaledVector(new V3().setFromMatrixColumn(this.camera.matrixWorld, 1), dy * u);
   }
 
   /** Scène plate : sur écran étroit, recentre et recule pour que toutes les étiquettes tiennent en largeur. */
