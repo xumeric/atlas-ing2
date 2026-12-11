@@ -487,7 +487,7 @@ return {
     traduire: [
       [String.raw`« Dans quel mode est le transistor ? »`, String.raw`Un mot à donner : bloqué, amplification ou saturé. Tu le justifies avec deux tensions, $V_{BE}$ puis $V_{BC}$ (ou $V_{CE}$).`],
       [String.raw`« Montrer que le transistor est en régime linéaire »`, String.raw`Suppose-le, calcule la tension $V_{CE}$, et constate qu'elle est plus grande que $V_{CE,sat}$. La comparaison finale est la preuve.`],
-      [String.raw`« Montrer que le transistor est saturé »`, String.raw`Suppose le régime linéaire, calcule $V_{CE}$, et montre que le résultat est impossible (négatif). La conclusion : l'hypothèse est fausse, donc saturé.`],
+      [String.raw`« Montrer que le transistor est saturé »`, String.raw`Suppose le régime linéaire, calcule $V_{CE}$, et montre que le résultat est impossible (négatif). La conclusion : l'hypothèse « régime linéaire » est fausse, donc saturé.`],
       [String.raw`« Mode actif direct », « zone linéaire », « amplification »`, String.raw`Trois noms pour le même mode : jonction BE en direct, jonction BC en inverse.`],
       [String.raw`« Courant de base minimal qui permet de saturer »`, String.raw`On cherche la valeur limite du courant de base : en dessous le transistor amplifie, au-dessus il sature. Un nombre, souvent en microampères.`],
       [String.raw`« Esquisser la caractéristique de sortie »`, String.raw`Un dessin à la main : le courant $i_C$ en vertical, la tension $V_{CE}$ en horizontal, la courbe du transistor et la droite de charge. Pas besoin d'échelle exacte.`],
@@ -539,7 +539,7 @@ return {
       ],
       'Ex 5.1': [
         String.raw`AD5.1 : suppose le régime linéaire. Maille de base : $I_B = \dfrac{V_{CC} - V_{BE}}{R_B}$. Puis $I_C = \beta\, I_B$. Puis maille de collecteur : $V_{CE} = V_{CC} - R_C\, I_C$. Compare $V_{CE}$ à $V_{CE,SAT}$.`,
-        String.raw`AD5.2.a : même calcul avec la nouvelle valeur de $R_C$. Le courant $I_B$ ne change pas. Regarde le signe du $V_{CE}$ obtenu : une valeur négative est impossible, donc l'hypothèse est fausse.`,
+        String.raw`AD5.2.a : même calcul avec la nouvelle valeur de $R_C$. Le courant $I_B$ ne change pas. Regarde le signe du $V_{CE}$ obtenu : une valeur négative est impossible, donc l'hypothèse de départ (régime linéaire) est fausse : le transistor est saturé.`,
         String.raw`AD5.2.b : le transistor est saturé. Pose $V_{CE} = V_{CE,SAT}$ et recalcule le courant par la maille de collecteur : $I_C = \dfrac{V_{CC} - V_{CE,SAT}}{R_C}$. Compare-le à $\beta\, I_B$.`,
         String.raw`AD5.2.c : dans le plan avec $V_{CE}$ en horizontal et $I_C$ en vertical, trace une droite de charge par valeur de $R_C$. Chacune part de $V_{CC}$ sur l'axe horizontal et arrive à $\dfrac{V_{CC}}{R_C}$ sur l'axe vertical.`,
         String.raw`Place les deux points trouvés : l'un tombe sur le palier (zone linéaire), l'autre dans la montée raide près de l'axe vertical (saturation).`,
@@ -579,7 +579,7 @@ return {
         d: String.raw`Si elle est vraie, le pont est raide : néglige $R_{Th}$ et fais comme une polarisation par l'émetteur avec $V_{BB} = V_{Th}$.` },
       { t: String.raw`Pont diviseur : calcul complet`,
         f: String.raw`i_B = \dfrac{V_{Th} - V_{BE}}{R_{Th} + (\beta + 1)\, R_E} \qquad V_{CE} = V_{CC} - R_C\, i_C - R_E\,(\beta + 1)\, i_B`,
-        d: String.raw`À prendre quand la condition n'est pas vraie. Marche aussi sans pont : remplace $V_{Th}$ et $R_{Th}$ par la source et la résistance de base.` },
+        d: String.raw`À prendre quand la condition du pont raide, $R_{Th} \lt 0{,}01\,(\beta + 1)\, R_E$, n'est pas vraie. Marche aussi sans pont : remplace $V_{Th}$ et $R_{Th}$ par la source et la résistance de base.` },
       { t: String.raw`Commutation : les deux résistances`,
         f: String.raw`R_B = \dfrac{V_{cmd} - V_{BE,sat}}{i_{B,sat}} \qquad R_C = \dfrac{V_{CC} - V_{CE,sat}}{i_{C,sat}}`,
         d: String.raw`$R_B$ garantit la saturation (arrondis vers le bas). $R_C$ est la charge. S'il y a une LED en série, enlève aussi sa tension de seuil.` },
@@ -601,7 +601,7 @@ return {
     ],
     methode: [
       String.raw`Repère le type de polarisation : par la base (une résistance $R_B$ seule), par l'émetteur (une résistance $R_E$ sous l'émetteur), ou par pont diviseur ($R_1$ et $R_2$ sur la base).`,
-      String.raw`S'il y a un pont : remplace-le par son générateur de Thévenin, la tension $V_{Th}$ en série avec la résistance $R_{Th}$. S'il y a aussi une $R_E$, teste la condition $R_1 /\!/ R_2 \lt 0{,}01\,(\beta + 1)\, R_E$ pour choisir entre méthode approchée et calcul complet.`,
+      String.raw`S'il y a un pont : remplace-le par son générateur de Thévenin, la tension $V_{Th}$ en série avec la résistance $R_{Th}$. S'il y a aussi une $R_E$, teste la condition du pont raide $R_1 /\!/ R_2 \lt 0{,}01\,(\beta + 1)\, R_E$ pour choisir entre méthode approchée et calcul complet.`,
       String.raw`Suppose l'amplification : $V_{BE} = 0{,}7\ \mathrm{V}$ et $i_C = \beta\, i_B$.`,
       String.raw`Maille de base : elle donne le courant de base $i_B$ (ou directement le potentiel d'émetteur $V_E$ et le courant $i_E$ s'il y a une $R_E$).`,
       String.raw`Maille de collecteur : elle donne la tension $V_{CE} = V_{CC} - R_C\, i_C$, moins $R_E\, i_E$ s'il y a une $R_E$.`,
@@ -611,7 +611,7 @@ return {
     pieges: [
       String.raw`Confondre $V_C$ et $V_{CE}$ quand il y a une $R_E$ : $V_{CE} = V_C - V_E$.`,
       String.raw`Dans la maille de base du calcul complet, écrire $R_E$ au lieu de $(\beta + 1)\, R_E$ : la résistance $R_E$ est traversée par $i_E$, pas par $i_B$.`,
-      String.raw`Appliquer la méthode approchée du pont sans avoir testé la condition.`,
+      String.raw`Appliquer la méthode approchée du pont sans avoir testé la condition du pont raide : $R_{Th} \lt 0{,}01\,(\beta + 1)\, R_E$.`,
       String.raw`En commutation, arrondir $R_B$ vers le haut : il faut arrondir vers le bas pour avoir plus de courant de base.`,
     ],
     traduire: [
@@ -706,8 +706,8 @@ return {
     ex: {
       'À toi : un PDT complet': [
         String.raw`Commence par Thévenin vu de la base : calcule $V_{Th} = V_{CC}\,\dfrac{R_2}{R_1 + R_2}$ et $R_{Th} = R_1 /\!/ R_2$.`,
-        String.raw`Teste la condition : compare $R_{Th}$ à $0{,}01\,(\beta + 1)\, R_E$. C'est le piège de l'exercice : c'est ce test qui décide de la méthode.`,
-        String.raw`Si la condition n'est pas vraie, prends le calcul complet : $i_B = \dfrac{V_{Th} - V_{BE}}{R_{Th} + (\beta + 1)\, R_E}$.`,
+        String.raw`Teste la condition du pont raide : est-ce que $R_{Th} \lt 0{,}01\,(\beta + 1)\, R_E$ ? Elle dit si le courant de base est assez petit pour ne pas faire baisser la tension du pont. Si oui, méthode approchée ; si non, calcul complet. C'est le piège de l'exercice.`,
+        String.raw`Si $R_{Th}$ est plus grand que $0{,}01\,(\beta + 1)\, R_E$ (pont pas raide), prends le calcul complet : $i_B = \dfrac{V_{Th} - V_{BE}}{R_{Th} + (\beta + 1)\, R_E}$.`,
         String.raw`Déduis $i_C = \beta\, i_B$ et $i_E = (\beta + 1)\, i_B$.`,
         String.raw`Maille de collecteur : $V_{CE} = V_{CC} - R_C\, i_C - R_E\, i_E$.`,
         String.raw`Vérifie que $V_{CE} \gt 0{,}7\ \mathrm{V}$ pour conclure sur le mode.`,
@@ -743,7 +743,7 @@ return {
       'Ex 5.10': [
         String.raw`ES5.13 : vu de la base, $V_{CC}$, la résistance $R_B$ (en haut) et le capteur $R_T$ (en bas) forment un pont. Thévenin : $E_{Th} = V_{CC}\,\dfrac{R_T}{R_B + R_T}$ et $R_{Th} = R_B /\!/ R_T$.`,
         String.raw`ES5.14 : prends les deux cas limites dans ces deux formules. Terre sèche : $R_T$ infinie. Terre humide : $R_T = 0$.`,
-        String.raw`ES5.15 : terre humide, regarde ce que vaut $E_{Th}$, donc la tension $V_{BE}$. Applique le test du mode bloqué pour savoir si la LED s'allume.`,
+        String.raw`ES5.15 : terre humide, regarde ce que vaut $E_{Th}$, donc la tension $V_{BE}$. Applique le test du mode bloqué (est-ce que $V_{BE} \lt 0{,}7\ \mathrm{V}$ ?) pour savoir si la LED s'allume.`,
         String.raw`ES5.16 : terre sèche, la maille de base est $V_{CC} - R_B\, I_B - V_{BE} = 0$. Le courant voulu dans la LED est $I_C$, donc $I_B = \dfrac{I_C}{\beta}$. Isole $R_B$.`,
         String.raw`ES5.17 : à la limite de la saturation, maille de collecteur avec la LED en série : $V_{CC} - R_C\, I_C - V_d - V_{CE,SAT} = 0$, où $V_d$ est le seuil de la LED. Isole $R_C$.`,
       ],
@@ -814,7 +814,7 @@ return {
         d: String.raw`Deuxième étape. S'il y a une résistance d'émetteur, enlève aussi $R_E\, i_E$.` },
       { t: String.raw`Test de l'hypothèse`,
         f: String.raw`V_{CE} \gt 0{,}7\ \mathrm{V} \quad\text{ou}\quad \beta\, i_B \lt i_{C,sat} \;\Rightarrow\; \text{amplification}`,
-        d: String.raw`Si le test échoue, le transistor est saturé et il faut reprendre le calcul du courant de collecteur.` },
+        d: String.raw`Si aucune des deux inégalités n'est vraie, le transistor est saturé et il faut reprendre le calcul du courant de collecteur.` },
       { t: String.raw`Si le transistor est saturé`,
         f: String.raw`V_{CE} = V_{CE,sat} \qquad i_C = i_{C,sat} = \dfrac{V_{CC} - V_{CE,sat}}{R_C}`,
         d: String.raw`C'est la maille de collecteur qui fixe le courant, plus $\beta$. $V_{CE,sat}$ vaut environ $0{,}1$ à $0{,}2\ \mathrm{V}$.` },
@@ -846,7 +846,7 @@ return {
       String.raw`Pose l'hypothèse : mode amplification, donc la tension base-émetteur vaut $V_{BE} = 0{,}7\ \mathrm{V}$ et $i_C = \beta\, i_B$.`,
       String.raw`Maille de base : trouve le courant de base $i_B = \dfrac{V_{BB} - V_{BE}}{R_B}$.`,
       String.raw`Maille de collecteur : trouve la tension collecteur-émetteur $V_{CE} = V_{CC} - R_C\, i_C$.`,
-      String.raw`Vérifie : si $V_{CE} \gt 0{,}7\ \mathrm{V}$ (ou si $\beta\, i_B \lt i_{C,sat}$), l'hypothèse est bonne.`,
+      String.raw`Vérifie : si $V_{CE} \gt 0{,}7\ \mathrm{V}$ (ou si $\beta\, i_B \lt i_{C,sat}$), l'hypothèse « mode amplification » est bonne.`,
       String.raw`Sinon le transistor est saturé : reprends avec $V_{CE} = V_{CE,sat}$ et $i_C = \dfrac{V_{CC} - V_{CE,sat}}{R_C}$.`,
     ],
     pieges: [
@@ -867,7 +867,7 @@ return {
     ],
     dem: {
       'À toi : polarisation par la base et dispersion de β': [
-        [String.raw`1 : « Trouve $i_C$ et $V_{CE}$ avec la méthode en 5 étapes »`, String.raw`Deux nombres pour le premier gain, plus le mode du transistor. Tu as fini quand le test de saturation est fait.`],
+        [String.raw`1 : « Trouve $i_C$ et $V_{CE}$ avec la méthode en 5 étapes »`, String.raw`Deux nombres pour le premier gain, plus le mode du transistor. Tu as fini quand le test de saturation est fait : $V_{CE} \gt 0{,}7\ \mathrm{V}$, ou $\beta\, i_B \lt i_{C,sat}$.`],
         [String.raw`2 : « Que devient le point de fonctionnement ? »`, String.raw`Les nouveaux $i_C$ et $V_{CE}$ avec le gain doublé, et le nouveau mode. Conclusion attendue : ce que le changement de transistor a provoqué.`],
       ],
       'Ex 5.1': [
@@ -902,7 +902,7 @@ return {
         String.raw`Question 1 : déroule la méthode. Maille de base : $i_B = \dfrac{V_{BB} - V_{BE}}{R_B}$. Ce courant ne dépend pas de $\beta$.`,
         String.raw`Calcule $\beta\, i_B$, puis le courant de saturation $i_{C,sat} = \dfrac{V_{CC}}{R_C}$, et compare les deux.`,
         String.raw`Si $\beta\, i_B$ est le plus petit : amplification. Alors $i_C = \beta\, i_B$ et $V_{CE} = V_{CC} - R_C\, i_C$.`,
-        String.raw`Question 2 : refais seulement le test avec le nouveau $\beta$. Le courant de base est le même, mais $\beta\, i_B$ double.`,
+        String.raw`Question 2 : refais seulement le test de saturation (comparer $\beta\, i_B$ à $i_{C,sat}$) avec le nouveau $\beta$. Le courant de base est le même, mais $\beta\, i_B$ double.`,
         String.raw`Si cette fois $\beta\, i_B$ dépasse $i_{C,sat}$ : saturé. Alors $V_{CE} = V_{CE,sat}$ et $i_C = \dfrac{V_{CC} - V_{CE,sat}}{R_C}$.`,
         String.raw`Conclus en une phrase sur ce que le changement de transistor fait au point de fonctionnement.`,
       ],
@@ -1709,7 +1709,7 @@ return {
     ],
     pieges: [
       String.raw`Mettre un courant dans la résistance de grille : $I_G = 0$, donc la grille reste à $0\ \mathrm{V}$ même si la résistance fait des $\mathrm{M\Omega}$.`,
-      String.raw`Garder la mauvaise racine du second degré : teste toujours les deux avec la condition sur $V_{GS}$.`,
+      String.raw`Garder la mauvaise racine du second degré : teste toujours les deux : seule celle qui vérifie $V_{GS,off} \lt V_{GS} \le 0$ (JFET) ou $V_{GS} \gt V_T$ (MOSFET) est possible.`,
       String.raw`Signe dans Shockley : avec $V_{GS}$ négatif et $V_{GS,off}$ négatif, le rapport est positif et la parenthèse est comprise entre zéro et un.`,
       String.raw`Oublier la vérification finale de la zone active.`,
     ],
@@ -1762,7 +1762,7 @@ return {
       ],
       'Ex 7.4': [
         String.raw`Grille et source sont toutes les deux à la masse : $V_{GS} = 0$. Dans la zone à courant constant, cela donne $I_D = I_{DSS}$.`,
-        String.raw`Écris la condition de zone active : la tension $V_{DS}$ doit valoir au moins $|V_{GS,off}|$.`,
+        String.raw`Écris la condition de zone active (courant constant) : $V_{DS} \ge V_P$, c'est-à-dire $V_{DS} \ge |V_{GS,off}|$.`,
         String.raw`Maille du drain : $V_{DD} = V_{DS} + R_D\,I_D$. Prends la plus petite valeur permise de $V_{DS}$ pour obtenir la valeur minimale de $V_{DD}$.`,
       ],
       'Ex 7.8': [
@@ -1799,13 +1799,13 @@ return {
       [String.raw`« Polarisation automatique » ou « autopolarisation »`, String.raw`C'est le nom du montage : grille à la masse par une résistance, et résistance de source $R_S$. Cela te dit que $V_G = 0$.`],
       [String.raw`« Calculer les valeurs qu'il convient de donner aux résistances » ou « concevoir le circuit »`, String.raw`Problème à l'envers : le point de repos est donné, on cherche les résistances en ohms. Tu as fini quand chaque résistance a une valeur.`],
       [String.raw`« En déduire »`, String.raw`Sers-toi du résultat de la question juste avant : pas besoin de repartir de zéro.`],
-      [String.raw`« Région à courant constant » ou « en saturation »`, String.raw`C'est la zone active : il faut que la tension $V_{DS}$ dépasse la limite de pincement. On te demande souvent de le vérifier à la fin.`],
-      [String.raw`« Valeur minimale requise »`, String.raw`On cherche la valeur limite : prends la condition de zone active à l'égalité et calcule le nombre correspondant.`],
+      [String.raw`« Région à courant constant » ou « en saturation »`, String.raw`C'est la zone active : il faut $V_{DS} \ge V_P$ pour un JFET, $V_{DS} \ge V_{GS} - V_T$ pour un MOSFET. On te demande souvent de le vérifier à la fin.`],
+      [String.raw`« Valeur minimale requise »`, String.raw`On cherche la valeur limite : prends la condition de zone active ($V_{DS} \ge V_P$ pour un JFET, $V_{DS} \ge V_{GS} - V_T$ pour un MOSFET) à l'égalité et calcule le nombre correspondant.`],
       [String.raw`« Donner le potentiel de tous les nœuds par rapport à la masse »`, String.raw`On cherche une tension en volts pour chaque point du schéma (grille, source, drain, alimentations), mesurée depuis la masse.`],
     ],
     dem: {
       'Exercice A': [
-        [String.raw`« Calculer $V_{GS}$, $I_D$, $V_{DS}$ »`, String.raw`Le point de repos : trois nombres en continu, la tension de commande, le courant de drain et la tension drain-source. Termine par le test de zone active.`],
+        [String.raw`« Calculer $V_{GS}$, $I_D$, $V_{DS}$ »`, String.raw`Le point de repos : trois nombres en continu, la tension de commande, le courant de drain et la tension drain-source. Termine par le test de zone active : $V_{DS} \ge V_P$ pour un JFET, $V_{DS} \ge V_{GS} - V_T$ pour un MOSFET.`],
         [String.raw`« puis $g_m$ et le gain du montage source commune »`, String.raw`Deux nombres de plus : la transconductance $g_m$ en siemens au point de repos, puis le gain en tension $|A_V|$, sans unité.`],
       ],
       'Exercice B': [
