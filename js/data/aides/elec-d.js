@@ -302,6 +302,25 @@ return {
       String.raw`Ne confonds pas base fine et base très dopée : la base est fine ET peu dopée, c'est l'émetteur qui est très dopé.`,
       String.raw`Dans un QCM de partiel, plusieurs réponses peuvent être justes en même temps : lis toutes les propositions avant de cocher.`,
     ],
+    traduire: [
+      [String.raw`« NPN ou PNP ? »`, String.raw`On te demande le type du transistor : un mot. Il se lit sur le sens de la flèche de l'émetteur, sans calcul.`],
+      [String.raw`« Le courant d'émetteur entre-t-il ou sort-il ? »`, String.raw`On cherche le sens du courant d'émetteur $i_E$ : entre ou sort. C'est le sens de la flèche du symbole.`],
+      [String.raw`« Pourquoi la base doit-elle être très fine et peu dopée ? »`, String.raw`Question de cours : on attend une phrase qui dit ce que deviennent les électrons dans la base. Tu as fini quand tu as relié la base au gros courant de collecteur $i_C$.`],
+      [String.raw`« Quelle jonction est en direct, laquelle en inverse ? »`, String.raw`On attend l'état des deux jonctions, BE et BC, en mode amplification : deux mots, pas de nombre.`],
+      [String.raw`« … est la conséquence de : »`, String.raw`Tournure de QCM : on cherche la cause physique, dans la construction du transistor. Il peut y avoir plusieurs bonnes cases.`],
+      [String.raw`« Effet transistor », « effet Early »`, String.raw`Deux phénomènes différents. Le premier : un petit courant de base $i_B$ commande un gros courant $i_C$. Le second : les courbes de sortie ne sont pas tout à fait plates.`],
+    ],
+    dem: {
+      'À toi : reconnaître le transistor': [
+        [String.raw`1 : « NPN ou PNP ? Le courant d'émetteur entre-t-il ou sort-il ? »`, String.raw`Deux réponses courtes : le type du transistor, puis le sens du courant d'émetteur $i_E$. Tout se lit sur la flèche.`],
+        [String.raw`2 : « Pourquoi la base doit-elle être très fine et peu dopée ? »`, String.raw`Une explication en une ou deux phrases : ce qui arrive aux électrons venus de l'émetteur quand ils traversent la base.`],
+        [String.raw`3 : « Quelle jonction est en direct, laquelle en inverse ? »`, String.raw`L'état de la jonction BE et celui de la jonction BC pour un NPN qui amplifie. Tu as fini quand chaque jonction a son mot.`],
+      ],
+      'Partiel 2020-2021 · Q8–9': [
+        [String.raw`Q8 : « L'effet transistor est la conséquence de : »`, String.raw`On cherche les qualités de la base qui rendent l'effet transistor possible. Pas de calcul : coche toutes les cases qui décrivent la base du cours.`],
+        [String.raw`Q9 : « L'effet Early est la conséquence de : »`, String.raw`On cherche la cause de la légère pente des courbes de sortie. Une seule idée : ce qui, dans la base, change quand la tension $V_{CE}$ change.`],
+      ],
+    },
     ex: {
       'À toi : reconnaître le transistor': [
         String.raw`Question 1 : regarde seulement la flèche de l'émetteur. Elle donne le sens du courant dans la jonction BE, de la zone P vers la zone N. Tu en déduis le type du transistor et le sens du courant d'émetteur $i_E$.`,
@@ -364,6 +383,29 @@ return {
       String.raw`Écrire $i_E = \beta\, i_B$ : non, c'est $i_E = (\beta + 1)\, i_B$. L'écart est petit mais il compte pour $\alpha$.`,
       String.raw`Le poly écrit les courants en majuscules, $I_B$, $I_C$, $I_E$ : ce sont exactement les mêmes grandeurs que $i_B$, $i_C$, $i_E$.`,
     ],
+    traduire: [
+      [String.raw`« Calcule $i_C$, $i_E$ et $\alpha$ »`, String.raw`Trois nombres à donner : le courant de collecteur $i_C$, le courant d'émetteur $i_E$ (avec leur unité) et le gain $\alpha$ (sans unité).`],
+      [String.raw`« On mesure $i_E$ et $i_C$ »`, String.raw`Ce sont des données, pas des inconnues. On cherche ce qui manque : le courant de base $i_B$, puis le gain $\beta$.`],
+      [String.raw`« Combien vaut $\beta$ ? »`, String.raw`Un nombre sans unité, de l'ordre de la centaine : le rapport entre le courant de collecteur et le courant de base.`],
+      [String.raw`« Le gain en courant »`, String.raw`C'est $\beta$ (noté aussi $h_{FE}$), le rapport entre le courant de collecteur $i_C$ et le courant de base $i_B$. Ce n'est pas $\alpha$.`],
+      [String.raw`« Déterminer la valeur de $R_C$ » (ou de $R_E$)`, String.raw`On cherche une résistance en ohms. Il te faut deux choses : la tension à ses bornes et le courant qui la traverse.`],
+      [String.raw`« Calculer le point de polarisation »`, String.raw`On cherche les valeurs en continu : le courant de base $I_B$, le courant de collecteur $I_C$ et la tension $V_{CE}$. Tu as fini quand tu as ces nombres.`],
+      [String.raw`« Zone de fonctionnement linéaire »`, String.raw`C'est le mode amplification. Ça te donne le droit d'écrire $V_{BE} = 0{,}7\ \mathrm{V}$ et $I_C = \beta\, I_B$.`],
+    ],
+    dem: {
+      'À toi : les relations entre les courants': [
+        [String.raw`1 : « Calcule $i_C$, $i_E$ et $\alpha$ »`, String.raw`Trois nombres à partir du courant de base et de $\beta$ : deux courants en milliampères, puis $\alpha$, qui doit tomber juste sous $1$.`],
+        [String.raw`2 : « Calcule $i_B$ et $\beta$ »`, String.raw`Le courant de base $i_B$ (attends-toi à des microampères), puis le gain $\beta$, sans unité.`],
+        [String.raw`3 : « Combien vaut $\beta$ ? »`, String.raw`Un seul nombre : le gain $\beta$ qui correspond au gain $\alpha$ donné.`],
+      ],
+      'Ex 5.1': [
+        [String.raw`AD5.1 : « Montrer que le transistor est polarisé dans sa zone de fonctionnement linéaire et calculer le point de polarisation »`, String.raw`Calcule les courants $I_B$, $I_C$ (et $I_E$), puis la tension $V_{CE}$. « Montrer », c'est constater à la fin que $V_{CE}$ est plus grand que $V_{CE,SAT}$.`],
+      ],
+      'Ex 5.3': [
+        [String.raw`AD5.6 : « Déterminer la valeur de $R_C$ »`, String.raw`La résistance de collecteur, en ohms, pour que le potentiel du collecteur soit bien le $V_C$ voulu. Il te faut d'abord le courant $I_C$.`],
+        [String.raw`AD5.7 : « Déterminer la valeur de $R_E$ »`, String.raw`La résistance d'émetteur, en ohms, pour que le potentiel de l'émetteur soit bien le $V_E$ voulu. Il te faut d'abord le courant $I_E$.`],
+      ],
+    },
     ex: {
       'À toi : les relations entre les courants': [
         String.raw`Question 1 : tu as $i_B$ et $\beta$. Calcule $i_C = \beta\, i_B$, puis $i_E = i_B + i_C$, puis $\alpha = \dfrac{i_C}{i_E}$. Vérifie avec $\alpha = \dfrac{\beta}{\beta + 1}$.`,
@@ -442,6 +484,40 @@ return {
       String.raw`En saturation, $i_C = \beta\, i_B$ est faux : le courant de collecteur est plus petit que $\beta\, i_B$.`,
       String.raw`Pour un PNP, toutes les tensions changent de signe : amplification si $V_{EB} = 0{,}7\ \mathrm{V}$ et $V_{EC} \gt 0{,}7\ \mathrm{V}$.`,
     ],
+    traduire: [
+      [String.raw`« Dans quel mode est le transistor ? »`, String.raw`Un mot à donner : bloqué, amplification ou saturé. Tu le justifies avec deux tensions, $V_{BE}$ puis $V_{BC}$ (ou $V_{CE}$).`],
+      [String.raw`« Montrer que le transistor est en régime linéaire »`, String.raw`Suppose-le, calcule la tension $V_{CE}$, et constate qu'elle est plus grande que $V_{CE,sat}$. La comparaison finale est la preuve.`],
+      [String.raw`« Montrer que le transistor est saturé »`, String.raw`Suppose le régime linéaire, calcule $V_{CE}$, et montre que le résultat est impossible (négatif). La conclusion : l'hypothèse est fausse, donc saturé.`],
+      [String.raw`« Mode actif direct », « zone linéaire », « amplification »`, String.raw`Trois noms pour le même mode : jonction BE en direct, jonction BC en inverse.`],
+      [String.raw`« Courant de base minimal qui permet de saturer »`, String.raw`On cherche la valeur limite du courant de base : en dessous le transistor amplifie, au-dessus il sature. Un nombre, souvent en microampères.`],
+      [String.raw`« Esquisser la caractéristique de sortie »`, String.raw`Un dessin à la main : le courant $i_C$ en vertical, la tension $V_{CE}$ en horizontal, la courbe du transistor et la droite de charge. Pas besoin d'échelle exacte.`],
+      [String.raw`« Placer les points de polarisation »`, String.raw`Sur ce dessin, marque le point dont les coordonnées sont le $V_{CE}$ et le $i_C$ que tu as calculés. Il doit tomber sur la droite de charge.`],
+      [String.raw`« Calcule la résistance de sortie $r_o$ »`, String.raw`Un nombre en ohms qui mesure la petite pente de la zone plate : il te faut deux points lus sur la même courbe.`],
+    ],
+    dem: {
+      'À toi : dans quel mode ?': [
+        [String.raw`« Trouve le mode de chaque transistor »`, String.raw`Pour chacun des cinq cas, un mot : bloqué, amplification ou saturé, avec les deux tensions qui le prouvent ($V_{BE}$ et $V_{BC}$).`],
+        [String.raw`« NPN avec l'émetteur à la masse, sauf indication contraire »`, String.raw`Ça veut dire $V_E = 0$ quand rien n'est dit. Dans les cas où $V_E$ est donné, ou quand c'est un PNP, il faut adapter.`],
+      ],
+      'À toi : lire une caractéristique de sortie': [
+        [String.raw`1 : « Combien vaut $\beta$ ? »`, String.raw`Un nombre sans unité, tiré de deux lectures sur la courbe : le courant de collecteur dans la zone plate et le courant de base de cette courbe.`],
+        [String.raw`2 : « Pourquoi la courbe monte-t-elle un peu ? Calcule $r_o$ »`, String.raw`D'abord le nom du phénomène (une phrase), puis la résistance de sortie $r_o$ en ohms, à partir des deux points donnés.`],
+        [String.raw`3 : « … est dans quelle zone ? »`, String.raw`Un nom de zone : saturation, zone linéaire ou blocage. Il se décide en regardant seulement la tension $V_{CE}$ du point.`],
+      ],
+      'Ex 5.7': [
+        [String.raw`ES5.3 : « Calculer l'intensité du courant de base minimale $I_{B,MIN}$ qui permet de saturer le transistor »`, String.raw`Un nombre : le courant de base à la frontière entre amplification et saturation. Tu as fini quand tu as $I_{B,MIN}$ en microampères.`],
+      ],
+      'Ex 5.1': [
+        [String.raw`AD5.1 : « Montrer que le transistor est polarisé dans sa zone de fonctionnement linéaire et calculer le point de polarisation »`, String.raw`Trois nombres ($I_B$, $I_C$, $V_{CE}$), puis une comparaison : $V_{CE}$ au-dessus de $V_{CE,SAT}$ prouve le régime linéaire.`],
+        [String.raw`AD5.2 (a) : « Montrer que le transistor est saturé »`, String.raw`Une preuve par l'absurde : refais le calcul de $V_{CE}$ avec la nouvelle $R_C$ et montre que le résultat est impossible.`],
+        [String.raw`AD5.2 (b) : « Calculer le courant $I_C$ et montrer que l'égalité n'est plus vérifiée »`, String.raw`Le vrai courant de collecteur en saturation (un nombre), puis une comparaison avec $\beta\, I_B$ : les deux doivent être différents.`],
+        [String.raw`AD5.2 (c) : « Esquisser la caractéristique de sortie et placer les points de polarisation »`, String.raw`Un dessin avec $V_{CE}$ en horizontal et $I_C$ en vertical : la courbe du transistor, une droite de charge par valeur de $R_C$, et les deux points déjà calculés.`],
+      ],
+      'Partiel 2020-2021 · Q7': [
+        [String.raw`Q7 : « Quelle(s) affirmation(s) est / sont correcte(s) ? »`, String.raw`Pour chaque ligne du tableau, trouve le mode du transistor à partir de $V_{BE}$ et $V_{BC}$, puis coche les phrases vraies. Plusieurs cases possibles.`],
+        [String.raw`« Une simulation sur Proteus donne les valeurs suivantes »`, String.raw`Les tensions sont déjà mesurées : aucun calcul de circuit à faire, seulement lire les signes.`],
+      ],
+    },
     ex: {
       'À toi : dans quel mode ?': [
         String.raw`Pour chaque cas, commence par $V_{BE} = V_B - V_E$. Émetteur à la masse : $V_E = 0$, donc $V_{BE} = V_B$.`,
@@ -538,6 +614,95 @@ return {
       String.raw`Appliquer la méthode approchée du pont sans avoir testé la condition.`,
       String.raw`En commutation, arrondir $R_B$ vers le haut : il faut arrondir vers le bas pour avoir plus de courant de base.`,
     ],
+    traduire: [
+      [String.raw`« Polariser », « point de polarisation », « point de fonctionnement », « point de repos »`, String.raw`Tout ça désigne les valeurs en continu du transistor : le courant de collecteur $i_C$ et la tension $V_{CE}$ (plus $i_B$ et $V_{BE}$ côté base).`],
+      [String.raw`« Dimensionner $R_B$ », « dimensionner les éléments résistifs »`, String.raw`Calculer la valeur des résistances, en ohms, pour obtenir le courant ou le point de fonctionnement voulu. C'est le calcul habituel pris à l'envers.`],
+      [String.raw`« Équivalent à une polarisation avec deux sources »`, String.raw`Remplacer le pont $R_1$, $R_2$ par un générateur de Thévenin côté base. On attend $V_{Th}$, $R_{Th}$ et le schéma redessiné.`],
+      [String.raw`« Droite d'attaque statique »`, String.raw`L'équation de la maille de base, écrite comme le courant $i_B$ en fonction de la tension $V_{BE}$. Elle va sur la caractéristique d'entrée.`],
+      [String.raw`« Droite de charge statique »`, String.raw`L'équation de la maille de collecteur, écrite comme le courant $i_C$ en fonction de la tension $V_{CE}$. Elle va sur la caractéristique de sortie.`],
+      [String.raw`« Comment est polarisée la jonction ? »`, String.raw`Réponse en un mot : en direct ou en inverse. Elle se lit sur le signe de la tension aux bornes de la jonction, $V_{BE}$ ou $V_{BC}$.`],
+      [String.raw`« La valeur la plus proche », « vaut environ »`, String.raw`Tournure de QCM : fais le calcul, puis prends la proposition la plus voisine. Ton résultat ne tombera pas forcément pile.`],
+      [String.raw`« Permettant de saturer le transistor », « à la limite de la saturation »`, String.raw`On est en commutation : pose $V_{CE} = V_{CE,sat}$, et le courant de base cherché est le courant de collecteur divisé par $\beta$.`],
+    ],
+    dem: {
+      'À toi : un PDT complet': [
+        [String.raw`« Calcule $i_C$ et $V_{CE}$ »`, String.raw`Deux nombres : le courant de collecteur et la tension collecteur-émetteur du point de fonctionnement. Tu as fini quand tu as aussi vérifié le mode.`],
+        [String.raw`« (avec un piège) »`, String.raw`Le piège est dans le choix de la méthode : il faut d'abord tester si le pont est raide avant de décider comment calculer.`],
+      ],
+      'À toi : commander une charge de 100 mA': [
+        [String.raw`1 : « Calcule $R_B$ et la résistance de la charge $R_C$ »`, String.raw`Deux résistances en ohms, pour un transistor utilisé en interrupteur fermé : prends les valeurs de saturation de la datasheet.`],
+        [String.raw`2 : « Un camarade met $R_B = 10\ \mathrm{k\Omega}$. Que se passe-t-il ? »`, String.raw`On attend le nouveau mode du transistor, le courant que reçoit vraiment la charge et la tension $V_{CE}$. Conclusion en une phrase.`],
+      ],
+      'Ex 5.2': [
+        [String.raw`AD5.4 : « Calculer les valeurs des courants $I_B$, $I_C$ et $I_E$ »`, String.raw`Trois nombres : le courant de base, de collecteur et d'émetteur. Tout part de la maille de base, qui passe ici par $R_E$.`],
+        [String.raw`AD5.5 : « Calculer les valeurs des potentiels de base, de collecteur et d'émetteur »`, String.raw`Trois tensions par rapport à la masse : $V_B$, $V_C$ et $V_E$, en volts.`],
+        [String.raw`AD5.5 : « Vérifier que le transistor est en amplification en étudiant le signe de la polarisation de ses jonctions »`, String.raw`Calcule $V_{BE}$ et $V_{BC}$ et donne leur signe. Tu as fini quand tu as dit : BE en direct, BC en inverse.`],
+      ],
+      'Ex 5.3': [
+        [String.raw`AD5.6 et AD5.7 : « Déterminer la valeur de $R_C$ », « de $R_E$ »`, String.raw`Deux résistances en ohms qui donnent les potentiels $V_C$ et $V_E$ voulus.`],
+        [String.raw`AD5.8 : « Quelle est la valeur de $V_B$ ? »`, String.raw`Le potentiel de la base par rapport à la masse : un nombre en volts.`],
+        [String.raw`AD5.9 : « Établir une relation entre $R_1$, $R_2$, $V_{CC}$, $V_B$ et $I_B$ »`, String.raw`On attend une égalité avec des lettres, sans nombre : celle qui sort de la loi des nœuds à la base.`],
+        [String.raw`AD5.10 : « Déterminer la valeur de $R_1$ »`, String.raw`Un nombre en ohms : isole $R_1$ dans la relation précédente, avec la valeur de $R_2$ fixée par l'énoncé.`],
+      ],
+      'Ex 5.5': [
+        [String.raw`Q5.6 : « Montrer que ce circuit est équivalent à un circuit utilisant une polarisation avec deux sources »`, String.raw`Calcule la tension $V_{Th}$ et la résistance $R_{Th}$ du pont vu de la base, et redessine le circuit avec deux sources.`],
+        [String.raw`Q5.7 : « Donner les équations des droites d'attaque et de charge statiques et les tracer »`, String.raw`Deux équations (une par maille) et deux tracés : il suffit de donner les deux points où chaque droite coupe les axes.`],
+        [String.raw`Q5.8 : « Déterminer la valeur des autres paramètres (d'entrée et de sortie) »`, String.raw`Ce qui manque au point de fonctionnement : la tension $V_{BE}$ (entrée), le courant $I_C$ (sortie), et le courant $I_E$.`],
+        [String.raw`Q5.8 : « La jonction base-collecteur est-elle polarisée en inverse ? Si oui, justifier »`, String.raw`Un oui ou un non, prouvé par le signe de la tension $V_{BC}$.`],
+        [String.raw`Q5.9 : « Calculer les valeurs des gains $\alpha$ et $\beta$ »`, String.raw`Deux nombres sans unité, tirés des courants que tu viens de trouver.`],
+      ],
+      'Ex 5.10': [
+        [String.raw`ES5.13 : « Calculer le générateur et la résistance de Thévenin équivalents, puis simplifier le circuit »`, String.raw`Deux expressions avec des lettres, $E_{Th}$ et $R_{Th}$, puis un schéma redessiné avec ce générateur sur la base.`],
+        [String.raw`ES5.14 : « Remplir le tableau en simplifiant les expressions »`, String.raw`Ce que deviennent $E_{Th}$ et $R_{Th}$ dans les deux cas limites, terre sèche et terre humide : quatre cases.`],
+        [String.raw`ES5.15 : « Quand la terre est humide, la LED est-elle allumée ? »`, String.raw`Un oui ou un non, justifié par le mode du transistor dans ce cas.`],
+        [String.raw`ES5.16 : « Donner l'expression et la valeur de $R_B$ »`, String.raw`D'abord la formule avec des lettres, puis le nombre en ohms, pour que la LED reçoive le courant voulu quand la terre est sèche.`],
+        [String.raw`ES5.17 : « Donner l'expression et la valeur de $R_C$ »`, String.raw`Même chose pour la résistance de collecteur, avec le transistor « à la limite de la saturation », donc $V_{CE} = V_{CE,SAT}$.`],
+      ],
+      'Ex 5.6': [
+        [String.raw`ES5.1 : « Justifier la présence du transistor »`, String.raw`Une phrase qui compare deux courants : celui que demande la LED et celui que la sortie logique peut fournir.`],
+        [String.raw`ES5.2 : « Dimensionner les éléments résistifs »`, String.raw`Calculer les deux résistances du montage, $R_C$ (en série avec la LED) et $R_B$ (sur la base), en ohms.`],
+      ],
+      'Ex 5.8': [
+        [String.raw`ES5.4 : « Calculer la valeur de la tension $V_{OUT}$ » (deux entrées à $0\ \mathrm{V}$)`, String.raw`La tension de sortie, en volts. Il faut d'abord savoir si le transistor est bloqué ou passant.`],
+        [String.raw`ES5.5 et ES5.6 : « Même question »`, String.raw`Encore $V_{OUT}$, pour les autres combinaisons d'entrées. Il faut chaque fois décider : régime linéaire ou saturé.`],
+        [String.raw`ES5.7 : « Conclure sur la fonction réalisée par ce montage »`, String.raw`On attend le nom d'une porte logique, trouvé à partir de la table de vérité des trois cas précédents.`],
+      ],
+      'Ex 5.4': [
+        [String.raw`Q5.1 : « Dimensionner $R_B$ »`, String.raw`La résistance de base, en ohms, qui donne le courant $I_L$ voulu dans la charge.`],
+        [String.raw`Q5.2 : « Quelle est la valeur maximale que peut prendre $I_C$ ? »`, String.raw`C'est le courant de saturation $I_{C,SAT}$ : un nombre, fixé par la maille de collecteur seule.`],
+        [String.raw`Q5.3 : « Dimensionner la résistance $R_B$ »`, String.raw`Cette fois, la valeur limite de $R_B$ qui amène juste à la saturation. L'énoncé est ambigu : c'est la lecture la plus naturelle.`],
+        [String.raw`Q5.4 : « Dimensionner les éléments résistifs »`, String.raw`Deux résistances en ohms, celle du collecteur et celle de la base, pour le nouveau point de fonctionnement imposé.`],
+        [String.raw`Q5.5 : « Esquisser l'allure des caractéristiques de transfert et de sortie »`, String.raw`Deux dessins à la main : $I_C$ en fonction de $I_B$, puis $I_C$ en fonction de $V_{CE}$ avec la droite de charge et le point de repos.`],
+      ],
+      'Partiel 2023-2024 · Q16–24': [
+        [String.raw`Q16 et Q17 : « Le générateur de Thévenin attaquant la base », « la résistance de Thévenin que l'on assimilera à la résistance de la base »`, String.raw`La tension $V_{Th}$ et la résistance $R_{Th}$ du pont vu de la base. Deux nombres, à arrondir vers une proposition.`],
+        [String.raw`Q18 et Q20 : « … se trace sur la caractéristique : »`, String.raw`On demande sur quel graphique va chaque droite : entrée, transfert ou sortie. Regarde quelles grandeurs la droite relie.`],
+        [String.raw`Q19 et Q21 : « Son équation est : »`, String.raw`On attend une expression avec des lettres. Écris la maille, isole le courant, puis cherche la même forme dans les propositions (attention au signe).`],
+        [String.raw`Q22 et Q23 : « La tension $V_{BE}$ vaut environ », « le courant $i_C$ vaut environ »`, String.raw`Deux nombres au point de fonctionnement, à partir du courant de base et de la tension $V_{CE}$ donnés.`],
+        [String.raw`Q24 : « Comment est polarisée la jonction collecteur-base ? »`, String.raw`Un mot : directe ou inverse. Il se décide avec le signe de la tension $V_{BC}$.`],
+      ],
+      'Partiel 2022-2023 · Q1–8': [
+        [String.raw`Q1 : « Quel est le semi-conducteur utilisé ? »`, String.raw`Un nom de matériau, à reconnaître d'après la valeur de la tension $V_{BE0}$ donnée.`],
+        [String.raw`Q2 à Q4 : « Déterminer la valeur (la plus proche) de $R_C$, $R_2$, $R_1$ »`, String.raw`Trois résistances en ohms. Le point de fonctionnement est donné : c'est le calcul à l'envers, par les mailles et la loi d'Ohm.`],
+        [String.raw`« $V_{CE0}$, $I_{C0}$, $I_{B0}$, $V_{BE0}$ »`, String.raw`L'indice zéro veut dire : valeur en continu, au point de fonctionnement. Ce sont les grandeurs habituelles.`],
+        [String.raw`Q5 : « Déduire du graphique la valeur de $\beta$ »`, String.raw`Un nombre sans unité, obtenu par deux lectures au point PF : le courant de collecteur et le courant de base.`],
+        [String.raw`Q6 : « Le potentiel de la base $V_B$ vaut : »`, String.raw`Une tension en volts par rapport à la masse. « $I_B$ négligeable » veut dire que le pont est un simple diviseur.`],
+        [String.raw`Q7 et Q8 : « La résistance d'émetteur $R_E$ vaut », « la résistance de collecteur $R_C$ vaut »`, String.raw`Deux résistances en ohms, à tirer du point PF et de la droite de charge tracée sur le graphique.`],
+      ],
+      'Partiel 2020-2021 · Q1–3': [
+        [String.raw`Q1 : « Quelle(s) affirmation(s) sont correctes ? »`, String.raw`Aucun nombre à calculer : il faut dire ce que la résistance d'émetteur $R_E$ change. La donnée sur $\beta R_E$ et $R_2$ est l'indice.`],
+        [String.raw`Q2 : « Calculer la valeur de $i_C$ du point de travail »`, String.raw`Le courant de collecteur en continu : un nombre en milliampères, à rapprocher d'une proposition. « Point de travail » veut dire point de fonctionnement.`],
+        [String.raw`Q3 : « Quelle courbe correspond au mieux à la droite de charge du circuit ? »`, String.raw`Choisir une des trois droites. Tu as fini quand tu connais les deux points où la droite de charge coupe les axes.`],
+      ],
+      'Partiel 2023-2024 · Q39–48': [
+        [String.raw`Q39 et Q40 : « Cocher les diodes qui sont passantes », « les transistors qui sont saturés »`, String.raw`Pour les entrées données, l'état de chaque composant : coche seulement ceux qui conduisent. Plusieurs cases possibles.`],
+        [String.raw`Q41 : « Quelle est la fonction logique implémentée ? »`, String.raw`Le nom d'une porte logique, trouvé avec la table de vérité de la sortie.`],
+        [String.raw`Q42 et Q43 : « Le potentiel de base … dans le cas où il est passant »`, String.raw`La tension entre la base et la masse, en volts : on compte les seuils empilés entre la base et la masse.`],
+        [String.raw`Q44 : « Le courant $I_{B1}$ … est proche de »`, String.raw`Le courant de base du transistor $Q_1$ : un nombre, obtenu par la maille de base avec la résistance du schéma.`],
+        [String.raw`Q45 à Q47 : « En cas de saturation, $V_{CE1}$ vaut », « $I_{C1}$ vaut alors », « $I_{B,SAT}$ vaut donc »`, String.raw`Trois nombres qui s'enchaînent : la tension du transistor saturé, son courant de collecteur, puis le courant de base limite.`],
+        [String.raw`Q48 : « On trouve alors une résistance $R_1$ proche de »`, String.raw`La valeur de $R_1$, en ohms, qui donne juste ce courant de base limite. Un ordre de grandeur suffit.`],
+      ],
+    },
     ex: {
       'À toi : un PDT complet': [
         String.raw`Commence par Thévenin vu de la base : calcule $V_{Th} = V_{CC}\,\dfrac{R_2}{R_1 + R_2}$ et $R_{Th} = R_1 /\!/ R_2$.`,
@@ -690,6 +855,48 @@ return {
       String.raw`Se tromper de sens dans une inégalité sur $R_B$ : une résistance de base plus grande donne un courant de base plus petit, donc éloigne de la saturation.`,
       String.raw`Dans le régulateur, croire que la charge change la tension de sortie : tant que la Zener conduit, $V_E$ ne dépend que de $V_Z$ et de $V_{BE}$.`,
     ],
+    traduire: [
+      [String.raw`« Trouve $i_C$ et $V_{CE}$ avec la méthode en 5 étapes »`, String.raw`Deux nombres, le courant de collecteur et la tension collecteur-émetteur, plus le mode du transistor. La méthode impose de finir par la vérification.`],
+      [String.raw`« Vérifier l'hypothèse »`, String.raw`Comparer ton résultat à une limite : la tension $V_{CE}$ à $0{,}7\ \mathrm{V}$, ou $\beta\, i_B$ au courant $i_{C,sat}$. C'est un oui ou un non.`],
+      [String.raw`« Déterminer le courant de saturation »`, String.raw`Le plus gros courant de collecteur que le circuit peut fournir : un nombre, calculé en posant $V_{CE} = V_{CE,sat}$.`],
+      [String.raw`« En déduire la condition sur $R_B$ »`, String.raw`On attend une inégalité : $R_B$ plus grand ou plus petit qu'une valeur. « En déduire » veut dire : sers-toi du résultat de la question d'avant.`],
+      [String.raw`« Esquisser la caractéristique de transfert »`, String.raw`Un dessin à la main du courant $i_C$ en fonction du courant $i_B$ : une droite qui monte, puis un palier.`],
+      [String.raw`« Que devient le point de fonctionnement ? »`, String.raw`Recalcule le courant $i_C$ et la tension $V_{CE}$ avec la nouvelle donnée, et dis si le mode a changé.`],
+      [String.raw`« Donner la valeur du potentiel de base » (ou d'émetteur)`, String.raw`Une tension en volts entre ce point et la masse. Ce n'est pas une tension entre deux pattes comme $V_{BE}$.`],
+      [String.raw`« Est-ce que cette tension dépend de la charge ? »`, String.raw`Un oui ou un non : regarde si la résistance de charge apparaît dans ton expression.`],
+    ],
+    dem: {
+      'À toi : polarisation par la base et dispersion de β': [
+        [String.raw`1 : « Trouve $i_C$ et $V_{CE}$ avec la méthode en 5 étapes »`, String.raw`Deux nombres pour le premier gain, plus le mode du transistor. Tu as fini quand le test de saturation est fait.`],
+        [String.raw`2 : « Que devient le point de fonctionnement ? »`, String.raw`Les nouveaux $i_C$ et $V_{CE}$ avec le gain doublé, et le nouveau mode. Conclusion attendue : ce que le changement de transistor a provoqué.`],
+      ],
+      'Ex 5.1': [
+        [String.raw`AD5.3 (a) : « Déterminer le courant de saturation $I_{C,SAT}$ du transistor »`, String.raw`Un nombre en milliampères : le courant de collecteur quand le transistor est saturé, avec la nouvelle $R_C$.`],
+        [String.raw`AD5.3 (b) : « En déduire la condition sur la résistance $R_B$ qui assure une polarisation dans la zone de fonctionnement linéaire »`, String.raw`Une inégalité : la valeur que $R_B$ doit dépasser pour que le transistor ne sature pas. Pars du courant trouvé en (a).`],
+        [String.raw`AD5.3 (c) : « Esquisser la caractéristique de transfert du transistor »`, String.raw`Un dessin de $I_C$ en fonction de $I_B$, avec les coordonnées du point où la droite devient un palier.`],
+      ],
+      'Ex 5.4': [
+        [String.raw`Q5.1 : « Dimensionner $R_B$ »`, String.raw`La résistance de base, en ohms, pour le courant de charge voulu. Tu as fini quand tu as aussi vérifié que le transistor est bien en régime linéaire.`],
+        [String.raw`Q5.2 : « Quelle est la valeur maximale que peut prendre $I_C$ ? »`, String.raw`Le courant de saturation : un nombre.`],
+        [String.raw`Q5.3 : « Dimensionner la résistance $R_B$ »`, String.raw`La résistance de base limite, celle du test de saturation : au-dessus le transistor est linéaire, en dessous il est saturé.`],
+        [String.raw`Q5.4 : « Dimensionner les éléments résistifs »`, String.raw`Les résistances de collecteur et de base, en ohms, pour le point de fonctionnement imposé.`],
+        [String.raw`Q5.5 : « Esquisser l'allure des caractéristiques de transfert et de sortie »`, String.raw`Deux dessins à la main, avec la droite de charge et le point de repos sur celui de sortie.`],
+      ],
+      'Ex 5.9': [
+        [String.raw`ES5.8 : « Donner la valeur du potentiel de base en considérant que la diode Zener est passante »`, String.raw`La tension $V_B$ entre la base et la masse : un nombre en volts. « Passante » veut dire que la Zener impose sa tension.`],
+        [String.raw`ES5.9 : « Donner la valeur du courant qui circule dans $R_1$ »`, String.raw`Un courant en milliampères : il te faut les potentiels aux deux bouts de $R_1$.`],
+        [String.raw`ES5.10 : « Donner la valeur du potentiel d'émetteur »`, String.raw`La tension $V_E$ entre l'émetteur et la masse, en volts.`],
+        [String.raw`ES5.11 : « Déterminer l'expression et la valeur du courant qui circule dans la LED »`, String.raw`D'abord la formule avec des lettres, puis le nombre en milliampères.`],
+        [String.raw`ES5.12 : « Déterminer la valeur de la tension $V_{CE}$. Est-ce que cette tension dépend de la charge $R_L$ ? »`, String.raw`Un nombre en volts, puis un oui ou un non, avec une phrase sur ce que ça dit du rôle du montage.`],
+      ],
+      'Partiel 2022-2023 · Q13–17': [
+        [String.raw`Q13 : « Le potentiel de base $V_B$ vaut : »`, String.raw`La tension entre la base et la masse, avec son signe. « On considère que la diode Zener est passante » : elle impose sa tension.`],
+        [String.raw`Q14 : « Le courant circulant dans $R_1$ vaut approximativement : »`, String.raw`Un courant en milliampères, à arrondir vers la proposition la plus proche.`],
+        [String.raw`Q15 : « Le potentiel d'émetteur $V_E$ vaut : »`, String.raw`La tension entre l'émetteur et la masse, en volts. Les propositions sont très proches : prends bien le $V_{BE}$ de l'énoncé.`],
+        [String.raw`Q16 : « Le courant circulant dans la LED vaut approximativement : »`, String.raw`Un courant en milliampères, dans la branche qui va de l'émetteur à la masse.`],
+        [String.raw`Q17 : « La tension $V_{CE}$ vaut approximativement : »`, String.raw`La tension entre le collecteur et l'émetteur, en volts.`],
+      ],
+    },
     ex: {
       'À toi : polarisation par la base et dispersion de β': [
         String.raw`Question 1 : déroule la méthode. Maille de base : $i_B = \dfrac{V_{BB} - V_{BE}}{R_B}$. Ce courant ne dépend pas de $\beta$.`,
@@ -777,6 +984,34 @@ return {
       String.raw`Un condensateur n'est un fil qu'à fréquence assez haute. Aux basses fréquences $Z_C$ grandit et le gain chute.`,
       String.raw`Ne mélange pas les rôles : $C_1$ et $C_2$ (liaison) protègent le point de repos, $C_3$ (découplage) sert à gagner en amplification.`,
     ],
+    traduire: [
+      [String.raw`« en régime statique », « en continu », « en DC »`, String.raw`On ne regarde que les tensions et courants continus, sans signal : condensateurs ouverts. Le but est le point de repos $Q$.`],
+      [String.raw`« en régime dynamique », « en petits signaux », « en AC »`, String.raw`On ne regarde que les petites variations dues au signal d'entrée : condensateurs en fils, $V_{CC}$ à la masse. Le but est un gain ou une impédance.`],
+      [String.raw`« Calculer le module de l'impédance du condensateur »`, String.raw`On cherche un nombre en ohms : $Z_C$ à la fréquence donnée. Tu as fini quand tu l'as comparé aux résistances du montage.`],
+      [String.raw`« Peut-on le remplacer par un fil ? »`, String.raw`Réponse par oui ou non, avec un nombre à l'appui : l'impédance $Z_C$ est-elle négligeable devant les résistances autour ?`],
+      [String.raw`« Calculer la capacité assurant un fonctionnement adéquat »`, String.raw`On cherche la valeur minimale de la capacité $C$, en farads, pour que le condensateur soit un fil à la plus basse fréquence utile.`],
+      [String.raw`« condensateur de couplage » ou « de liaison »`, String.raw`Condensateur en série sur le chemin du signal : il laisse passer l'AC et bloque le continu. On attend de lui qu'il soit un fil pour le signal.`],
+      [String.raw`« condensateur de découplage »`, String.raw`Condensateur en parallèle, entre un point et la masse : il met ce point à la masse en AC. Sur $R_E$, il la fait disparaître du schéma AC.`],
+      [String.raw`« Au sujet du comportement fréquentiel… »`, String.raw`Question de cours : comment le gain change quand la fréquence $f$ varie. On attend un type de filtre et la cause de la chute du gain, pas un calcul.`],
+    ],
+    dem: {
+      'À toi : les condensateurs en DC et en AC': [
+        [String.raw`« Calcule son impédance à $1\ \mathrm{kHz}$, puis à $10\ \mathrm{Hz}$. Peut-on le remplacer par un fil ? »`, String.raw`Deux nombres en ohms (un par fréquence), puis un oui ou non pour chacun en comparant à des résistances de quelques $\mathrm{k\Omega}$.`],
+        [String.raw`« Que deviennent un condensateur, $V_{CC}$ et le transistor en DC ? Et en AC ? »`, String.raw`Pas de calcul : un tableau de six cases à réciter, par quoi on remplace chacun des trois éléments dans chaque régime.`],
+      ],
+      'Ex 6.2': [
+        [String.raw`AD6.5 : « Calculer la capacité du condensateur de couplage $C$ assurant un fonctionnement adéquat dans cette gamme de fréquence »`, String.raw`On cherche un nombre : la capacité $C$ minimale, en $\mathrm{\mu F}$, pour que le condensateur laisse passer le signal dès la plus basse fréquence de la source.`],
+      ],
+      'Ex 6.3': [
+        [String.raw`AD6.6 : « Calculer la capacité $C$ afin que le point A soit à la masse en courant AC pour toutes les fréquences à partir de $20\ \mathrm{Hz}$ »`, String.raw`On cherche un nombre : la capacité $C$, en $\mathrm{\mu F}$, assez grande pour que le condensateur soit un fil entre A et la masse dès $20\ \mathrm{Hz}$.`],
+      ],
+      'Partiel 2022-2023 · Q28': [
+        [String.raw`Q28 : « Au sujet du comportement fréquentiel d'un amplificateur à émetteur commun… »`, String.raw`Trois affirmations à juger vraies ou fausses, sans calcul : quel type de filtre est l'ampli, et quel est l'effet des condensateurs de couplage aux basses fréquences. Plusieurs peuvent être vraies.`],
+      ],
+      'Partiel 2020-2021 · Q10': [
+        [String.raw`Q10 : « Au sujet du comportement fréquentiel d'un amplificateur à émetteur commun… »`, String.raw`Même question qu'en 2022-2023 : juger chaque affirmation (type de filtre, rôle des condensateurs de couplage). Plusieurs réponses peuvent être cochées.`],
+      ],
+    },
     ex: {
       'À toi : les condensateurs en DC et en AC': [
         String.raw`Convertis d'abord la capacité en farads : $C = 10\ \mathrm{\mu F} = 10^{-5}\ \mathrm{F}$.`,
@@ -852,6 +1087,24 @@ return {
       String.raw`Oublier le facteur $(\beta + 1)$ : entre la base et l'émetteur, on met $(\beta + 1)\,r_E$ et pas $r_E$ seule.`,
       String.raw`Si $I_E$ double, $r_E$ est divisée par deux : elles varient en sens inverse.`,
     ],
+    traduire: [
+      [String.raw`« Calculer la résistance $r_e$ du modèle $r_e$ »`, String.raw`On cherche un nombre en ohms : la résistance AC de l'émetteur. Il faut d'abord trouver le courant continu d'émetteur $I_E$, même si l'énoncé ne le demande pas.`],
+      [String.raw`« modèle $r_e$ », « modèle en $\pi$ », « modèle petit signal »`, String.raw`Trois noms pour la même chose : le dessin qui remplace le transistor en AC, une résistance $(\beta + 1)\,r_E$ entre base et émetteur et une source $\beta\,i_b$.`],
+      [String.raw`« la résistance vue entre B et E », « vue de la base »`, String.raw`On cherche un nombre en ohms : la tension $v_{be}$ divisée par le courant de base $i_b$, c'est-à-dire $r_E$ multipliée par $(\beta + 1)$.`],
+      [String.raw`« Un signal $i_b$ arrive sur la base. Calcule $i_c$ et $v_{be}$ »`, String.raw`Deux nombres en AC : la variation du courant de collecteur (en $\mathrm{mA}$) et la variation de tension base-émetteur (en $\mathrm{mV}$) créées par ce signal.`],
+      [String.raw`« au repos », « au point de fonctionnement »`, String.raw`Les valeurs qui suivent sont continues (majuscules) : ce sont elles qui servent à calculer $r_E$.`],
+      [String.raw`« Que devient … si on double … ? »`, String.raw`On attend un sens de variation et un facteur (multiplié ou divisé par combien), justifié par la formule, puis la nouvelle valeur.`],
+    ],
+    dem: {
+      'À toi : r_E et le modèle en π': [
+        [String.raw`« Calcule $r_E$, puis la résistance $(\beta + 1)\,r_E$ vue entre B et E »`, String.raw`Deux nombres : la résistance AC de l'émetteur en ohms, puis la résistance d'entrée du modèle en $\mathrm{k\Omega}$.`],
+        [String.raw`« Un signal $i_b = 10\ \mathrm{\mu A}$ arrive sur la base. Calcule $i_c$ et $v_{be}$ »`, String.raw`Deux nombres : le courant de collecteur AC que ce signal produit, et la petite tension qu'il crée entre la base et l'émetteur.`],
+        [String.raw`« Si on double $I_E$, que devient $r_E$ ? »`, String.raw`Un facteur et une nouvelle valeur en ohms, avec en plus la conséquence sur le gain.`],
+      ],
+      'Ex 6.1': [
+        [String.raw`AD6.2 : « Calculer la résistance $r_e$ du modèle $r_e$ »`, String.raw`Un nombre en ohms. L'énoncé ne donne pas le courant d'émetteur : la question cache un calcul DC complet ($I_B$, puis $I_E$) avant la formule de $r_e$.`],
+      ],
+    },
     ex: {
       'À toi : r_E et le modèle en π': [
         String.raw`Le courant de repos $I_E$ est donné : applique directement $r_E = \dfrac{26\ \mathrm{mV}}{I_E}$.`,
@@ -916,6 +1169,26 @@ return {
       String.raw`Laisser $V_{CC}$ ou les $0{,}7\ \mathrm{V}$ dans le schéma AC : ce sont des grandeurs continues, elles disparaissent.`,
       String.raw`Oublier la charge $R_L$ : elle vient en parallèle avec $R_C$.`,
     ],
+    traduire: [
+      [String.raw`« Établir le schéma équivalent petits signaux basse fréquence (modèle $r_e$) de l'étage complet »`, String.raw`On attend un dessin, pas un nombre : le montage redessiné en AC, avec le transistor remplacé par son modèle. Fini quand il n'y a plus ni condensateur ni $V_{CC}$.`],
+      [String.raw`« basse fréquence »`, String.raw`Cela veut seulement dire qu'on utilise le modèle simple du cours, sans les capacités internes du transistor. Les condensateurs du montage restent des fils.`],
+      [String.raw`« de l'étage complet »`, String.raw`Il faut dessiner tout le montage : les résistances de base, de collecteur et la charge autour du modèle du transistor, pas le transistor seul.`],
+      [String.raw`« Que reste-t-il dans le schéma AC, et où ? »`, String.raw`Pour chaque composant, dire s'il disparaît, devient un fil ou reste, et entre quels points il se trouve (base, collecteur, masse).`],
+      [String.raw`« Le condensateur est à présent branché au point … »`, String.raw`Le montage change : il faut refaire le schéma AC. Cherche quelle partie de la résistance d'émetteur est encore court-circuitée et laquelle reste.`],
+      [String.raw`« Établir le nouveau schéma équivalent »`, String.raw`Un second dessin. On reconnaît qu'on a fini quand la seule différence avec le premier est justifiée par le changement de l'énoncé.`],
+    ],
+    dem: {
+      'À toi : dessiner le schéma AC': [
+        [String.raw`« Que reste-t-il dans le schéma AC, et où ? »`, String.raw`Un tableau ou un dessin : le sort de chaque élément ($V_{CC}$, les condensateurs, $R_1$, $R_2$, $R_E$, le transistor, $R_C$, $R_L$) et les deux résistances équivalentes, côté base et côté collecteur.`],
+      ],
+      'Ex 6.1': [
+        [String.raw`AD6.1 : « Établir le schéma équivalent petits signaux basse fréquence (modèle $r_e$) de l'étage complet »`, String.raw`Un dessin en deux parties : à gauche ce qui est branché sur l'entrée $u_e$, à droite ce qui est branché sur la sortie $u_s$, avec le modèle du transistor au milieu.`],
+      ],
+      'Ex 6.4': [
+        [String.raw`Q6.2 : « Établir le schéma équivalent petits signaux basse fréquence (modèle $r_e$) de l'étage complet »`, String.raw`Un dessin du montage en AC, avec le condensateur $C_E$ branché en $E_1$. Il doit montrer ce que devient la résistance d'émetteur.`],
+        [String.raw`Q6.5 : « Le condensateur $C_E$ est à présent branché au point $E_2$. Établir le nouveau schéma équivalent de l'étage complet »`, String.raw`Un second dessin. La seule chose à trouver : quelle résistance reste maintenant entre l'émetteur et la masse en AC.`],
+      ],
+    },
     ex: {
       'À toi : dessiner le schéma AC': [
         String.raw`Commence par le condensateur $C_E$ : c'est un fil, donc $R_E$ disparaît et l'émetteur est à la masse.`,
@@ -999,6 +1272,72 @@ return {
       String.raw`Confondre le gain à vide et le gain en charge : avec $R_L$, il faut multiplier par $\dfrac{R_L}{Z_{out} + R_L}$.`,
       String.raw`Décibels : $20 \log$ pour $A_V$ et $A_i$, $10 \log$ pour $A_P$.`,
     ],
+    traduire: [
+      [String.raw`« Calculer l'impédance d'entrée »`, String.raw`On cherche un nombre en ohms : la résistance totale entre la borne d'entrée et la masse dans le schéma AC, notée $Z_{in}$ ou $Z_i$.`],
+      [String.raw`« Calculer l'impédance de sortie »`, String.raw`Un nombre en ohms : la résistance entre la borne de sortie et la masse quand l'entrée est éteinte et la charge retirée, notée $Z_{out}$ ou $Z_o$.`],
+      [String.raw`« gain en tension », « gain d'amplification », « amplification en tension »`, String.raw`Un nombre sans unité, avec son signe : la tension de sortie divisée par la tension d'entrée, $A_V$. Pour un émetteur commun il doit être négatif.`],
+      [String.raw`« à vide », « sans charge »`, String.raw`Rien n'est branché en sortie : on calcule le gain de l'ampli seul, sans la résistance $R_L$.`],
+      [String.raw`« en charge », « avec charge », « si l'on branche une charge »`, String.raw`La résistance $R_L$ est branchée en sortie : le gain à vide est réduit par un pont diviseur entre $Z_{out}$ et $R_L$.`],
+      [String.raw`« donner le montage amplificateur équivalent », « remplacer par un modèle d'amplificateur »`, String.raw`Un dessin à trois éléments où le transistor a disparu : $Z_{in}$ à l'entrée, une source de tension $A_V\,v_{in}$ en série avec $Z_{out}$ à la sortie.`],
+      [String.raw`« Dimensionner », « Trouver une valeur pour … permettant d'avoir … »`, String.raw`Chemin inverse : le résultat (gain, courant) est imposé et on cherche la valeur des résistances qui le donne. On retourne les formules.`],
+      [String.raw`« Donner les expressions de … »`, String.raw`On attend des formules avec des lettres, pas des nombres. Fini quand la grandeur est écrite avec les seules données de l'énoncé.`],
+    ],
+    dem: {
+      "À toi : l'émetteur commun de A à Z": [
+        [String.raw`« Point de repos : $I_E$ et $V_{CE}$ »`, String.raw`Deux nombres en continu : le courant d'émetteur en $\mathrm{mA}$ et la tension collecteur-émetteur en volts, plus la vérification que le transistor amplifie.`],
+        [String.raw`« $r_E$, $Z_{in}$, $Z_{out}$ »`, String.raw`Trois nombres en ohms, dans cet ordre : la résistance AC de l'émetteur, puis l'impédance d'entrée, puis l'impédance de sortie.`],
+        [String.raw`« $A_V$ à vide (aussi en dB), puis avec $R_L$, et $v_{out}$ pour $v_{in} = 10\ \mathrm{mV}$ »`, String.raw`Quatre nombres : le gain sans charge, le même en décibels, le gain avec la charge, et la tension de sortie en volts avec sa phase.`],
+        [String.raw`« Que devient le gain si on retire $C_E$ ? »`, String.raw`Un nouveau nombre pour le gain, à comparer au précédent, et dire si le montage reste inverseur.`],
+      ],
+      'À toi : deux étages en cascade': [
+        [String.raw`« Calcule le gain total »`, String.raw`Un nombre : la tension de sortie du second étage divisée par la tension d'entrée du premier, charge comprise. Il faut le gain en charge de chaque étage.`],
+        [String.raw`« dis si la sortie est en phase avec l'entrée »`, String.raw`Réponse par oui ou non, lue sur le signe du gain total.`],
+      ],
+      'Ex 6.1': [
+        [String.raw`AD6.3 : « Calculer les impédances d'entrée $Z_i$ et de sortie $Z_o$ »`, String.raw`Deux nombres en ohms, lus sur le schéma AC : ce qui est en parallèle côté entrée, puis ce qui est en parallèle côté sortie une fois la source éteinte.`],
+        [String.raw`AD6.4 : « Calculer le gain en tension $A_V$ »`, String.raw`Un nombre négatif sans unité : la tension de sortie $u_s$ divisée par la tension d'entrée $u_e$.`],
+      ],
+      'Ex 6.4': [
+        [String.raw`Q6.3 : « Calculer les impédances d'entrée et de sortie »`, String.raw`Deux nombres en ohms. La question cache le point de repos : il faut d'abord le courant continu $I_E$ pour avoir $r_e$.`],
+        [String.raw`Q6.4 : « Calculer le gain d'amplification en tension $A_v$ »`, String.raw`Un nombre négatif : la tension $u_s$ divisée par la tension $u_e$, sans charge.`],
+        [String.raw`Q6.6 : « Calculer les nouvelles impédances d'entrée et de sortie puis séparer les circuits d'entrée et de sortie en deux mailles liées »`, String.raw`Deux nombres en ohms avec $R_{E1}$ non découplée, puis deux équations : une pour la maille d'entrée et une pour la maille de sortie, reliées par le courant $i_b$.`],
+        [String.raw`Q6.7 : « Calculer le nouveau gain et donner le montage amplificateur en tension équivalent en utilisant $Z_i$, $Z_o$ et $A_v$ »`, String.raw`Un nombre (le gain, bien plus petit qu'avant) et un dessin à trois éléments où le transistor n'apparaît plus.`],
+        [String.raw`Q6.8 : « Trouver une valeur pour $R_{E1}$ permettant d'avoir une amplification en tension égale à $-10$ »`, String.raw`Chemin inverse : le gain est imposé, on cherche un nombre en ohms pour $R_{E1}$ (et donc pour $R_{E2}$, car leur somme est fixée).`],
+        [String.raw`Q6.9 : « Donner les expressions des courant $i_s$ et tension $u_s$ de sortie si l'on branche une charge $R_L$ »`, String.raw`Deux formules avec des lettres, pas de nombres : la tension aux bornes de la charge et le courant qui la traverse, écrits avec $A_v$, $Z_o$, $R_L$ et $u_e$.`],
+      ],
+      'Ex 6.5': [
+        [String.raw`Q6.10 : « Calculer le gain en tension total sans charge $A_{VTOT}$ »`, String.raw`Un nombre : la tension $u_s$ divisée par la tension $u_e$ quand $R_L$ est retirée. Attention, le premier étage reste chargé par le second.`],
+        [String.raw`Q6.11 : « Calculer le gain en tension total avec charge $A_{VTOT,L}$ »`, String.raw`Le même rapport, cette fois avec $R_L$ branchée : un nombre plus petit que le précédent en valeur absolue.`],
+        [String.raw`Q6.12 : « Calculer le gain en courant total avec charge $A_{iTOT,L}$ »`, String.raw`Un nombre sans unité : le courant dans la charge $R_L$ divisé par le courant qui entre dans le premier étage.`],
+        [String.raw`Q6.13 : « Est-ce que le gain en courant total vaut le produit des gains en courant chargés de chaque étage ? »`, String.raw`Réponse par oui ou non, prouvée par un calcul : le gain en courant de chaque étage, leur produit, et la comparaison avec le résultat de Q6.12.`],
+      ],
+      'Ex 6.6': [
+        [String.raw`ES6.5 : « Dimensionner les éléments résistifs de l'amplificateur seul, de sorte à avoir … »`, String.raw`Quatre nombres en ohms : $R_C$, $R_E$, $R_{B1}$ et $R_{B2}$, choisis pour obtenir le gain et le courant de collecteur imposés. Générateur et charge ne comptent pas.`],
+        [String.raw`ES6.5, indice : « Polariser le transistor au milieu de sa droite de charge »`, String.raw`Cela fixe le point de repos : la tension $V_{CE}$ vaut la moitié de $V_{CC}$ et le courant de saturation le double du courant $I_C$ choisi.`],
+        [String.raw`ES6.6 : « Calculer les impédances d'entrée et de sortie, et remplacer l'émetteur commun par un modèle d'amplificateur »`, String.raw`Deux nombres en ohms, puis un dessin à trois éléments ($Z_i$, source $A_V\,u_e$, $Z_o$) placé entre le générateur et la charge.`],
+        [String.raw`ES6.7 : « Calculer l'amplitude de la tension de sortie pour un signal d'entrée $u_{SOURCE}$ d'amplitude $10\ \mathrm{mV}$ »`, String.raw`Un nombre en $\mathrm{mV}$ : la tension aux bornes de $R_L$. Attention, $u_{SOURCE}$ n'est pas la tension à l'entrée de l'ampli : la résistance du générateur en prend une part.`],
+      ],
+      'Partiel 2023-2024 · Q25–30': [
+        [String.raw`[25] « Le courant $i_B$ vaut environ »`, String.raw`Malgré la minuscule, c'est le courant CONTINU de base du point de repos. Un nombre en $\mathrm{\mu A}$, à arrondir à la proposition la plus proche.`],
+        [String.raw`[26] « Le courant $i_E$ vaut environ »`, String.raw`Le courant continu d'émetteur, en $\mathrm{mA}$, déduit du courant de base.`],
+        [String.raw`[27] « La résistance $r_e$ du modèle $r_e$ vaut environ »`, String.raw`Un nombre en ohms : la résistance AC de l'émetteur, calculée avec le courant de la question précédente.`],
+        [String.raw`[28] « L'impédance d'entrée $Z_i$ vaut environ »`, String.raw`Un nombre en ohms : ce qui est entre l'entrée $u_e$ et la masse dans le schéma AC.`],
+        [String.raw`[29] « L'impédance de sortie $Z_o$ vaut environ »`, String.raw`Un nombre en $\mathrm{k\Omega}$ : ce qui reste entre la sortie et la masse, source éteinte. L'énoncé donne $r_o$ : elle compte.`],
+        [String.raw`[30] « Le gain en tension vaut environ »`, String.raw`Un nombre avec son signe : la tension $u_s$ divisée par la tension $u_e$.`],
+      ],
+      'Partiel 2022-2023 · Q9–12': [
+        [String.raw`« On souhaite étudier l'amplification du signal $u_e$ à l'aide d'un modèle Re, dont la résistance de sortie est $r_o$ »`, String.raw`On passe en AC sur le montage des questions 5 à 8. La phrase dit que $r_o$ n'est pas infinie : elle sera en parallèle côté collecteur.`],
+        [String.raw`Q9 : « La résistance $r_e$ vaut »`, String.raw`Un nombre en ohms : la résistance AC de l'émetteur, à partir du courant continu d'émetteur du point de fonctionnement PF.`],
+        [String.raw`Q10 : « L'impédance d'entrée $Z_i$ vaut »`, String.raw`Un nombre en ohms : la résistance entre l'entrée $u_e$ et la masse en AC.`],
+        [String.raw`Q11 : « L'impédance de sortie $Z_o$ vaut »`, String.raw`Un nombre en ohms : la résistance de l'ampli côté sortie, sans compter la charge $R_L$.`],
+        [String.raw`Q12 : « Le gain en tension $A_v$ vaut »`, String.raw`Un nombre négatif : la tension $u_s$ divisée par la tension $u_e$, cette fois avec la charge $R_L$ du schéma.`],
+      ],
+      'Partiel 2020-2021 · Q4–6': [
+        [String.raw`Q4 : « Il s'agit d'un modèle en petits signaux obtenu par simplification par le modèle $r_e$. Calculer le gain en tension »`, String.raw`Le schéma AC est déjà fait : aucun calcul DC. On cherche un nombre négatif, la tension $u_s$ divisée par la tension $u_e$.`],
+        [String.raw`Q5 : « Calculer le gain en courant »`, String.raw`Un nombre positif sans unité : le courant de collecteur divisé par le courant de base.`],
+        [String.raw`Q6 : « En haute fréquence, on peut substituer un transistor bipolaire à un modèle de »`, String.raw`Question de cours : on attend un nom propre, celui du modèle du transistor qui tient compte de ses capacités internes.`],
+      ],
+    },
     ex: {
       "À toi : l'émetteur commun de A à Z": [
         String.raw`Point de repos : remplace le pont $R_1$, $R_2$ par son Thévenin, $V_{Th} = V_{CC}\,\dfrac{R_2}{R_1 + R_2}$ et $R_{Th} = R_1 /\!/ R_2$. Le pont n'est pas raide ici, donc fais la maille complète : $I_B = \dfrac{V_{Th} - V_{BE}}{R_{Th} + (\beta + 1)\,R_E}$.`,
@@ -1117,6 +1456,39 @@ return {
       String.raw`Oublier de vérifier la saturation dans le générateur de courant : au-delà d'une certaine $R_L$, le courant n'est plus constant.`,
       String.raw`Dans le générateur de courant, c'est $R_E$ qui fixe le courant, pas la charge $R_L$.`,
     ],
+    traduire: [
+      [String.raw`« Quelle classe ? »`, String.raw`On attend une lettre (A, B, AB, C ou D), trouvée à partir de la place du point de repos $Q$ et de la part de la période où le transistor conduit.`],
+      [String.raw`« Quel rendement maximal ? »`, String.raw`Un pourcentage à connaître par cœur pour chaque classe : la part maximale de la puissance consommée qui arrive dans la charge.`],
+      [String.raw`« Le phénomène observé est », « Décris la sortie »`, String.raw`On attend la forme du signal de sortie comparée à l'entrée (où elle s'aplatit, de combien elle est réduite) et le nom du défaut.`],
+      [String.raw`« Lequel de ces circuits permettrait une réduction de ce phénomène ? »`, String.raw`Il faut reconnaître sur un schéma le montage de classe AB : celui où deux diodes passantes polarisent les bases des deux transistors.`],
+      [String.raw`« Déterminer les courants collecteurs »`, String.raw`Des nombres en continu (en $\mathrm{mA}$) : les courants de repos $I_C$ des transistors, condensateurs ouverts.`],
+      [String.raw`« la plus grande $R_L$ possible »`, String.raw`Un nombre en ohms : la valeur limite de la charge au-delà de laquelle le transistor sature et le courant n'est plus constant.`],
+      [String.raw`« résistance d'entrée », « résistance de sortie »`, String.raw`Mêmes grandeurs que $Z_{in}$ et $Z_{out}$ de la partie 4, sous un autre nom : un nombre en ohms chacune.`],
+    ],
+    dem: {
+      'À toi : les classes et le push-pull': [
+        [String.raw`1 : « Le transistor conduit pendant toute la période et $Q$ est au milieu de la droite de charge. Quelle classe ? Quel rendement maximal ? »`, String.raw`Une lettre et un pourcentage, tous les deux lus dans le tableau des classes.`],
+        [String.raw`2 : « Pourquoi un ampli de classe A chauffe-t-il même sans signal ? »`, String.raw`Une phrase d'explication, sans calcul, qui parle du courant de repos.`],
+        [String.raw`3 : « Push-pull sans diodes, sinusoïde d'entrée de $5\ \mathrm{V}$ crête. Décris la sortie »`, String.raw`La forme de $v_{out}$ : où elle reste nulle, sa valeur de crête en volts, et le nom du défaut.`],
+        [String.raw`4 : « Comment corriger ce défaut ? »`, String.raw`Le nom d'une classe et le composant qu'on ajoute au montage.`],
+        [String.raw`5 : « Quelle classe a le meilleur rendement, et pourquoi ? »`, String.raw`Une lettre, son rendement approximatif, et la raison : comment travaillent les transistors dans cette classe.`],
+      ],
+      'À toi : Darlington, générateur et miroir de courant': [
+        [String.raw`1 : « Combien vaut $\beta_D$ ? Quel courant de collecteur pour $i_B = 20\ \mathrm{\mu A}$ ? »`, String.raw`Deux nombres : le gain en courant de la paire entière (sans unité), puis le courant de collecteur en $\mathrm{mA}$.`],
+        [String.raw`2 : « Calcule $i_L$, puis la plus grande $R_L$ possible »`, String.raw`Deux nombres : le courant constant dans la charge en $\mathrm{mA}$, puis la résistance de charge maximale en ohms avant que le transistor sature.`],
+        [String.raw`3 : « Combien vaut $i_{out}$ ? »`, String.raw`Un nombre en $\mathrm{mA}$ : le courant recopié par le miroir, égal au courant de référence dans $R$.`],
+      ],
+      'Ex 11.4': [
+        [String.raw`ES11.2 : « Déterminer les courants collecteurs $I_{C1}$ et $I_{C2}$ »`, String.raw`Deux nombres en $\mathrm{mA}$, en continu : le courant de repos de chaque transistor. C'est l'étude DC, à faire avant tout le reste.`],
+        [String.raw`ES11.3 : « Établir le schéma équivalent en dynamique et déterminer le gain en tension $A_v$ »`, String.raw`Un dessin (le montage en AC avec un modèle par transistor), puis un nombre : la tension de sortie $v_o$ divisée par la tension de la source $v_i$.`],
+        [String.raw`ES11.4 : « Calculer la résistance d'entrée $R_i$ »`, String.raw`Un nombre en $\mathrm{k\Omega}$ : la tension d'entrée $v_i$ divisée par le courant d'entrée.`],
+        [String.raw`ES11.5 : « Calculer la résistance de sortie $R_0$ »`, String.raw`Un nombre en $\mathrm{k\Omega}$ : la résistance du montage côté sortie, source éteinte et charge retirée.`],
+      ],
+      'Partiel 2020-2021 · Q11–12': [
+        [String.raw`Q11 : « Soit le résultat de la simulation d'un amplificateur push-pull. Le phénomène observé est »`, String.raw`Il faut nommer le défaut visible sur la courbe du courant $i_C$ : regarde ce qui se passe à chaque passage par zéro.`],
+        [String.raw`Q12 : « Lequel de ces trois circuits permettrait une réduction de ce phénomène ? »`, String.raw`Choisir un schéma parmi trois : celui qui réalise vraiment une classe AB. Les trois se ressemblent, seul le sens des diodes change.`],
+      ],
+    },
     ex: {
       'À toi : les classes et le push-pull': [
         String.raw`Questions 1 et 2 : relis la ligne de la classe A dans le tableau des classes. Conduction sur $360^\circ$, point $Q$ au milieu de la droite de charge : il y a donc un courant de repos, même sans signal.`,
@@ -1199,6 +1571,25 @@ return {
         String.raw`Impédance d'entrée : conséquence directe de $I_G = 0$.`,
       ],
     },
+    traduire: [
+      [String.raw`« Déterminer l'impédance d'entrée »`, String.raw`On cherche un nombre en ohms : la résistance $R_{in}$ présentée par la grille. Tu as fini quand tu as divisé la tension $|V_{GS}|$ par le courant de grille.`],
+      [String.raw`« Le transistor à effet de champ »`, String.raw`C'est le FET (JFET ou MOSFET), celui du cours 6. « Transistor bipolaire » désigne le BJT des cours 4 et 5.`],
+      [String.raw`« Par rapport au transistor bipolaire »`, String.raw`On te demande une comparaison : chaque proposition doit être vraie pour le FET et être un avantage face au BJT.`],
+      [String.raw`« Il est contrôlé en tension »`, String.raw`La grandeur de commande est la tension grille-source $V_{GS}$, pas un courant. À juger par vrai ou faux.`],
+      [String.raw`« Il a une forte impédance d'entrée »`, String.raw`Autre façon de dire que le courant de grille $I_G$ est nul : la grille ne tire presque rien sur ce qui la commande.`],
+      [String.raw`« Un bon candidat pour fabriquer des portes logiques car »`, String.raw`On cherche les raisons, pas un calcul : coche chaque proposition vraie. Plusieurs peuvent l'être.`],
+    ],
+    dem: {
+      'Exercice du cours': [
+        [String.raw`« Impédance d'entrée d'un JFET (2N5486) »`, String.raw`On cherche un seul nombre : la résistance d'entrée $R_{in}$ en ohms (ou en $\mathrm{M\Omega}$), à partir du courant de grille et de la tension $V_{GS}$ de la datasheet.`],
+      ],
+      'Partiel 2022-2023 · Q24': [
+        [String.raw`Q24 : « le transistor à effet de champs est un bon candidat pour fabriquer des portes logiques car »`, String.raw`Pour chacune des trois propositions (commande en tension, moins de bruit, forte impédance d'entrée), réponds vrai ou faux. Pas de calcul.`],
+      ],
+      'Partiel 2020-2021 · Q20': [
+        [String.raw`Q20 : « le transistor à effet de champs est un bon candidat pour fabriquer des portes logiques car »`, String.raw`Pour chacune des trois propositions (commande en tension, pas de courant consommé hors commutation, forte impédance d'entrée), réponds vrai ou faux. Pas de calcul.`],
+      ],
+    },
   },
 
   s2: {
@@ -1254,6 +1645,27 @@ return {
         String.raw`Ici, seulement la lecture graphique (question ES7.3). Prends la caractéristique de transfert $I_D(V_{GS})$ de l'énoncé.`,
         String.raw`Pars du courant de repos donné sur l'axe vertical, trace une horizontale jusqu'à la courbe, puis descends lire la tension $V_{GS0}$ sur l'axe horizontal.`,
         String.raw`Test : la valeur lue doit être négative et comprise entre la tension de blocage (là où la courbe touche l'axe) et zéro.`,
+      ],
+    },
+    traduire: [
+      [String.raw`« Dans quel régime est-il ? »`, String.raw`On cherche un mot parmi trois : bloqué, ohmique ou actif. Tu as fini quand tu as fait les deux tests, sur $V_{GS}$ puis sur $V_{DS}$.`],
+      [String.raw`« Région ohmique » ou « résistance variable »`, String.raw`Le canal se comporte comme une simple résistance $R_{DS}$ : la tension $V_{DS}$ est petite et le courant lui est proportionnel.`],
+      [String.raw`« Région à courant constant », « saturation », « pincement »`, String.raw`Trois noms pour la zone active : le courant de drain $I_D$ ne dépend plus de $V_{DS}$. C'est là qu'on amplifie.`],
+      [String.raw`« Déterminer les résistances du canal entre le drain et la source »`, String.raw`On cherche $r_{DS}$ en ohms, une valeur par courbe : le rapport de la tension $V_{DS}$ sur le courant $I_D$ lu sur le graphe.`],
+      [String.raw`« Déterminer graphiquement »`, String.raw`Pas de formule : on lit une valeur sur la courbe fournie. La réponse est un nombre approché, avec son unité.`],
+      [String.raw`« Atténuation »`, String.raw`C'est le rapport de la tension de sortie sur la tension d'entrée, un nombre sans unité plus petit que un.`],
+      [String.raw`« Caractéristique de transfert »`, String.raw`C'est la courbe du courant de drain $I_D$ en fonction de la commande $V_{GS}$ (la parabole). « Caractéristique de sortie » : $I_D$ en fonction de $V_{DS}$.`],
+    ],
+    dem: {
+      'Exercice C': [
+        [String.raw`« Dans quel régime est-il ? »`, String.raw`Pour chaque ligne du tableau (un couple $V_{GS}$, $V_{DS}$), donne un mot : bloqué, ohmique ou actif, avec la comparaison qui le justifie.`],
+      ],
+      'Ex 7.2': [
+        [String.raw`AD7.2 : « Déterminer les résistances $r$ du canal entre le drain et la source pour les différentes valeurs de $V_{GS}$ »`, String.raw`On cherche trois nombres en ohms, un par courbe : la résistance $r_{DS}$ du canal, lue comme le rapport de $V_{DS}$ sur $I_D$.`],
+        [String.raw`AD7.3 : « Présenter les tensions de sortie et l'atténuation pour chaque valeur de la polarisation $V_{GS}$ »`, String.raw`Pour chaque $V_{GS}$, deux nombres : la tension de sortie $u_s$ en volts et le rapport $\dfrac{u_s}{u_e}$, sans unité.`],
+      ],
+      'Ex 7.9': [
+        [String.raw`ES7.3 : « Déterminer graphiquement la tension de polarisation $V_{GS0}$ qu'il faut appliquer au transistor pour obtenir le courant de drain désiré »`, String.raw`On cherche un nombre négatif en volts : la tension $V_{GS0}$ lue sur la courbe de transfert, en face du courant de repos donné.`],
       ],
     },
   },
@@ -1381,6 +1793,59 @@ return {
         String.raw`Test final : $V_{DS} > V_{GS} - V_P$ pour confirmer le plateau.`,
       ],
     },
+    traduire: [
+      [String.raw`« Calculer le point de polarisation »`, String.raw`On cherche des nombres en continu : le courant de drain $I_D$, la tension de commande $V_{GS}$ et la tension $V_{DS}$. « Point de repos » et « point de fonctionnement » veulent dire la même chose.`],
+      [String.raw`« Déterminer le point de fonctionnement $(V_{DS}, I_{DS})$ »`, String.raw`Même chose : deux nombres, la tension $V_{DS}$ et le courant de drain (noté ici $I_{DS}$). Il faut passer par $V_{GS}$ même s'il n'est pas demandé.`],
+      [String.raw`« Polarisation automatique » ou « autopolarisation »`, String.raw`C'est le nom du montage : grille à la masse par une résistance, et résistance de source $R_S$. Cela te dit que $V_G = 0$.`],
+      [String.raw`« Calculer les valeurs qu'il convient de donner aux résistances » ou « concevoir le circuit »`, String.raw`Problème à l'envers : le point de repos est donné, on cherche les résistances en ohms. Tu as fini quand chaque résistance a une valeur.`],
+      [String.raw`« En déduire »`, String.raw`Sers-toi du résultat de la question juste avant : pas besoin de repartir de zéro.`],
+      [String.raw`« Région à courant constant » ou « en saturation »`, String.raw`C'est la zone active : il faut que la tension $V_{DS}$ dépasse la limite de pincement. On te demande souvent de le vérifier à la fin.`],
+      [String.raw`« Valeur minimale requise »`, String.raw`On cherche la valeur limite : prends la condition de zone active à l'égalité et calcule le nombre correspondant.`],
+      [String.raw`« Donner le potentiel de tous les nœuds par rapport à la masse »`, String.raw`On cherche une tension en volts pour chaque point du schéma (grille, source, drain, alimentations), mesurée depuis la masse.`],
+    ],
+    dem: {
+      'Exercice A': [
+        [String.raw`« Calculer $V_{GS}$, $I_D$, $V_{DS}$ »`, String.raw`Le point de repos : trois nombres en continu, la tension de commande, le courant de drain et la tension drain-source. Termine par le test de zone active.`],
+        [String.raw`« puis $g_m$ et le gain du montage source commune »`, String.raw`Deux nombres de plus : la transconductance $g_m$ en siemens au point de repos, puis le gain en tension $|A_V|$, sans unité.`],
+      ],
+      'Exercice B': [
+        [String.raw`« Trouver le point de repos »`, String.raw`Trois nombres en continu : la tension $V_{GS}$, le courant de drain $I_D$ et la tension $V_{DS}$.`],
+        [String.raw`« et vérifier la zone »`, String.raw`Une comparaison à écrire : $V_{DS}$ doit être plus grand que $V_{GS} - V_T$ pour conclure « zone active ».`],
+      ],
+      'Ex 7.1': [
+        [String.raw`AD7.1 : « Calculer le point de polarisation du transistor »`, String.raw`Trois nombres en continu : le courant de drain $I_D$, la tension $V_{GS}$ et la tension $V_{DS}$.`],
+      ],
+      'Ex 7.5': [
+        [String.raw`Q7.2 : « Déterminer le point de fonctionnement $(V_{DS}, I_{DS})$ du transistor »`, String.raw`Deux nombres en continu : le courant de drain $I_{DS}$ en $\mathrm{mA}$ et la tension $V_{DS}$ en volts. Tu passes par $V_{GS}$ pour les obtenir.`],
+      ],
+      'Ex 7.7': [
+        [String.raw`ES7.1 : « Calculer le point de polarisation du transistor »`, String.raw`Trois nombres en continu, notés avec un $Q$ : le courant $I_{DQ}$, la tension $V_{GSQ}$ et la tension $V_{DS}$.`],
+      ],
+      'Ex 7.10': [
+        [String.raw`ES7.6 : « Calculer les valeurs qu'il convient de donner aux résistances $R_S$ et $R_D$ »`, String.raw`Deux nombres en ohms : la résistance de source et la résistance de drain qui donnent le point de repos imposé par l'énoncé.`],
+      ],
+      'Ex 7.3': [
+        [String.raw`AD7.4 : « Calculer le point de polarisation du transistor »`, String.raw`Trois nombres en continu : la tension $V_{GSQ}$ (imposée par la pile), le courant $I_{DQ}$ et la tension $V_{DS}$.`],
+      ],
+      'Ex 7.4': [
+        [String.raw`Q7.1 : « Donner la valeur minimale de $V_{DD}$ requise pour faire fonctionner le transistor dans la région à courant constant »`, String.raw`Un seul nombre en volts : la plus petite tension d'alimentation $V_{DD}$ pour laquelle le JFET reste en zone active.`],
+      ],
+      'Ex 7.8': [
+        [String.raw`ES7.2 : « Calculer le point de polarisation du transistor »`, String.raw`Trois nombres en continu : le courant $I_{DQ}$, la tension $V_{GSQ}$ et la tension $V_{DS}$, cette fois avec un pont sur la grille.`],
+      ],
+      'Ex 7.9': [
+        [String.raw`ES7.3 : « Déterminer graphiquement la tension de polarisation $V_{GS0}$ »`, String.raw`Un nombre négatif en volts, lu sur la courbe de transfert en face du courant de repos donné.`],
+        [String.raw`ES7.4 : « En déduire la valeur de la résistance $R_S$ »`, String.raw`Un nombre en ohms : la résistance de source qui crée cette tension $V_{GS0}$ quand le courant de repos la traverse. Tu réutilises la lecture d'avant.`],
+      ],
+      'Ex 7.11': [
+        [String.raw`ES7.11 : « Concevoir le circuit »`, String.raw`On cherche les résistances qui manquent, en ohms : $R_1$ et $R_2$ du pont, et la résistance de drain $R_D$, pour obtenir le point de repos voulu.`],
+      ],
+      'Ex 7.6': [
+        [String.raw`Q7.3 : « Montrer que les tensions $V_{GS1}$ et $V_{GS2}$ sont égales »`, String.raw`Pas de nombre : une justification en lisant le schéma. Tu as fini quand tu as écrit que les grilles sont au même potentiel et les sources aussi.`],
+        [String.raw`Q7.4 : « En déduire la valeur à donner à la résistance $R$ pour polariser T1 et T2 »`, String.raw`Un nombre en ohms : la résistance $R$ qui fait passer le courant de drain demandé dans chaque transistor.`],
+        [String.raw`Q7.5 : « Donner le potentiel de tous les nœuds du schéma par rapport à la masse »`, String.raw`Une liste de tensions en volts : grilles, source commune, chaque drain et les deux alimentations.`],
+      ],
+    },
   },
 
   s4: {
@@ -1490,6 +1955,56 @@ return {
         String.raw`Test final : $V_{DS} > V_{GS} - V_P$, le JFET est bien en zone active.`,
       ],
     },
+    traduire: [
+      [String.raw`« Déterminer la transconductance »`, String.raw`On cherche un nombre en siemens (souvent en $\mathrm{mS}$) : $g_m$ au point de repos. Il faut donc d'abord le point de repos.`],
+      [String.raw`« Calculer le gain en tension »`, String.raw`On cherche un nombre sans unité : le rapport $A_V$ du signal de sortie sur le signal d'entrée, avec son signe (moins si le montage inverse).`],
+      [String.raw`« Régime dynamique », « petits signaux », « en alternatif »`, String.raw`On ne regarde que le signal : condensateurs remplacés par des fils, alimentation à la masse, transistor remplacé par son modèle.`],
+      [String.raw`« Résistance d'entrée » ou « impédance d'entrée »`, String.raw`Un nombre en ohms : la tension d'entrée divisée par le courant d'entrée, c'est-à-dire ce que le montage présente à la source du signal.`],
+      [String.raw`« Résistance de sortie »`, String.raw`Un nombre en ohms : ce que le montage présente à la charge quand le signal d'entrée est éteint.`],
+      [String.raw`« Gain en courant »`, String.raw`Un nombre sans unité : le courant dans la charge divisé par le courant fourni par l'entrée.`],
+      [String.raw`« Suiveur » ou « source suiveuse »`, String.raw`C'est le drain commun : la sortie est prise sur la source et le gain est proche de un. Vérifie sur le schéma, car le poly emploie parfois ce mot à tort.`],
+      [String.raw`« Que vaut $V_{out}$ pour $V_{in}$ donné ? »`, String.raw`En commutation : un nombre en volts. Il faut d'abord dire si le transistor est bloqué ou conducteur.`],
+    ],
+    dem: {
+      'Exercice D': [
+        [String.raw`« Calculer $A_V$ et $Z_{out}$ »`, String.raw`Deux nombres : le gain en tension $A_V$, sans unité, et l'impédance de sortie $Z_{out}$ en ohms.`],
+      ],
+      'Exercice E': [
+        [String.raw`« Que vaut $V_{out}$ pour $V_{in} = -5\ \mathrm{V}$ ? »`, String.raw`Un nombre en volts : la tension de sortie quand la commande est sous la tension de blocage.`],
+        [String.raw`« Et pour $V_{in} = 0$ ? »`, String.raw`Un nombre en volts : la tension de sortie quand le canal est grand ouvert. Tu dois trouver une valeur proche de zéro.`],
+      ],
+      'Ex 8.3': [
+        [String.raw`Q8.1 : « Déterminer la transconductance $g_m$ »`, String.raw`Un nombre en $\mathrm{mS}$. Il se calcule au point de repos, donc la statique est à faire même si elle n'est pas demandée.`],
+        [String.raw`Q8.2 : « Déterminer le gain en tension $A_v$ »`, String.raw`Un nombre sans unité, avec son signe : le rapport de $v_0$ sur $v_i$.`],
+        [String.raw`Q8.3 : « Déterminer le gain en courant $A_i$ »`, String.raw`Un nombre sans unité : le courant de sortie $i_0$ dans la charge divisé par le courant d'entrée $i_i$.`],
+        [String.raw`Q8.4 : « Déterminer la résistance de sortie »`, String.raw`Un nombre en ohms : ce que présente le montage à la charge, entrée éteinte. L'énoncé la note $R_i$ : les deux noms semblent inversés.`],
+        [String.raw`Q8.5 : « Déterminer la résistance d'entrée »`, String.raw`Un nombre en ohms : ce que présente le montage à la source du signal. L'énoncé la note $R_0$.`],
+      ],
+      'Ex 8.1': [
+        [String.raw`AD8.1 : « Calculer $I_D$ et $V_{DS}$ »`, String.raw`Le point de repos : deux nombres en continu, le courant de drain et la tension drain-source. Condensateurs ouverts.`],
+        [String.raw`AD8.2 : « Calculer le gain en tension $A_V$ »`, String.raw`Un nombre sans unité, avec son signe : le rapport de $v_o$ sur $v_i$, en petits signaux.`],
+      ],
+      'Ex 8.4': [
+        [String.raw`ES8.1 : « Calculer le gain en tension $A_v$ »`, String.raw`Un nombre sans unité, avec son signe. La statique, la transconductance et $r_0$ ne sont pas demandées mais il les faut avant.`],
+        [String.raw`ES8.2 : « Calculer l'impédance d'entrée $R_i$ »`, String.raw`Un nombre en ohms : la tension d'entrée $v_i$ divisée par le courant d'entrée $i_i$.`],
+      ],
+      'Ex 8.2': [
+        [String.raw`AD8.3 : « Calculer $R_1$, $R_2$ et $R_S$ »`, String.raw`Trois nombres en ohms : les deux résistances du pont de grille et la résistance de source, pour obtenir le point de repos écrit sur le schéma.`],
+        [String.raw`AD8.4 : « Calculer le gain en tension $A_V$ »`, String.raw`Un nombre sans unité : le rapport de $v_o$ sur $v_i$. Pour un drain commun, il est positif et un peu inférieur à un.`],
+      ],
+      'Ex 11.1': [
+        [String.raw`Q11.1 : « Déterminer les valeurs de $R_S$ et de $R_E$ »`, String.raw`Deux nombres en ohms : la résistance de source du JFET et la résistance d'émetteur du BJT qui donnent les courants $i_D$ et $i_C$ écrits sur le schéma.`],
+      ],
+      'Ex 11.2': [
+        [String.raw`Q11.2 : « Déterminer la résistance d'entrée $R_i$ de l'amplificateur »`, String.raw`Un nombre en ohms : ce que présente l'entrée du premier étage (le BJT) au signal.`],
+        [String.raw`Q11.3 : « Déterminer la résistance de sortie $R_0$ de l'amplificateur »`, String.raw`Un nombre en ohms : ce que présente la sortie du second étage (le JFET), entrée éteinte.`],
+        [String.raw`Q11.4 : « Déterminer le gain en tension $A_v$ de l'amplificateur »`, String.raw`Un nombre sans unité, avec son signe : la tension de sortie divisée par la tension d'entrée, pour les deux étages ensemble.`],
+        [String.raw`Q11.5 : « Recalculer le gain en tension $A_v$ à partir de l'association de deux modèles d'amplificateurs en cascade »`, String.raw`Le même nombre, obtenu autrement : chaque étage vu comme une boîte (résistance d'entrée, gain à vide, résistance de sortie), puis on les enchaîne.`],
+      ],
+      'Ex 11.6': [
+        [String.raw`ES11.11 : « Calculer les potentiels $V_D$ et $V_C$ »`, String.raw`Deux nombres en volts, mesurés depuis la masse : le potentiel du drain du JFET et celui du collecteur du BJT.`],
+      ],
+    },
   },
 };
 
@@ -1532,6 +2047,25 @@ return {
       String.raw`Oublier la barre sur une entrée qui vaut $0$ quand tu écris le produit d'une ligne.`,
       String.raw`Confondre $\overline{A \cdot B}$ (une barre sur tout le produit) et $\overline{A} \cdot \overline{B}$ (une barre par lettre) : la première est une NAND, la seconde une NOR.`,
     ],
+    traduire: [
+      [String.raw`« Donner une équation logique correspondante »`, String.raw`On cherche une expression : la sortie écrite avec les entrées, des $\cdot$, des $+$ et des barres. C'est fini quand elle redonne la bonne valeur sur chaque ligne de la table de vérité.`],
+      [String.raw`« Simplifier l'équation »`, String.raw`On cherche la même fonction écrite avec le moins de lettres possible, grâce aux règles de Boole. Le résultat est une expression, pas un nombre.`],
+      [String.raw`« Donner la table de vérité »`, String.raw`On cherche un tableau : une ligne par combinaison des entrées, et la valeur ($0$ ou $1$) de la sortie sur chaque ligne. Avec trois entrées, il y a huit lignes.`],
+      [String.raw`« Équation complémentée »`, String.raw`On cherche une écriture avec des barres : soit la sortie avec des lettres barrées, soit le complément $\overline{Y}$ de la sortie.`],
+      [String.raw`« Quelle est la fonction logique ? » (QCM)`, String.raw`On cherche un nom de porte (NAND, NOR, XOR…). Tu compares la table de vérité obtenue à celles des six portes du cours.`],
+      [String.raw`« Avec le moins de transistors possible »`, String.raw`On te demande de simplifier et de factoriser avant de dessiner : chaque lettre écrite en moins fait deux transistors de moins.`],
+    ],
+    dem: {
+      'Exercice C': [
+        [String.raw`« Trouver l'équation de $Y$ »`, String.raw`On cherche une expression de la sortie $Y$ (ou de son complément $\overline{Y}$) en fonction de $A$, $B$, $C$, la plus courte possible. C'est fini quand elle redonne les huit lignes de la table.`],
+      ],
+      'Ex 9.9': [
+        [String.raw`ES9.6 : « Donner une équation logique correspondante »`, String.raw`On cherche une expression simplifiée de la sortie $f$ en fonction de $x$, $y$, $z$, qui redonne la table de vérité de l'énoncé. Pas de circuit à dessiner ici.`],
+      ],
+      'Ex 9.10': [
+        [String.raw`ES9.8 (début) : « Soit l'équation booléenne $m = \overline{x \cdot (y \cdot z + z \cdot w)}$ »`, String.raw`Avant tout dessin, on cherche la même sortie $m$ écrite avec moins de lettres. C'est fini quand chaque entrée n'apparaît plus qu'une seule fois sous la barre.`],
+      ],
+    },
     ex: {
       'Exercice C': [
         String.raw`Compte les lignes : la sortie $Y$ vaut $0$ sur quatre lignes et $1$ sur quatre lignes. Choisis les lignes où $Y = 0$, car c'est $\overline{Y}$ qui donnera le réseau N.`,
@@ -1584,6 +2118,23 @@ return {
       String.raw`Croire que le pMOS conduit quand sa grille est à $1$ : c'est l'inverse du nMOS.`,
       String.raw`Dans un QCM « le FET est un bon candidat car… », plusieurs réponses peuvent être justes en même temps : examine chaque proposition une par une.`,
     ],
+    traduire: [
+      [String.raw`« Le FET est un bon candidat pour fabriquer des portes logiques car… »`, String.raw`Question de cours en QCM : on cherche toutes les propositions vraies sur le transistor à effet de champ comparé au bipolaire. Plusieurs cases peuvent être justes.`],
+      [String.raw`« Quel est le type de l'élément dopant ? »`, String.raw`On cherche un mot : dopant de type n (donneur) ou de type p (accepteur). La réponse se justifie par les porteurs qui circulent dans le canal.`],
+      [String.raw`« Expliquer pourquoi… »`, String.raw`On attend une ou deux phrases avec une cause physique (champ électrique, isolation, conduction), pas un calcul.`],
+      [String.raw`« Passant » ou « bloqué »`, String.raw`On cherche l'état de l'interrupteur : passant, le transistor se remplace par sa petite résistance $R_{DS}$ ; bloqué, par un fil coupé.`],
+      [String.raw`« Que vaut la sortie ? »`, String.raw`On cherche un niveau logique : $1$ si la sortie est reliée à l'alimentation $V_{DD}$ par un transistor passant, $0$ si elle est reliée à la masse.`],
+    ],
+    dem: {
+      'Ex 10.6': [
+        [String.raw`ES10.9 : « Quel est le type de l'élément dopant qui constitue le substrat ? »`, String.raw`On cherche une lettre, n ou p, pour le substrat d'un nMOS, avec la raison en une phrase (les porteurs du canal).`],
+        [String.raw`ES10.10 : « Expliquer la majeure différence entre les différents Silicium employés »`, String.raw`On cherche, pour chaque silicium du transistor (substrat, grille, oxyde), sa nature et son rôle : semi-conducteur, conducteur ou isolant. Trois courtes phrases.`],
+        [String.raw`ES10.11 : « Expliquer pourquoi la couche d'oxyde sous la grille doit être plus fine qu'ailleurs »`, String.raw`On cherche une justification en mots : à quoi sert l'oxyde $SiO_2$ sous la grille, et à quoi il sert ailleurs. Pas de calcul.`],
+      ],
+      'Partiel 2022-2023 · Q24': [
+        [String.raw`Q24 : « le transistor à effet de champ est un bon candidat pour fabriquer des portes logiques car : »`, String.raw`On cherche, parmi les propositions, toutes celles qui sont un avantage réel du FET sur le bipolaire. Tu as fini quand tu as jugé chaque proposition séparément.`],
+      ],
+    },
     ex: {
       'Ex 10.6': [
         String.raw`ES10.9 : pars des porteurs du canal. Dans un nMOS ce sont des électrons, donc la source et le drain sont dopés $n^+$. Le substrat est du type opposé : déduis son dopage.`,
@@ -1639,6 +2190,64 @@ return {
       String.raw`Au QCM, deux écritures différentes peuvent être la même fonction par De Morgan : teste toutes les propositions.`,
       String.raw`Lire le réseau N et oublier de barrer à la fin : il donne $\overline{Y}$, pas $Y$.`,
     ],
+    traduire: [
+      [String.raw`« Proposer une structure en logique CMOS »`, String.raw`On cherche un schéma à transistors : le réseau P (pMOS) entre $V_{DD}$ et la sortie, le réseau N (nMOS) entre la sortie et la masse. C'est fini quand les deux réseaux sont duaux.`],
+      [String.raw`« L'équation du réseau de pull-up peut s'écrire »`, String.raw`Pull-up, c'est le réseau P. On cherche la sortie $Y$ écrite avec des lettres barrées, lue sur les pMOS. Au QCM, plusieurs écritures peuvent être égales.`],
+      [String.raw`« L'équation du réseau de pull-down peut s'écrire »`, String.raw`Pull-down, c'est le réseau N. On cherche le complément $\overline{Y}$ de la sortie, écrit avec des lettres non barrées, lu sur les nMOS.`],
+      [String.raw`« Donner les équations à partir des réseaux P » (ou N)`, String.raw`On lit un schéma et on écrit une expression : série égale $\cdot$, parallèle égale $+$. Le réseau P donne $Y$, le réseau N donne $\overline{Y}$.`],
+      [String.raw`« Il s'agit : d'une porte ET, NON ET, NON OU »`, String.raw`On cherche un nom de porte. NON ET, c'est la NAND ; NON OU, c'est la NOR. Tu le lis sur le montage des pMOS et des nMOS (série ou parallèle).`],
+      [String.raw`« Le temps de propagation est proche de »`, String.raw`On cherche un nombre en secondes, le délai $\tau$. Tu choisis la proposition la plus proche, même si elle ne tombe pas exactement sur ton calcul.`],
+      [String.raw`« Quel est le layout correspondant à ce circuit ? »`, String.raw`On cherche le dessin, parmi trois, qui contient les mêmes transistors montés de la même façon. Tu élimines les deux autres sur une différence précise.`],
+      [String.raw`« Combien de transistors ? »`, String.raw`On cherche un nombre entier : deux fois le nombre de lettres de l'équation, plus deux par inverseur à ajouter.`],
+    ],
+    dem: {
+      'Exercice A': [
+        [String.raw`« Réaliser $Y = \overline{A \cdot B + C}$ en CMOS »`, String.raw`On cherche un schéma : les pMOS du réseau P et les nMOS du réseau N, avec qui est en série et qui est en parallèle. Il suffit de le décrire en mots.`],
+        [String.raw`« Combien de transistors ? »`, String.raw`On cherche un nombre entier, obtenu en comptant les lettres de l'équation.`],
+      ],
+      'Exercice B': [
+        [String.raw`« Donner $Y$ »`, String.raw`On cherche l'expression de la sortie $Y$ en fonction de $A$, $B$, $C$, $D$, à partir du réseau N décrit dans l'énoncé.`],
+        [String.raw`« Dessiner (décrire) le réseau P »`, String.raw`On cherche le montage des quatre pMOS : lesquels sont en série, lesquels en parallèle, plus l'équation de $Y$ avec des lettres barrées.`],
+        [String.raw`« Que vaut $Y$ pour $A = 1$, $B = 0$, $C = 0$, $D = 1$ ? »`, String.raw`On cherche une seule valeur, $0$ ou $1$, pour cette combinaison d'entrées.`],
+      ],
+      'Ex 9.1': [
+        [String.raw`AD9.1 : « Sans simplifier l'équation, proposer un circuit logique »`, String.raw`On cherche un schéma avec des symboles de portes (ET, OU, NOR, inverseurs), pas des transistors. Chaque opération de l'équation devient une porte.`],
+        [String.raw`AD9.2 : « Proposer une structure en logique CMOS pour réaliser cette fonction »`, String.raw`On cherche cette fois le schéma à transistors : l'équation de $Y$ pour le réseau P, celle de $\overline{Y}$ pour le réseau N, puis le câblage.`],
+      ],
+      'Ex 9.8': [
+        [String.raw`ES9.4 : « Donner une équation logique de ce circuit »`, String.raw`On cherche l'expression de la sortie $m$ en fonction des cinq entrées $x_1$ à $x_5$, lue porte après porte sur le schéma.`],
+        [String.raw`ES9.5 : « Simplifier l'équation et proposer une structure CMOS »`, String.raw`On cherche deux écritures ($m$ avec des lettres barrées, $\overline{m}$ sans barre), puis le schéma à transistors des deux réseaux.`],
+      ],
+      'Ex 9.10': [
+        [String.raw`ES9.8 : « Proposer une structure en logique CMOS »`, String.raw`On cherche le schéma à transistors de la sortie $m$ : réseau P et réseau N, avec les séries et les parallèles. C'est fini quand la dualité est vérifiée.`],
+      ],
+      'Ex 9.5': [
+        [String.raw`Q9.1 : « Donner les équations booléennes complémentées à partir des réseaux P »`, String.raw`Pour chacun des six circuits, on cherche l'expression de la sortie $Y$ écrite avec des lettres barrées, en ne regardant que les pMOS.`],
+        [String.raw`Q9.2 : « Même question à partir des réseaux N »`, String.raw`Pour chaque circuit, on cherche l'expression du complément $\overline{Y}$, sans barre, en ne regardant que les nMOS. Elle doit être cohérente avec celle de Q9.1.`],
+      ],
+      'Partiel 2023-2024 · Q31–38': [
+        [String.raw`Q31 : « L'équation du réseau de pull-up de la première porte, de sortie $OUT_1$, peut s'écrire »`, String.raw`On cherche toutes les propositions égales à $OUT_1$ lu sur les pMOS de la première porte. Deux écritures différentes peuvent être justes.`],
+        [String.raw`Q32 : « L'équation du réseau de pull-down de la première porte »`, String.raw`On cherche l'expression de $\overline{OUT_1}$ lue sur les nMOS de la première porte, avec des lettres non barrées.`],
+        [String.raw`Q33 et Q34 : « Le temps de propagation de la première (seconde) porte est proche de »`, String.raw`On cherche un nombre en microsecondes pour chaque porte seule : son délai $\tau$.`],
+        [String.raw`Q35 : « Le temps de propagation du circuit résultant »`, String.raw`On cherche le délai total, les deux portes mises bout à bout, puis la proposition la plus proche.`],
+        [String.raw`Q36 : « Quel est le layout correspondant à ce circuit ? »`, String.raw`On cherche, parmi trois dessins, celui qui réalise le circuit de la figure 7.`],
+        [String.raw`Q37 et Q38 : « Le layout implémente une fonction »`, String.raw`On cherche un nom de porte (AND, NAND, OR, NOR) pour chacun des deux layouts.`],
+      ],
+      'Partiel 2022-2023 · Q18–22': [
+        [String.raw`Q18 : « La capacité de sortie vaut environ »`, String.raw`On cherche un nombre en picofarads, la capacité $C_{OUT}$ accrochée à la sortie de la NAND du masque. Un ordre de grandeur suffit pour choisir.`],
+        [String.raw`Q19 : « Le temps de propagation de ce circuit vaut environ »`, String.raw`On cherche un nombre en nanosecondes, le délai $\tau$ de la NAND, calculé avec la capacité de Q18.`],
+        [String.raw`Q20 : « La résistance totale de la structure vaut environ »`, String.raw`On cherche un nombre en ohms : la résistance entre A et B, tous les morceaux traversés par le courant mis bout à bout.`],
+        [String.raw`Q21 : « Quelle est la fonctionnalité logique implémentée ? »`, String.raw`On cherche un nom de porte (NAND, NOR ou XOR), lu sur le layout.`],
+        [String.raw`Q22 : « Quel est le layout correspondant à ce circuit ? »`, String.raw`On cherche, parmi trois dessins, celui qui contient les mêmes transistors montés de la même façon que le schéma.`],
+      ],
+      'Partiel 2020-2021 · Q13–19': [
+        [String.raw`Q13 : « Estimer le temps de propagation du circuit »`, String.raw`On cherche un nombre avec son unité : le délai total des deux portes, chacune ayant $10\ \mathrm{pF}$ en sortie. Les propositions se distinguent par la puissance de dix.`],
+        [String.raw`Q14 et Q15 : « Il s'agit : d'une porte ET, NON ET, NON OU »`, String.raw`On cherche le nom de la porte dessinée. NON ET, c'est la NAND ; NON OU, c'est la NOR.`],
+        [String.raw`Q16 : « Soit le réseau pull-up suivant : donner l'équation logique de la sortie $Y$ »`, String.raw`On cherche l'expression de $Y$ lue sur les trois pMOS, puis la proposition qui lui est égale.`],
+        [String.raw`Q17 : « Quel est le layout correspondant à ce circuit ? »`, String.raw`On cherche, parmi trois dessins, celui qui réalise le schéma à quatre entrées.`],
+        [String.raw`Q18 et Q19 : « La simulation d'un circuit CMOS donne le résultat suivant : quelle est la fonction logique ? »`, String.raw`On cherche un nom de porte à partir des courbes de $A$, $B$ et de la sortie au cours du temps : il faut en tirer une table de vérité.`],
+      ],
+    },
     ex: {
       'Exercice A': [
         String.raw`L'énoncé $Y = \overline{A \cdot B + C}$ est de la forme $Y = \overline{f}$ avec $f$ sans barre : commence par le réseau N, qui est directement $\overline{Y} = f$.`,
@@ -1740,6 +2349,36 @@ return {
       String.raw`Câbler sans simplifier : $(A + B) \cdot (A + C)$ coûte quatre lettres, $A + B \cdot C$ seulement trois.`,
       String.raw`Dans un réseau P, écrire $\overline{B}$ à côté d'un pMOS pour dire « sa grille reçoit $B$ » : note toujours ce que reçoit la grille.`,
     ],
+    traduire: [
+      [String.raw`« Dessiner le schéma en technologie CMOS »`, String.raw`On cherche un schéma à transistors (réseau P, réseau N, et les inverseurs s'il en faut), pas un schéma de portes.`],
+      [String.raw`« Proposer une structure CMOS utilisant le moins de transistors possible »`, String.raw`On cherche le schéma le moins cher : il faut simplifier l'équation et compter aussi les inverseurs. La réponse finit par un nombre de transistors.`],
+      [String.raw`« En déduire une forme d'équation logique »`, String.raw`« En déduire » : tu réutilises le schéma de la question d'avant. On cherche l'expression de la sortie, lue sur le réseau P ou sur le réseau N.`],
+      [String.raw`« En déduire un circuit logique avec le moins de portes logiques »`, String.raw`On cherche un schéma de portes (ET, OU, NAND…), pas de transistors, à partir de l'écriture de l'équation qui en demande le moins.`],
+      [String.raw`« Comment s'appelle ce circuit ? »`, String.raw`On cherche un nom de fonction connue (multiplexeur, XOR…), reconnu à partir de la table de vérité ou de l'équation.`],
+      [String.raw`« Reverse-engineering »`, String.raw`On part du dessin (layout ou schéma) et on remonte vers l'équation : c'est le sens inverse de la conception.`],
+    ],
+    dem: {
+      'Ex 9.3': [
+        [String.raw`AD9.6 : « Dessiner le schéma d'une porte XOR à deux entrées en technologie CMOS »`, String.raw`On cherche le schéma à transistors complet : réseau P, réseau N et les inverseurs. C'est fini quand tu as noté ce que reçoit chaque grille et compté les transistors.`],
+      ],
+      'Ex 9.2': [
+        [String.raw`AD9.3 : « Proposer une structure en logique CMOS pour réaliser ce layout »`, String.raw`On cherche le schéma à transistors caché dans le dessin : quels pMOS et quels nMOS, en série ou en parallèle.`],
+        [String.raw`AD9.4 : « En déduire une forme d'équation logique »`, String.raw`On cherche l'expression de la sortie $Y$ en fonction de $A$, $B$, $C$, $D$, lue sur le schéma trouvé juste avant.`],
+        [String.raw`AD9.5 : « En déduire un circuit logique avec le moins de porte logique »`, String.raw`On cherche un schéma de portes qui réalise $Y$, le plus court possible. Il faut choisir la bonne écriture de $Y$.`],
+      ],
+      'Ex 9.7': [
+        [String.raw`ES9.1 : « Donner la table de vérité de la sortie $s$ en fonction des entrées $x$, $y$ et $z$ »`, String.raw`On cherche un tableau de huit lignes avec la valeur de $s$ sur chacune.`],
+        [String.raw`ES9.2 : « Donner son équation logique »`, String.raw`On cherche l'expression de $s$ en fonction de $x$, $y$, $z$ qui redonne ce tableau.`],
+        [String.raw`ES9.3 : « Comment s'appelle ce circuit si bien connu ? »`, String.raw`On cherche un nom : celui du circuit qui recopie une entrée ou l'autre selon une commande.`],
+      ],
+      'Ex 9.9': [
+        [String.raw`ES9.6 : « Donner une équation logique correspondante »`, String.raw`On cherche l'expression simplifiée de la sortie $f$ en fonction de $x$, $y$, $z$, à partir de la table de vérité.`],
+        [String.raw`ES9.7 : « Proposer une structure CMOS utilisant le moins de transistor possible »`, String.raw`On cherche le schéma à transistors de $f$, inverseurs compris, et son nombre total de transistors.`],
+      ],
+      'Ex 9.6': [
+        [String.raw`Q9.3 : « Proposer une structure en logique CMOS »`, String.raw`On cherche le schéma à transistors de la sortie $e$ : réseau P et réseau N, avec les séries et les parallèles, à partir de $e = \overline{a + b \cdot c + d}$.`],
+      ],
+    },
     ex: {
       'Ex 9.3': [
         String.raw`Écris la table de vérité du XOR (sortie à $1$ quand les entrées sont différentes), puis l'équation $OUT$ : un produit par ligne où la sortie vaut $1$.`,
@@ -1813,6 +2452,41 @@ return {
       String.raw`Pour un seuil de rentabilité, comparer les totaux pour une seule valeur de $N$ : il faut égaler deux droites.`,
       String.raw`Garder l'ordre des lettres de l'équation pour les grilles : l'ordre du parcours d'Euler peut être différent.`,
     ],
+    traduire: [
+      [String.raw`« Proposer un layout où les zones actives sont continues (pas de cassure) »`, String.raw`Zones actives, ce sont les bandes de diffusion. On cherche un dessin où chaque bande est d'un seul tenant : il faut trouver le bon ordre des grilles (parcours d'Euler).`],
+      [String.raw`« Le layout implémente une fonction »`, String.raw`On cherche un nom de porte, lu sur le dessin : comment sont montés les pMOS de la bande du haut et les nMOS de la bande du bas.`],
+      [String.raw`« Dessiner et légender la coupe transversale »`, String.raw`On cherche un dessin du transistor coupé en tranche, de côté : les couches empilées (substrat, diffusions, oxyde, grille, métal), chacune avec son nom.`],
+      [String.raw`« Dessiner la vue du dessus »`, String.raw`On cherche le dessin tel qu'il apparaît sur un layout : des rectangles (diffusion, poly, contacts, métal) et la façon dont ils se croisent.`],
+      [String.raw`« Lister les étapes de fabrication »`, String.raw`On cherche une liste numérotée, dans l'ordre, une étape par couche et par masque. Pas de dessin.`],
+      [String.raw`« Déterminer la manière la plus économique »`, String.raw`On cherche le nom d'une méthodologie (manuelle, semi-automatisée, automatisée), justifié par trois coûts totaux à comparer.`],
+      [String.raw`« Donner les seuils de rentabilité »`, String.raw`On cherche des nombres de circuits $N$ : ceux où deux méthodes coûtent exactement pareil. En dessous l'une gagne, au-dessus l'autre.`],
+    ],
+    dem: {
+      'Exercice J': [
+        [String.raw`« Laquelle choisir pour 1 000 circuits ? »`, String.raw`On cherche le nom de la méthodologie la moins chère pour $N = 1\,000$, avec les trois coûts totaux pour le prouver.`],
+        [String.raw`« Donner les seuils de rentabilité »`, String.raw`On cherche deux nombres de circuits $N$ : celui où l'automatique et la semi-automatique se valent, et celui où la semi-automatique et la manuelle se valent.`],
+      ],
+      'Ex 9.4': [
+        [String.raw`AD9.7 : « Dessiner et légender la coupe transversale d'un transistor nMOS »`, String.raw`On cherche un dessin en tranche du nMOS avec le nom et le dopage de chaque zone, et les trois bornes repérées (source, grille, drain).`],
+        [String.raw`AD9.8 : « Dessiner la vue du dessus associée »`, String.raw`On cherche le même transistor tel qu'il apparaît sur un layout : la bande de diffusion, la bande de poly qui la croise, les contacts.`],
+        [String.raw`AD9.9 : « Même question pour un transistor pMOS »`, String.raw`On cherche les deux mêmes dessins (coupe et vue de dessus) pour le pMOS, en faisant apparaître ce qui change.`],
+      ],
+      'Ex 10.5': [
+        [String.raw`ES10.5 : « Dessiner la coupe transverse de la ligne en pointillés »`, String.raw`On cherche un dessin en tranche de ce que traverse la ligne de A à B : chaque couche rencontrée, dans l'ordre, avec son nom.`],
+        [String.raw`ES10.6 : « Lister les étapes de fabrication d'un transistor pMOS »`, String.raw`On cherche une liste numérotée d'étapes, dans l'ordre où le fondeur les réalise.`],
+        [String.raw`ES10.7 : « Combien y a-t-il de couches de métal dans le circuit ? »`, String.raw`On cherche un nombre entier, lu sur la légende de la figure.`],
+        [String.raw`ES10.8 : « L'ingénieur a commis quatre erreurs de conception. Quelles sont-elles ? »`, String.raw`On cherche quatre défauts du dessin, chacun dit en une phrase : quelle règle de tracé n'est pas respectée, et où.`],
+      ],
+      'Ex 9.2': [
+        [String.raw`AD9.3 : « Proposer une structure en logique CMOS pour réaliser ce layout »`, String.raw`On cherche le schéma à transistors qui correspond au dessin : quels pMOS et quels nMOS, branchés en série ou en parallèle entre $V_{DD}$, la sortie $Y$ et la masse.`],
+      ],
+      'Ex 9.6': [
+        [String.raw`Q9.4 : « Proposer un layout où les zones actives sont continues (pas de cassure) »`, String.raw`On cherche un dessin : l'ordre des quatre grilles $a$, $b$, $c$, $d$ et la place des contacts, avec deux bandes de diffusion d'un seul tenant.`],
+      ],
+      'Ex 9.10': [
+        [String.raw`ES9.9 : « Proposer un layout où les zones actives sont continues (pas de cassure) »`, String.raw`On cherche un dessin : l'ordre des quatre grilles $x$, $y$, $z$, $w$ et la place des contacts, avec deux bandes de diffusion d'un seul tenant.`],
+      ],
+    },
     ex: {
       'Exercice J': [
         String.raw`Pour chaque méthodologie, calcule le coût fixe : jours fois coût d'un jour, plus coût de départ.`,
@@ -1900,6 +2574,69 @@ return {
       String.raw`Compter un carreau de $2\lambda$ de côté comme $2\lambda^2$ : sa surface est $(2\lambda)^2 = 4\lambda^2$. Et ne pas oublier la diffusion sous le métal ou sous un contact.`,
       String.raw`Inverser $S$ : c'est l'ancienne taille divisée par la nouvelle, toujours plus grand que $1$.`,
     ],
+    traduire: [
+      [String.raw`« Calculer la capacité de sortie »`, String.raw`On cherche un nombre en picofarads : la capacité $C_{OUT}$, somme de tout ce qui est accroché au fil de sortie sur le masque.`],
+      [String.raw`« En déduire le délai (temps de propagation) »`, String.raw`Délai et temps de propagation, c'est la même chose : un temps $\tau$ en secondes. « En déduire » : tu réutilises la capacité que tu viens de calculer.`],
+      [String.raw`« Calculer le délai de ce circuit »`, String.raw`On cherche un seul nombre : le temps du chemin le plus long entre une entrée et une sortie, en unités de temps ou en secondes.`],
+      [String.raw`« Résistance unitaire d'un nMOS »`, String.raw`C'est une donnée, pas une question : la résistance d'un seul transistor passant. À toi de voir combien il y en a en série sur le pire chemin.`],
+      [String.raw`« Déterminer la résistance totale de la structure, de A vers B »`, String.raw`On cherche un nombre en ohms : la somme des résistances de tous les morceaux que le courant traverse entre A et B.`],
+      [String.raw`« Quel est l'effet de… sur le temps de propagation ? »`, String.raw`On cherche un sens de variation (il augmente ou il diminue), justifié en une phrase. Pas de nombre.`],
+      [String.raw`« Nombre minimum de portes à redimensionner »`, String.raw`Redimensionner une porte, ici, c'est diviser son délai par deux. On cherche un nombre entier de portes, et lesquelles.`],
+      [String.raw`« Calculer la nouvelle fréquence ainsi que la nouvelle consommation »`, String.raw`Après miniaturisation, on cherche deux nombres : la fréquence $f'$ et la puissance $P'$. La consommation, c'est la puissance.`],
+    ],
+    dem: {
+      'Exercice D': [
+        [String.raw`« Calculer le délai d'une NAND à 3 entrées, puis d'une NOR à 3 entrées »`, String.raw`On cherche deux temps $\tau$ en nanosecondes, un par porte, puis lequel est le plus grand.`],
+      ],
+      'Exercice E': [
+        [String.raw`« Délai d'une porte complexe »`, String.raw`On cherche un seul nombre : le délai $\tau$ en nanosecondes de la porte de l'exercice A, avec les résistances et la capacité données.`],
+      ],
+      'Exercice F': [
+        [String.raw`« Quel est le délai du circuit ? »`, String.raw`On cherche un nombre d'unités de temps : celui du chemin le plus long entre une entrée et la sortie.`],
+        [String.raw`« Combien faut-il en modifier au minimum pour descendre à 5 ? »`, String.raw`On cherche le plus petit nombre de portes dont il faut diviser le délai par deux pour que tous les chemins tiennent en $5$ unités, et lesquelles.`],
+      ],
+      'Exercice G': [
+        [String.raw`« Calculer sa résistance »`, String.raw`On cherche un nombre en ohms : la piste de polysilicium et ses contacts, d'un bout à l'autre.`],
+        [String.raw`« Même piste en métal 1 ? »`, String.raw`On cherche le même nombre en ohms avec le $R_\square$ du métal, pour comparer les deux matériaux.`],
+      ],
+      'Exercice H': [
+        [String.raw`« Capacité de sortie »`, String.raw`On cherche un nombre en picofarads : $C_{OUT}$, la somme des quatre matériaux reliés à la sortie.`],
+        [String.raw`« Délai d'un inverseur »`, String.raw`On cherche un temps $\tau$ en nanosecondes, calculé avec la capacité trouvée juste avant.`],
+      ],
+      'Exercice I': [
+        [String.raw`« On passe en 45 nm. Nouvelles valeurs ? »`, String.raw`On cherche trois nombres après miniaturisation : la fréquence $f'$, la puissance $P'$ et le délai $\tau'$, plus ce que devient le courant.`],
+        [String.raw`« Et en 65 nm ? »`, String.raw`On cherche les mêmes grandeurs avec un autre facteur $S$.`],
+      ],
+      'Exercice K': [
+        [String.raw`« Calculer le délai exact »`, String.raw`On cherche un temps en nanosecondes en comptant les capacités internes $C_1$ et $C_2$ : c'est le délai d'Elmore.`],
+        [String.raw`« Puis l'approximation habituelle »`, String.raw`On cherche le même temps en ne gardant que la capacité de sortie $C_0$, pour comparer les deux.`],
+      ],
+      'Ex 10.1': [
+        [String.raw`Q10.1 : « Calculer la capacité de sortie »`, String.raw`On cherche un nombre en picofarads, $C_{OUT}$, en comptant des carreaux sur le masque. Un ordre de grandeur suffit : le comptage dépend un peu de la lecture.`],
+        [String.raw`Q10.2 : « Donner le circuit CMOS équivalent en prenant en compte cette capacité de sortie »`, String.raw`On cherche un schéma : les quatre transistors de la NAND, et un condensateur $C_{OUT}$ dessiné au bon endroit.`],
+        [String.raw`Q10.3 : « En déduire le délai (temps de propagation) de ce circuit »`, String.raw`On cherche un temps $\tau$ en nanosecondes, calculé avec la capacité de Q10.1 et les résistances des transistors.`],
+      ],
+      'Ex 10.2': [
+        [String.raw`Q10.4 : « Calculer le délai de ce circuit »`, String.raw`On cherche un nombre d'unités de temps : l'arrivée la plus tardive parmi les trois sorties.`],
+        [String.raw`Q10.5 : « Quel est le nombre minimum de portes qu'il faut redimensionner pour réduire le délai à 10 unités ? »`, String.raw`On cherche un nombre entier de portes (et lesquelles) dont on divise le délai par deux, pour que toutes les sorties arrivent en $10$ unités au plus.`],
+      ],
+      'Ex 10.3': [
+        [String.raw`Q10.6 : « Calculer le délai du circuit en considérant que la capacité de sortie de toutes les portes est de 5 pF »`, String.raw`On cherche un seul temps : la somme des délais des deux portes, chacune calculée avec $C_{OUT} = 5\ \mathrm{pF}$.`],
+      ],
+      'Ex 10.4': [
+        [String.raw`ES10.1 : « Déterminer la résistance totale de la structure, de A vers B »`, String.raw`On cherche un nombre en ohms, la résistance $R_{AB}$ : métal, contacts et polysilicium mis bout à bout.`],
+        [String.raw`ES10.2 : « Expliquer pourquoi il est préférable d'avoir des pistes les plus courtes possibles et d'interconnecter à l'aide de métal 1 »`, String.raw`On cherche une justification en deux phrases qui relie la longueur et le matériau à la résistance, puis au délai.`],
+        [String.raw`ES10.3 : « Quel est l'effet d'une petite hausse de la température sur la résistance $R_{AB}$ ? En déduire comment varie le temps de propagation »`, String.raw`On cherche deux sens de variation : $R_{AB}$ monte ou baisse, puis le délai monte ou baisse. Pas de nombre.`],
+        [String.raw`ES10.4 : « Quel est l'effet de tension $U_{AB}$ sur ce même temps de propagation ? »`, String.raw`On cherche un sens de variation du délai quand la tension $U_{AB}$ augmente, justifié par le courant.`],
+      ],
+      'Ex 10.7': [
+        [String.raw`ES10.14 : « Quelle surface occuperait un circuit intégré de 100 000 000 transistors ? Quel serait son poids ? »`, String.raw`On cherche deux ordres de grandeur : une surface en mètres carrés et une masse en tonnes, pour constater que c'est irréalisable.`],
+        [String.raw`ES10.15 : « Combien de transistors de 10 nm peuvent être mis sur une bactérie ? »`, String.raw`On cherche un ordre de grandeur : un nombre de transistors alignés sur la longueur d'une bactérie.`],
+        [String.raw`ES10.16 : « Calculer la nouvelle fréquence du circuit ainsi que sa nouvelle consommation électrique »`, String.raw`On cherche deux nombres après miniaturisation : la fréquence $f'$ en mégahertz et la puissance $P'$ en watts.`],
+        [String.raw`ES10.17 : « Déterminer la manière la plus économique de concevoir et de fabriquer un circuit intégré pour une quantité de 2 000 circuits »`, String.raw`On cherche le nom de la méthodologie la moins chère pour $N = 2\,000$, avec les trois coûts totaux.`],
+        [String.raw`ES10.18 : « Donner la méthode la plus économique en fonction du nombre de circuits fabriqués »`, String.raw`On cherche trois intervalles de $N$, chacun avec sa méthode gagnante, séparés par deux seuils.`],
+      ],
+    },
     ex: {
       'Exercice D': [
         String.raw`NAND à trois entrées : rappelle sa structure, trois nMOS en série en bas et trois pMOS en parallèle en haut.`,

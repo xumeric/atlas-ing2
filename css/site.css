@@ -878,3 +878,10 @@ html[data-nav='fwd']::view-transition-new(body), html[data-nav='back']::view-tra
 body.cours-open .cahier-wrap { grid-template-columns: minmax(0, 1fr); }
 body.cours-open .cahier-wrap > .toc { display: none; }
 .exi-panel { scroll-margin-top: 12px; }
+.fm-dem { background: rgba(120,170,255,.07); border-color: rgba(120,170,255,.25); }
+.fm-dem h4 { color: var(--acc); }
+.fm-tr { margin: 0; display: flex; flex-direction: column; }
+.fm-tr dt { font-weight: 500; line-height: 1.45; }
+.fm-tr dd { margin: 3px 0 12px; padding-left: 14px; border-left: 2px solid var(--line-2); color: var(--mute); line-height: 1.5; }
+.fm-tr dd::before { content: '→ '; color: var(--text, #fff); }
+.fm-tr dd:last-child { margin-bottom: 0; }

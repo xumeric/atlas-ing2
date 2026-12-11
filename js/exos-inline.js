@@ -125,8 +125,11 @@ function refs(li, art, block, key) {
 /** Fiche « Formules et méthode » d'une partie, ouverte dans le volet à côté de l'exercice. */
 function ficheBody(f, label) {
   const list = (items, cls) => h('ol', { class: cls }, items.map((t) => h('li', { html: rich(t) })));
+  const pairs = (items) => h('dl', { class: 'fm-tr' }, items.flatMap(([a, b]) => [h('dt', { html: rich(a) }), h('dd', { html: rich(b) })]));
   return h('div', { class: 'fm' },
-    f.ex?.[label] ? h('section', { class: 'fm-ex' }, h('h4', {}, 'Pour cet exercice'), h('small', {}, label), list(f.ex[label], 'fm-steps')) : null,
+    f.dem?.[label] ? h('section', { class: 'fm-ex fm-dem' }, h('h4', {}, 'Ce que la question te demande'), h('small', {}, label), pairs(f.dem[label])) : null,
+    f.ex?.[label] ? h('section', { class: 'fm-ex' }, h('h4', {}, 'Plan d’attaque'), h('small', {}, label), list(f.ex[label], 'fm-steps')) : null,
+    f.traduire?.length ? h('section', {}, h('h4', {}, 'Traduire un énoncé'), pairs(f.traduire)) : null,
     h('section', {}, h('h4', {}, 'Formules'),
       f.formules.map((x) => h('div', { class: 'fm-f' }, h('b', { html: rich(x.t) }), h('div', { class: 'fm-eq', html: tex(x.f, true) }), h('p', { html: rich(x.d) })))),
     h('section', {}, h('h4', {}, 'Ce que veut dire chaque lettre'),
