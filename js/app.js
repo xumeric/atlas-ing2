@@ -1,5 +1,5 @@
 // Navigation (par ancre), barre latérale, pages matière et chapitre.
-import { h, rich, tex, hm, dayLabel, daysUntil, jLabel, store, pinchZoom } from './ui.js';
+import { h, rich, tex, hm, dayLabel, daysUntil, jLabel, store, pinchZoom, motion } from './ui.js';
 import { SUBJECTS, bySubject, byChapter, EDT_EXPORT } from './data/subjects.js';
 import { scenesFor } from './scenes/index.js';
 import { mountLab } from './lab.js';
@@ -242,6 +242,7 @@ async function viewChapter(root, { ch, sub, tab }) {
     if (mine !== turn) { c?.(); return; }
     cleanB = c;
     trackScroll(boxB);
+    motion(boxB);
   };
   const cleanA = await mountTab(boxA, tab);
   await setRight(right);
@@ -328,6 +329,7 @@ async function render(route) {
   cleanup = c;
   // Reprend la lecture là où elle s'était arrêtée (cahier, résumé, exos, DS).
   trackScroll(root, route.view === 'chapter' || route.view === 'allquiz' ? null : location.hash.replace(/^#/, ''));
+  motion(root);
   document.title = 'Atlas ING2';
   // Dernière page de travail, proposée sur l'accueil (« Reprendre »).
   const W = { chapter: () => `${route.sub.short} · ${route.ch.num} · ${{ schemas: 'schémas', resume: 'résumé', cahier: 'cahier', exos: 'exos', ds: 'DS', atelier: 'atelier', qcm: 'QCM' }[route.tab] || ''}`, flash: () => `${route.sub.short} · flashcards`, sujets: () => `${route.sub.short} · sujets de synthèse`, docs: () => `${route.sub.short} · annales et exercices`, plan: () => `${route.sub.short} · ${CAHIERS[route.key].title}`, allquiz: () => `${route.sub.short} · QCM de toute la matière`, fiche: () => `${route.sub.short} · fiche veille de partiel` }[route.view];

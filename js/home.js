@@ -124,10 +124,12 @@ export function mountHome(root) {
       P.label.html(`<b>${s.short}</b><small>${P.days} · ${Math.round(g * 100)} % maîtrisé</small><i style="--p:${Math.round(g * 100)}%"></i>`);
     });
     paint(null); flashSums().then(paint, () => {});
+    // Ouverture : la caméra arrive de loin et se pose sur le système.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { stage.view.r = 58; stage.view.th = 0.75; }
 
     // Approche d'une planète : la caméra glisse vers elle, ses points d'accès apparaissent.
     const HOME = { r: 27, t: new THREE.Vector3(0, 0, 0) };
-    let cur = null, tw = null;
+    let cur = null, tw = null, intro = stage.view.r > 40 ? performance.now() : 0;
     const ease = (x) => 1 - Math.pow(1 - x, 3);
     const fly = (t, r, d = 1100, e = ease) => { tw = { t0: performance.now(), a: stage.view.target.clone(), b: t.clone(), r0: stage.view.r, r1: r, d, e }; };
     // Visite : la caméra plonge vers la planète, un voile de sa couleur couvre l'écran, puis la page s'ouvre.
@@ -148,6 +150,7 @@ export function mountHome(root) {
     const back = h('button', { class: 'home-back', type: 'button', onclick: () => focus(null) }, 'Recentrer la vue');
     host.append(back);
     function focus(P) {
+      intro = 0;
       if (cur) { cur.slow = 1; cur.pins.forEach((l) => l.show(false)); cur.tags.forEach((l) => l.show(false)); }
       cur = P; stage.spin = 0;
       back.textContent = P ? '← Retour au système' : 'Recentrer la vue';
@@ -159,6 +162,7 @@ export function mountHome(root) {
     }
     const X = new THREE.Vector3(), Y = new THREE.Vector3(), W = new THREE.Vector3();
     stage.onTick(() => {
+      if (intro) { const x = Math.min(1, (performance.now() - intro) / 2200), k = 1 - Math.pow(1 - x, 4); stage.view.r = 58 + (HOME.r - 58) * k; stage.view.th = 0.75 + (1.15 - 0.75) * k; if (x >= 1) intro = 0; }
       if (tw) { const x = Math.min(1, (performance.now() - tw.t0) / tw.d), k = tw.e(x); stage.view.target.lerpVectors(tw.a, tw.b, k); stage.view.r = tw.r0 + (tw.r1 - tw.r0) * k; if (x >= 1) tw = null; }
       if (stage.view.target.length() > 16) stage.view.target.setLength(16);
       if (!cur) return;
@@ -177,7 +181,7 @@ export function mountHome(root) {
     const ray = new THREE.Raycaster(), cv = stage.canvas;
     const hit = (e) => { const q = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - q.left) / q.width * 2 - 1, -((e.clientY - q.top) / q.height) * 2 + 1), stage.camera); const x = ray.intersectObjects(planets.map((p) => p.body))[0]; return x && planets.find((p) => p.body === x.object); };
     let down = null;
-    cv.addEventListener('pointerdown', (e) => { if (!leaving) tw = null; down = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null; });
+    cv.addEventListener('pointerdown', (e) => { intro = 0; if (!leaving) tw = null; down = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null; });
     cv.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 500) { const p = hit(e); if (p) { if (p === cur) visit('#' + p.s.id, p); else focus(p); } } down = null; });
     cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.buttons) return; const p = hit(e); cv.style.cursor = p ? 'pointer' : ''; planets.forEach((q) => { q.uni.uHot.value = q === p ? 1 : 0; }); });
     cv.addEventListener('wheel', () => { if (!leaving) tw = null; }, { passive: true });

@@ -800,3 +800,56 @@ html[data-nav='back']::view-transition-new(body) { animation: vt-in-l .5s cubic-
   .fiche .fbox small, .fiche .warn span, .fiche .defn span, .fiche li { color: #000; }
 }
 @media print { .fiche .method b, .fiche .warn b, .fiche .defn b { color: #000; } }
+
+/* ---- Mouvement ---- */
+:root { --spring: cubic-bezier(.32, .72, 0, 1); --out: cubic-bezier(.22, 1, .36, 1); }
+.rv { opacity: 0; }
+@media print { .rv { opacity: 1 !important; } .fig-replay { display: none; } }
+@keyframes vt-leave { to { opacity: 0; transform: scale(1.012); filter: blur(8px); } }
+@keyframes vt-enter { from { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(10px); } }
+::view-transition-old(main), ::view-transition-old(body) { animation: vt-leave .22s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(main), ::view-transition-new(body) { animation: vt-enter .62s var(--spring) both; }
+html[data-nav='fwd']::view-transition-new(body), html[data-nav='back']::view-transition-new(body) { animation-duration: .55s; animation-timing-function: var(--spring); }
+.btn, .pick, .nav, .choice, .row, .err, .task, .resume, .exam, .card, .fl-card, .tabs a, .seg button { transition: background .25s var(--out), border-color .25s var(--out), color .2s, transform .35s var(--spring), box-shadow .3s var(--out), opacity .25s; }
+.btn:hover, .pick:hover { transform: translateY(-1px); }
+.btn:active, .pick:active, .choice:active:not([disabled]), .fl-card:active { transform: scale(.965); transition-duration: .08s; }
+.btn.solid:hover { box-shadow: 0 6px 22px rgba(255, 255, 255, .16); }
+.rows > .row { border-radius: 10px; }
+.rows > .row:hover { background: rgba(255, 255, 255, .035); }
+.err:hover, .task:hover b { border-color: var(--line-2); }
+.err-ds:hover { transform: translateY(-1px); }
+.fig { position: relative; transition: border-color .3s var(--out), background .3s var(--out); }
+.fig:hover { border-color: var(--line-2); background: rgba(255, 255, 255, .032); }
+.fig-replay { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: rgba(12, 12, 18, .6); color: var(--mute); font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .25s, transform .5s var(--spring), color .2s; }
+.fig:hover .fig-replay, .fig-replay:focus-visible { opacity: 1; }
+.fig-replay:hover { color: var(--text); transform: rotate(180deg); }
+@media (hover: none) { .fig-replay { opacity: .7; } }
+/* QCM : la question arrive en cascade, la réponse réagit */
+@keyframes q-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes q-pop { 40% { transform: scale(1.025); } }
+@keyframes q-shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes q-grow { from { transform: scaleX(.6); } }
+.quiz > h2 { animation: q-in .5s var(--out) both; }
+.choices > .choice { animation: q-in .55s var(--out) both; }
+.choices > .choice:nth-child(1) { animation-delay: .06s; } .choices > .choice:nth-child(2) { animation-delay: .11s; } .choices > .choice:nth-child(3) { animation-delay: .16s; } .choices > .choice:nth-child(4) { animation-delay: .21s; }
+.choice.ok { animation: q-pop .45s var(--spring); }
+.choice.ko { animation: q-shake .4s ease; }
+.why { animation: q-in .45s var(--out) both; }
+.quiz-bar i { transform-origin: left; animation: q-grow .6s var(--out); transition: width .5s var(--out); }
+.score { animation: q-in .7s var(--spring) both; }
+/* Flashcards : la carte glisse, puis se retourne */
+@keyframes fl-in { from { opacity: 0; transform: translateX(40px) scale(.96); } }
+@keyframes fl-flip { from { transform: perspective(1200px) rotateY(-88deg); opacity: .3; } }
+.fl-card { animation: fl-in .5s var(--spring) both; transform-origin: center; }
+.fl-card.back { animation: fl-flip .55s var(--spring) both; }
+.fl-acts { animation: q-in .4s var(--out) both; }
+/* Ce qui se déplie */
+.ds-corr, .exi-panel, .err[open] .err-a, .search-out > *, .errs > .err-list > * { animation: q-in .45s var(--out) both; }
+.today .task, .today .resume { animation: q-in .5s var(--out) both; }
+.today .task:nth-of-type(2) { animation-delay: .05s; } .today .task:nth-of-type(3) { animation-delay: .1s; } .today .task:nth-of-type(4) { animation-delay: .15s; } .today .task:nth-of-type(5) { animation-delay: .2s; } .today .task:nth-of-type(n+6) { animation-delay: .25s; }
+.task:hover i { transform: scale(1.15); } .task i { transition: transform .3s var(--spring), background .3s; }
+.ulabel { animation: pin-in .9s 1.2s both; }
+.ulabel i { transition: background 1s var(--out); }
+.sub-head h1, .home-title h1 { letter-spacing: -.025em; }
+.search-in { transition: border-color .25s, box-shadow .3s var(--out), background .25s; }
+.search-in:focus { box-shadow: 0 0 0 4px rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .07); }

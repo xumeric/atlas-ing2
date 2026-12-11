@@ -98,3 +98,61 @@ export function pinchZoom(sc) {
     apply(z * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY, fx, fy);
   }, { passive: false });
 }
+
+// ---- Mouvement : entrées en cascade, apparition au défilement, schémas qui se dessinent ----
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const OUT = 'cubic-bezier(.22, 1, .36, 1)';
+
+/** Dessine un schéma SVG trait par trait, dans l'ordre du document ; les textes et les aplats arrivent en fondu. */
+export function drawFigure(svg) {
+  if (calm() || !svg.animate) return;
+  const els = [...svg.querySelectorAll('path, line, polyline, polygon, circle, rect, ellipse, text')].filter((e) => !e.closest('defs, marker, clipPath, pattern'));
+  const n = els.length;
+  if (!n) return;
+  if (n > 320) { svg.animate([{ opacity: 0 }, {}], { duration: 700, easing: OUT }); return; }   // schéma très chargé : simple fondu
+  const span = Math.min(1500, 450 + n * 13);
+  els.forEach((e, i) => {
+    const delay = (i / n) * span;
+    if (e.tagName !== 'text' && e.getTotalLength) {
+      const cs = getComputedStyle(e);
+      if (cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && cs.strokeDasharray === 'none') {
+        let len = 0;
+        try { len = e.getTotalLength(); } catch { /* forme sans longueur */ }
+        if (len > 0 && Number.isFinite(len)) {
+          const dash = `${len} ${len}`;
+          e.animate([{ strokeDasharray: dash, strokeDashoffset: len, opacity: 0 }, { strokeDasharray: dash, strokeDashoffset: len * 0.85, offset: 0.12 }, { strokeDasharray: dash, strokeDashoffset: 0 }], { duration: 800, delay, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'backwards' });
+          return;
+        }
+      }
+    }
+    e.animate([{ opacity: 0 }, {}], { duration: 450, delay: delay + (e.tagName === 'text' ? 160 : 0), easing: 'ease-out', fill: 'backwards' });
+  });
+}
+
+/** Anime l'arrivée d'une page : premiers blocs en cascade, puis figures et formules révélées au défilement. */
+export function motion(root) {
+  if (calm() || !root.animate) return;
+  const vh = innerHeight;
+  const first = [...root.querySelectorAll('.sub-head, .sub-actions, .rows > .row, .col > .card, .col > .sec-h, .ds > .card, .err-list > *, .fl-tools, .rd-picks, .quiz, .cahier-meta, .home-rail > .card, .home-title > *, .search-in, .fiche-t, .sheet > h2, .cahier > h2')]
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < vh && r.bottom > 0; }).slice(0, 18);
+  first.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 40 + i * 45, easing: OUT, fill: 'backwards' }));
+  if (!('IntersectionObserver' in window)) return;
+  for (const sc of root.querySelectorAll('.scroll')) {
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (!e.isIntersecting) continue;
+        const el = e.target; io.unobserve(el); el.classList.remove('rv');
+        el.animate([{ opacity: 0, transform: 'translateY(22px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 750, easing: OUT });
+        const svg = el.matches('figure') && el.querySelector('svg');
+        if (svg) drawFigure(svg);
+      }
+    }, { root: sc, rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    for (const el of sc.querySelectorAll('.cahier figure.fig, .cahier table, .cahier .tex, .sheet .fbox, .sheet .method, .sheet .warn, .sheet .defn, .ds-fig')) {
+      if (el.closest('.rv')) continue;
+      el.classList.add('rv'); io.observe(el);
+      // Un bouton discret pour rejouer le tracé d'un schéma.
+      const svg = el.matches('figure.fig') && el.querySelector('svg');
+      if (svg && !el.querySelector('.fig-replay')) el.append(h('button', { type: 'button', class: 'fig-replay', title: 'Rejouer le tracé', 'aria-label': 'Rejouer le tracé du schéma', onclick: () => drawFigure(svg) }, '↻'));
+    }
+  }
+}
