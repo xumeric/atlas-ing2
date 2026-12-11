@@ -2549,4 +2549,427 @@ return {
 };
 })();
 // </partiel4>
-export default { ...part0, ...part1, ...part2, ...part3, ...part5, ...part4, ...part6 };
+// <partiel5>
+const part7 = (() => {
+// Cinquième partiel blanc d'électromagnétisme : 2 h sur tout le semestre, à la difficulté du partiel blanc 2,
+// sur d'autres géométries (coquille sphérique, tube et solénoïde court, condensateur à trois armatures, bobine épaisse).
+
+const C = 'currentColor';
+const ACC = 'var(--acc)';
+const SUN = 'var(--sun)';
+const n1 = (v) => Math.round(v * 10) / 10;
+const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}">${body}</svg>`;
+const ln = (x1, y1, x2, y2, c = C, dash = '') =>
+  `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const head = (x, y, ang, c = C) => {
+  const h = 9, w = 3.8, ca = Math.cos(ang), sa = Math.sin(ang);
+  const bx = x - h * ca, by = y - h * sa;
+  return `<path d="M${n1(x)} ${n1(y)} L${n1(bx - w * sa)} ${n1(by + w * ca)} L${n1(bx + w * sa)} ${n1(by - w * ca)} Z" fill="${c}" stroke="${c}" stroke-width="1"/>`;
+};
+const arr = (x1, y1, x2, y2, c = C, dash = '') => ln(x1, y1, x2, y2, c, dash) + head(x2, y2, Math.atan2(y2 - y1, x2 - x1), c);
+const darr = (x1, y1, x2, y2, c = C) => arr(x1, y1, x2, y2, c) + head(x1, y1, Math.atan2(y1 - y2, x1 - x2), c);
+const tx = (x, y, s, anchor = 'start', c = C) => `<text x="${x}" y="${y}" fill="${c}" font-size="13" text-anchor="${anchor}">${s}</text>`;
+const it = (s) => `<tspan font-style="italic">${s}</tspan>`;
+const sb = (s) => `<tspan baseline-shift="sub" font-size="10">${s}</tspan>`;
+const circ = (cx, cy, r, c = C, dash = '') => `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(r)}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const ell = (cx, cy, rx, ry, c = C, dash = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const dot = (x, y, c = C, r = 3) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" stroke="${c}" stroke-width="1"/>`;
+const rect = (x, y, w, h, c = C, dash = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const cOut = (x, y, c = C, r = 7) => circ(x, y, r, c) + dot(x, y, c, 1.6);
+const cIn = (x, y, c = C, r = 7) => { const d = r * 0.7; return circ(x, y, r, c) + ln(x - d, y - d, x + d, y + d, c) + ln(x - d, y + d, x + d, y - d, c); };
+const pol = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy - r * Math.sin(deg * Math.PI / 180)];
+
+// Exercice 1 : coquille sphérique en coupe par un plan passant par O.
+const figCoquille = (() => {
+  const cx = 165, cy = 150, r1 = 58, r2 = 122, rm = 92;
+  let s = circ(cx, cy, r1, ACC) + circ(cx, cy, r2, ACC) + circ(cx, cy, rm, SUN, '5 4');
+  s += dot(cx, cy) + tx(cx + 7, cy + 17, it('O'), 'start');
+  const [ax, ay] = pol(cx, cy, r1, 205), [bx, by] = pol(cx, cy, r2, 270);
+  s += ln(cx, cy, ax, ay) + tx(cx - 36, cy + 30, `${it('R')}${sb('1')}`, 'middle');
+  s += ln(cx, cy, bx, by) + tx(cx + 9, cy + 100, `${it('R')}${sb('2')}`);
+  const [mx, my] = pol(cx, cy, rm, 35), [ux, uy] = pol(cx, cy, rm + 46, 35);
+  s += ln(cx, cy, mx, my, SUN) + dot(mx, my, SUN) + tx(mx + 11, my + 19, it('M'), 'start', SUN) + tx(cx + 26, cy - 30, it('r'), 'middle', SUN);
+  s += arr(mx, my, ux, uy, SUN) + tx(ux + 6, uy + 2, `${it('u')}${sb('r')}`, 'start', SUN);
+  s += tx(330, 52, `coquille : ${it('R')}${sb('1')} ≤ ${it('r')} ≤ ${it('R')}${sb('2')}`, 'start', ACC);
+  s += tx(330, 88, 'partie A : isolant, charge', 'start', ACC) + tx(330, 106, 'volumique ρ uniforme', 'start', ACC);
+  s += tx(330, 142, 'partie B : métal en équilibre,', 'start', ACC) + tx(330, 160, `charge totale ${it('Q')}`, 'start', ACC);
+  s += tx(330, 196, `cavité (${it('r')} inférieur à ${it('R')}${sb('1')}) et extérieur : vide`);
+  s += tx(330, 232, `sphère de centre ${it('O')} et de rayon ${it('r')}`, 'start', SUN) + tx(330, 250, `passant par ${it('M')}`, 'start', SUN);
+  return svg(600, 290, s);
+})();
+
+// Exercice 2 : tube de longueur finie vu en perspective, tranche à la profondeur s.
+const figTube = (() => {
+  const cx = 170, yt = 82, yb = 242, rx = 90, ry = 24, ys = 156;
+  let s = ell(cx, yt, rx, ry, ACC) + ell(cx, yb, rx, ry, ACC) + ln(cx - rx, yt, cx - rx, yb, ACC) + ln(cx + rx, yt, cx + rx, yb, ACC);
+  s += ell(cx, ys - 6, rx, ry, SUN, '5 4') + ell(cx, ys + 6, rx, ry, SUN, '5 4');
+  s += ln(cx, yt, cx, 285, C, '3 5') + arr(cx, yt, cx, 20) + tx(cx + 9, 28, it('z'));
+  s += dot(cx, yt) + tx(cx - 8, yt - 6, it('O'), 'end');
+  s += ln(cx, yt, cx + rx, yt) + tx(cx + 48, yt - 6, it('R'), 'middle');
+  const px = cx + rx * Math.cos(1.0), py = ys + ry * Math.sin(1.0);
+  s += dot(px, py, SUN) + tx(px + 6, py + 16, it('P'), 'start', SUN) + ln(px, py, cx, yt, SUN, '4 4');
+  s += ln(cx + rx, yt, 300, yt, C, '2 4') + ln(cx + rx, ys, 300, ys, C, '2 4') + ln(cx + rx, yb, 335, yb, C, '2 4') + ln(300, yt, 335, yt, C, '2 4');
+  s += darr(292, yt, 292, ys, SUN) + tx(286, 124, it('s'), 'end', SUN);
+  s += darr(327, yt, 327, yb) + tx(335, 168, it('L'));
+  s += `<path d="M130 263.5 A90 24 0 0 0 210 263.5" stroke="${SUN}" fill="none" stroke-width="1.6"/>` + head(212, 263, -0.28, SUN) + tx(cx + 48, 284, `${it('I')} (partie B)`, 'start', SUN);
+  s += tx(375, 70, 'partie A : surface latérale', 'start', ACC) + tx(375, 88, 'chargée, densité σ uniforme', 'start', ACC);
+  s += tx(375, 124, 'tranche comprise entre les', 'start', SUN) + tx(375, 142, `profondeurs ${it('s')} et ${it('s')} + d${it('s')}`, 'start', SUN) + tx(375, 160, `(cote ${it('z')} = −${it('s')})`, 'start', SUN);
+  s += tx(375, 196, `partie B : ${it('n')} spires par mètre,`, 'start', SUN) + tx(375, 214, `courant ${it('I')} dans le sens de +${it('u')}${sb('θ')}`, 'start', SUN);
+  s += tx(375, 250, `Le tube occupe −${it('L')} ≤ ${it('z')} ≤ 0.`);
+  return svg(620, 300, s);
+})();
+
+// Exercice 3 : condensateur à trois armatures en coupe.
+const figTrois = (() => {
+  const xa = 150, xb = 430, yA = 236, yP = 191, yB = 56;
+  let s = ln(xa, yA, xb, yA, ACC) + ln(xa, yB, xb, yB, ACC) + ln(xa, yP, xb, yP, SUN);
+  s += ln(xa, yA, 112, yA) + ln(112, yA, 112, yB) + ln(112, yB, xa, yB);
+  s += ln(112, yA, 112, 258) + ln(100, 258, 124, 258) + ln(104, 263, 120, 263) + ln(108, 268, 116, 268);
+  s += arr(50, 280, 50, 24) + tx(42, 32, it('z'), 'end') + ln(45, yA, 55, yA) + tx(40, yA + 5, '0', 'end') + ln(45, yP, 55, yP) + tx(40, yP + 5, `${it('d')}${sb('1')}`, 'end') + ln(45, yB, 55, yB) + tx(60, yB - 6, `${it('d')}${sb('1')} + ${it('d')}${sb('2')}`);
+  s += tx(290, yB - 10, `armature ${it('B')}, à la Terre : charge −${it('Q')}${sb('2')}`, 'middle', ACC);
+  s += tx(290, yA + 19, `armature ${it('A')}, à la Terre : charge −${it('Q')}${sb('1')}`, 'middle', ACC);
+  s += tx(320, yP - 9, `armature ${it('P')}, potentiel ${it('V')}${sb('P')}`, 'middle', SUN);
+  s += tx(170, yP - 9, `+${it('Q')}${sb('2')}`, 'start', SUN) + tx(170, yP + 19, `+${it('Q')}${sb('1')}`, 'start', SUN);
+  s += tx(290, 128, 'intervalle 2 (vide)', 'middle') + tx(250, yP + 28, 'intervalle 1', 'middle');
+  s += dot(345, yP + 7, C, 3.2) + arr(345, yP + 7, 345, yA - 5) + tx(354, yP + 28, 'proton (question 5)');
+  s += ln(xb, yA, 500, yA, C, '2 4') + ln(xb, yP, 500, yP, C, '2 4') + ln(xb, yB, 500, yB, C, '2 4');
+  s += darr(492, yP, 492, yA) + tx(500, yP + 27, `${it('d')}${sb('1')}`);
+  s += darr(492, yB, 492, yP) + tx(500, 128, `${it('d')}${sb('2')}`);
+  s += arr(550, 262, 600, 262) + tx(604, 266, it('x')) + arr(550, 262, 550, 212) + tx(546, 206, it('z'), 'end') + cIn(550, 262) + tx(540, 284, it('y'), 'end');
+  return svg(630, 295, s);
+})();
+
+// Exercice 4 : bobine épaisse, vue de dessus et coupe par un plan contenant l'axe.
+const figBobine = (() => {
+  const cx = 125, cy = 140, r1 = 45, r2 = 95;
+  let s = circ(cx, cy, r1, ACC) + circ(cx, cy, r2, ACC);
+  for (const a of [60, 180, 300]) {
+    const [hx, hy] = pol(cx, cy, 70, a), t = a * Math.PI / 180;
+    const [qx, qy] = pol(cx, cy, 70, a - 22);
+    s += `<path d="M${n1(qx)} ${n1(qy)} A70 70 0 0 0 ${n1(hx)} ${n1(hy)}" stroke="${ACC}" fill="none" stroke-width="1.6"/>` + head(hx, hy, Math.atan2(-Math.cos(t), -Math.sin(t)), ACC);
+  }
+  s += cOut(cx, cy) + tx(cx - 11, cy + 5, it('z'), 'end');
+  const [ax, ay] = pol(cx, cy, r1, 20), [bx, by] = pol(cx, cy, r2, -35);
+  s += ln(cx + 7, cy - 2.5, ax, ay) + tx(cx + 16, cy - 20, `${it('R')}${sb('1')}`, 'middle');
+  s += ln(cx + 6, cy + 4, bx, by) + tx(cx + 60, cy + 30, `${it('R')}${sb('2')}`, 'middle');
+  s += tx(cx + 2, cy - 74, it('j'), 'middle', ACC);
+  s += tx(cx, 262, 'vue de dessus : le courant', 'middle') + tx(cx, 280, `tourne dans le sens de +${it('e')}${sb('θ')}`, 'middle');
+  // coupe
+  const zx = 420, q1 = 44, q2 = 104, yt = 62, yb = 222;
+  s += ln(zx, 240, zx, yt - 12, C, '3 5') + arr(zx, yt - 12, zx, 22) + tx(zx + 8, 30, it('z'));
+  s += rect(zx + q1, yt, q2 - q1, yb - yt, ACC) + rect(zx - q2, yt, q2 - q1, yb - yt, ACC);
+  for (const y of [86, 142, 198]) for (const dx of [60, 88]) { s += cIn(zx + dx, y, ACC, 6) + cOut(zx - dx, y, ACC, 6); }
+  const xr = zx + 28, xe = zx + 148, y1 = 170, y2 = 114;
+  s += rect(xr, y2, xe - xr, y1 - y2, SUN, '6 4') + head(xr, 138, -Math.PI / 2, SUN) + head(zx + 132, y2, 0, SUN) + head(xe, 146, Math.PI / 2, SUN) + head(zx + 120, y1, Math.PI, SUN);
+  s += darr(zx, y1 + 26, xr, y1 + 26, SUN) + tx(zx - 6, y1 + 30, it('r'), 'end', SUN) + ln(xr, y1, xr, y1 + 30, SUN, '2 3');
+  s += tx(xr + 5, y1 + 14, it('A'), 'start', SUN) + tx(xr - 5, y2 - 5, it('B'), 'end', SUN) + tx(xe + 5, y2 - 5, it('C'), 'start', SUN) + tx(xe + 5, y1 + 14, it('D'), 'start', SUN);
+  s += darr(xe + 26, y2, xe + 26, y1, SUN) + tx(xe + 34, 147, 'ℓ', 'start', SUN);
+  s += darr(zx, 246, zx + q1, 246) + tx(zx + q1 + 6, 250, `${it('R')}${sb('1')}`);
+  s += darr(zx, 268, zx + q2, 268) + tx(zx + q2 + 6, 272, `${it('R')}${sb('2')}`);
+  s += tx(zx - q2, 250, 'bobinage', 'start', ACC);
+  s += tx(zx + 20, 298, 'coupe par un plan contenant l\'axe', 'middle');
+  return svg(640, 308, s);
+})();
+
+return {
+  'em-partiel5': {
+    chapter: 'em',
+    td: 'Partiel blanc 5',
+    duree: 120,
+    title: String.raw`Cinquième partiel blanc : coquille sphérique, tube et solénoïde court, trois armatures, bobine épaisse`,
+    intro: String.raw`Ce cinquième sujet a la difficulté du partiel blanc 2 et se fait en conditions réelles, en dernier, pour te tester : 2 h, sans calculatrice, sans document. Les géométries sont nouvelles, les méthodes sont celles du semestre : symétries et invariances, théorème de Gauss, potentiel et énergie, conducteurs et condensateurs, puis Biot et Savart, théorème d'Ampère, force de Lorentz et force de Laplace. Les quatre exercices sont indépendants. Constantes pour tout le sujet : $\varepsilon_0 = \dfrac{1}{36\pi\cdot 10^{9}}\ \mathrm{F\cdot m^{-1}}$, donc $\dfrac{1}{4\pi\varepsilon_0} = 9\cdot 10^{9}$ SI ; $\mu_0 = 4\pi\cdot 10^{-7}\ \mathrm{T\cdot m\cdot A^{-1}}$ ; $e = 1{,}6\cdot 10^{-19}\ \mathrm{C}$ ; $\pi \approx 3{,}14$ ; $\pi^2 \approx 9{,}87$ ; $\ln 3 \approx 1{,}10$. Les vecteurs unitaires sont notés $\vec u$ dans les exercices 1 à 3 et $\vec e$ dans l'exercice 4, comme dans tes cours. Toutes les bases utilisées sont directes.`,
+    calc: false,
+    exos: [
+      {
+        t: String.raw`Coquille sphérique : chargée en volume, puis métallique`,
+        from: String.raw`dans l'esprit du TD2 bis (exercice 1, sphères chargées), du TD3 (exercice 4, champ et potentiel d'une sphère) et du cours sur les conducteurs (capacité d'un conducteur sphérique), sur une même géométrie`,
+        enonce: [
+          { p: String.raw`Une coquille sphérique de centre $O$ occupe la région $R_1 \le r \le R_2$. La cavité ($r \lt R_1$) et l'extérieur ($r \gt R_2$) sont vides. On utilise les coordonnées sphériques $(r, \theta, \varphi)$ de centre $O$, la base $(\vec u_r, \vec u_\theta, \vec u_\varphi)$, et on prend $V = 0$ à l'infini.` },
+          { svg: figCoquille, cap: String.raw`Coupe de la coquille par un plan passant par $O$.` },
+          { p: String.raw`Partie A, coquille isolante (questions 1 à 4). La coquille porte une charge volumique uniforme $\rho \gt 0$.` },
+          { p: String.raw`Partie B, coquille métallique (questions 5 et 6). La coquille est maintenant un conducteur en équilibre électrostatique. Elle porte la même charge totale $Q$ que dans la partie A.` },
+          { p: String.raw`Données : $R_1 = 1\ \mathrm{cm}$, $R_2 = 2\ \mathrm{cm}$, $\rho = 10^{-5}\ \mathrm{C\cdot m^{-3}}$.` },
+        ],
+        q: [
+          { q: String.raw`Partie A. Exprime la charge totale $Q$ de la coquille en fonction de $\rho$, $R_1$ et $R_2$, puis calcule-la. Par les symétries et les invariances de la distribution de charges, donne la direction de $\vec E(M)$ et la variable dont dépend sa norme.`, pts: 1,
+            corr: [
+              { p: String.raw`La densité est uniforme : la charge est le produit de $\rho$ par le volume de la coquille, différence entre deux boules.` },
+              { f: String.raw`Q = \rho\,\frac{4}{3}\pi\,\big(R_2^3 - R_1^3\big)`, n: String.raw`Même résultat avec $Q = \int_{R_1}^{R_2}\rho\,4\pi r^2\,dr$.` },
+              { p: String.raw`Avec $R_2^3 - R_1^3 = (8 - 1)\cdot 10^{-6} = 7\cdot 10^{-6}\ \mathrm{m^3}$ :` },
+              { f: String.raw`Q = 10^{-5}\times\frac{4\pi}{3}\times 7\cdot 10^{-6} = \frac{28\pi}{3}\cdot 10^{-11} \approx 2{,}9\cdot 10^{-10}\ \mathrm{C}` },
+              { p: String.raw`Symétries : tout plan contenant la droite $(OM)$ est un plan de symétrie des charges. $\vec E(M)$ appartient à tous ces plans, donc à leur intersection : il est porté par $\vec u_r$.` },
+              { p: String.raw`Invariances : la distribution est invariante par toute rotation autour de $O$. La norme ne dépend ni de $\theta$ ni de $\varphi$.` },
+              { f: String.raw`\vec E(M) = E(r)\,\vec u_r` },
+              { warn: String.raw`Le volume de la coquille n'est pas $\frac43\pi (R_2 - R_1)^3$ : on soustrait les volumes, pas les rayons.` },
+            ],
+            crit: String.raw`$Q = \rho\,\frac43\pi(R_2^3 - R_1^3)$ (0,25) ; $Q \approx 2{,}9\cdot 10^{-10}\ \mathrm{C}$ (0,25) ; plans de symétrie, champ radial (0,25) ; invariances, $E(r)$ (0,25).` },
+          { q: String.raw`Avec le théorème de Gauss, détermine $E(r)$ dans les trois zones : dans la cavité ($r \lt R_1$), dans la coquille ($R_1 \lt r \lt R_2$), à l'extérieur ($r \gt R_2$). Précise la surface de Gauss. Le champ est-il continu en $r = R_1$ et en $r = R_2$ ? Calcule $E(R_2)$.`, pts: 1.5,
+            corr: [
+              { p: String.raw`Surface de Gauss : la sphère de centre $O$ et de rayon $r$ passant par $M$. Sur cette sphère, $\vec E$ est parallèle à $d\vec S = dS\,\vec u_r$ et sa norme est la même partout.` },
+              { f: String.raw`\oiint \vec E\cdot d\vec S = E(r)\times 4\pi r^2 = \frac{Q_{\text{int}}}{\varepsilon_0}` },
+              { p: String.raw`Cavité ($r \lt R_1$) : la sphère de Gauss ne contient aucune charge, $Q_{\text{int}} = 0$.` },
+              { f: String.raw`E(r) = 0 \quad (r \lt R_1)` },
+              { p: String.raw`Coquille ($R_1 \lt r \lt R_2$) : la sphère contient seulement la charge située entre $R_1$ et $r$, soit $Q_{\text{int}} = \rho\,\frac43\pi\,(r^3 - R_1^3)$.` },
+              { f: String.raw`E(r)\times 4\pi r^2 = \frac{\rho\,4\pi\,(r^3 - R_1^3)}{3\,\varepsilon_0} \quad\Longrightarrow\quad E(r) = \frac{\rho\,(r^3 - R_1^3)}{3\,\varepsilon_0\,r^2} \quad (R_1 \lt r \lt R_2)` },
+              { p: String.raw`Extérieur ($r \gt R_2$) : la sphère contient toute la charge, $Q_{\text{int}} = Q$.` },
+              { f: String.raw`E(r) = \frac{Q}{4\pi\varepsilon_0\,r^2} = \frac{\rho\,(R_2^3 - R_1^3)}{3\,\varepsilon_0\,r^2} \quad (r \gt R_2)`, n: String.raw`Vue de l'extérieur, la coquille se comporte comme une charge ponctuelle $Q$ placée en $O$.` },
+              { p: String.raw`En $r = R_1$ l'expression de la coquille donne $0$, comme dans la cavité. En $r = R_2$ elle donne la même valeur que l'expression extérieure. Le champ est continu partout : la charge est volumique, il n'y a pas de charge surfacique.` },
+              { p: String.raw`Application numérique, avec $R_2 = 2R_1$ : $R_2^3 - R_1^3 = 7R_1^3$ et $R_2^2 = 4R_1^2$.` },
+              { f: String.raw`E(R_2) = \frac{7\,\rho\,R_1}{12\,\varepsilon_0} = \frac{7\times 10^{-5}\times 10^{-2}\times 36\pi\cdot 10^{9}}{12} = 2100\,\pi \approx 6{,}6\cdot 10^{3}\ \mathrm{V\cdot m^{-1}}` },
+              { warn: String.raw`Dans la coquille, la charge intérieure n'est pas $\rho\,\frac43\pi r^3$ : la cavité est vide, il faut retirer $\rho\,\frac43\pi R_1^3$. Et un champ nul dans la cavité ne vient pas d'un écran : il vient de $Q_{\text{int}} = 0$ et de la symétrie sphérique.` },
+            ],
+            crit: String.raw`Sphère de Gauss et flux $E\,4\pi r^2$ (0,25) ; champ nul dans la cavité (0,25) ; champ dans la coquille avec $r^3 - R_1^3$ (0,5) ; champ extérieur (0,25) ; continuité et $E(R_2) = 2100\pi \approx 6{,}6\ \mathrm{kV\cdot m^{-1}}$ (0,25).` },
+          { q: String.raw`Détermine le potentiel $V(r)$ pour $r \ge R_2$, puis pour $R_1 \le r \le R_2$. Que peut-on dire du potentiel dans la cavité ? Montre qu'il y vaut $V_c = \dfrac{\rho\,(R_2^2 - R_1^2)}{2\,\varepsilon_0}$. Calcule $V(R_2)$ et $V_c$.`, pts: 1.5,
+            corr: [
+              { p: String.raw`Le champ est radial et ne dépend que de $r$ : $\vec E = -\overrightarrow{\text{grad}}\,V$ se réduit à $E(r) = -\dfrac{dV}{dr}$.` },
+              { p: String.raw`À l'extérieur, avec $V = 0$ à l'infini :` },
+              { f: String.raw`V(r) = \frac{Q}{4\pi\varepsilon_0\,r} = \frac{\rho\,(R_2^3 - R_1^3)}{3\,\varepsilon_0\,r} \quad (r \ge R_2)` },
+              { p: String.raw`Dans la coquille, on part de $r = R_2$ où le potentiel est continu : $V(r) = V(R_2) + \displaystyle\int_r^{R_2} E(r')\,dr'$.` },
+              { f: String.raw`\int_r^{R_2}\frac{\rho}{3\varepsilon_0}\left(r' - \frac{R_1^3}{r'^2}\right)dr' = \frac{\rho}{3\varepsilon_0}\left[\frac{r'^2}{2} + \frac{R_1^3}{r'}\right]_r^{R_2} = \frac{\rho}{3\varepsilon_0}\left(\frac{R_2^2}{2} + \frac{R_1^3}{R_2} - \frac{r^2}{2} - \frac{R_1^3}{r}\right)` },
+              { p: String.raw`On ajoute $V(R_2) = \dfrac{\rho}{3\varepsilon_0}\left(R_2^2 - \dfrac{R_1^3}{R_2}\right)$. Les termes en $\dfrac{R_1^3}{R_2}$ se simplifient :` },
+              { f: String.raw`V(r) = \frac{\rho}{3\,\varepsilon_0}\left(\frac{3R_2^2}{2} - \frac{r^2}{2} - \frac{R_1^3}{r}\right) \quad (R_1 \le r \le R_2)` },
+              { p: String.raw`Dans la cavité le champ est nul, donc $\dfrac{dV}{dr} = 0$ : le potentiel y est uniforme. Par continuité il vaut $V(R_1)$ :` },
+              { f: String.raw`V_c = V(R_1) = \frac{\rho}{3\varepsilon_0}\left(\frac{3R_2^2}{2} - \frac{R_1^2}{2} - R_1^2\right) = \frac{\rho}{3\varepsilon_0}\times\frac32\big(R_2^2 - R_1^2\big) = \frac{\rho\,(R_2^2 - R_1^2)}{2\,\varepsilon_0}` },
+              { f: String.raw`V(R_2) = \frac{7\,\rho\,R_1^2}{6\,\varepsilon_0} = \frac{7\times 10^{-5}\times 10^{-4}\times 36\pi\cdot 10^{9}}{6} = 42\,\pi \approx 132\ \mathrm{V}`, n: String.raw`Avec $R_2 = 2R_1$ : $\frac{R_2^3 - R_1^3}{3R_2} = \frac{7R_1^2}{6}$.` },
+              { f: String.raw`V_c = \frac{3\,\rho\,R_1^2}{2\,\varepsilon_0} = \frac{3\times 10^{-5}\times 10^{-4}\times 36\pi\cdot 10^{9}}{2} = 54\,\pi \approx 170\ \mathrm{V}` },
+              { p: String.raw`Contrôle : si $R_1 = 0$ on retrouve le potentiel au centre d'une boule uniformément chargée, $\dfrac{\rho R_2^2}{2\varepsilon_0}$.` },
+              { warn: String.raw`Dans la cavité le champ est nul mais le potentiel ne l'est pas : il est constant, et c'est même là qu'il est le plus élevé. Champ nul veut dire potentiel uniforme, pas potentiel nul.` },
+            ],
+            crit: String.raw`$V$ extérieur (0,25) ; intégration dans la coquille avec continuité en $R_2$ (0,5) ; potentiel uniforme dans la cavité et $V_c$ établi (0,5) ; $V(R_2) = 42\pi \approx 132\ \mathrm{V}$ et $V_c = 54\pi \approx 170\ \mathrm{V}$ (0,25).` },
+          { q: String.raw`Un proton (charge $+e$) est posé sans vitesse au centre $O$ : que fait-il ? On le lâche maintenant sans vitesse à la surface extérieure de la coquille ($r = R_2$) : dans quel sens part-il, et avec quelle énergie cinétique, en électronvolts, arrive-t-il très loin de la coquille ?`, pts: 0.5,
+            corr: [
+              { p: String.raw`En $O$, comme partout dans la cavité, le champ est nul : la force $\vec f = e\,\vec E$ est nulle. Le proton, sans vitesse, reste immobile. Le potentiel élevé de la cavité ne crée aucune force : seule sa variation compte.` },
+              { p: String.raw`En $r = R_2$ le champ est dirigé selon $+\vec u_r$ ($\rho \gt 0$) : le proton est repoussé, il s'éloigne de la coquille. L'énergie mécanique $E_c + e\,V$ se conserve, avec $E_c = 0$ au départ et $V = 0$ à l'infini :` },
+              { f: String.raw`E_c(\infty) = e\,\big(V(R_2) - 0\big) = 42\,\pi\ \mathrm{eV} \approx 132\ \mathrm{eV}` },
+              { p: String.raw`Soit environ $132\times 1{,}6\cdot 10^{-19} \approx 2{,}1\cdot 10^{-17}\ \mathrm{J}$.` },
+            ],
+            crit: String.raw`Proton immobile en $O$ car $\vec E = \vec 0$ (0,25) ; il s'éloigne et $E_c = e\,V(R_2) = 42\pi \approx 132\ \mathrm{eV}$ (0,25).` },
+          { q: String.raw`Partie B. La coquille est maintenant métallique, en équilibre, de charge totale $Q$. Que vaut le champ dans le métal ? Justifie avec le théorème de Gauss que la face intérieure ($r = R_1$) ne porte aucune charge. Où se trouve donc la charge $Q$ ? Donne $E(r)$ dans les trois zones, puis la densité surfacique $\sigma$ de la face extérieure, et vérifie le théorème de Coulomb en $r = R_2$.`, pts: 1,
+            corr: [
+              { p: String.raw`Dans un conducteur en équilibre, le champ est nul en tout point du métal et la charge ne peut se trouver qu'en surface : sur la face intérieure $r = R_1$ ou sur la face extérieure $r = R_2$.` },
+              { p: String.raw`Prends comme surface de Gauss une sphère de centre $O$ et de rayon $r$ compris entre $R_1$ et $R_2$ : elle est tout entière dans le métal, où $\vec E = \vec 0$. Le flux est nul, donc $Q_{\text{int}} = 0$. Or cette sphère contient la cavité, qui est vide, et la face intérieure : la face intérieure ne porte aucune charge.` },
+              { p: String.raw`Toute la charge $Q$ est donc sur la face extérieure, uniformément répartie par symétrie sphérique.` },
+              { p: String.raw`Champ : dans la cavité, une sphère de Gauss de rayon $r \lt R_1$ ne contient aucune charge et la symétrie est sphérique, donc $E = 0$. Dans le métal, $E = 0$. À l'extérieur, la sphère de Gauss contient $Q$.` },
+              { f: String.raw`E(r) = 0 \ \ (r \lt R_2) \qquad\qquad E(r) = \frac{Q}{4\pi\varepsilon_0\,r^2} \ \ (r \gt R_2)` },
+              { f: String.raw`\sigma = \frac{Q}{4\pi R_2^2} \qquad\text{et}\qquad E(R_2^+) = \frac{Q}{4\pi\varepsilon_0\,R_2^2} = \frac{\sigma}{\varepsilon_0}`, n: String.raw`C'est le théorème de Coulomb : $\vec E = \frac{\sigma}{\varepsilon_0}\,\vec n_{\text{ext}}$ au voisinage du conducteur, avec ici $\vec n_{\text{ext}} = \vec u_r$.` },
+              { p: String.raw`À l'extérieur, rien n'a changé par rapport à la partie A. La différence est dans la coquille : le champ y était non nul, il y est maintenant nul, et il saute de $0$ à $\frac{\sigma}{\varepsilon_0}$ à la traversée de la face extérieure.` },
+              { warn: String.raw`Ne répartis pas la charge sur les deux faces. Une cavité vide dans un conducteur en équilibre a une paroi non chargée : c'est le début de l'effet cage de Faraday.` },
+            ],
+            crit: String.raw`Champ nul dans le métal, charge en surface (0,25) ; face intérieure non chargée, justifiée par une sphère de Gauss dans le métal (0,25) ; champ nul pour $r \lt R_2$ et en $\frac{Q}{4\pi\varepsilon_0 r^2}$ dehors (0,25) ; $\sigma = \frac{Q}{4\pi R_2^2}$ et $E(R_2^+) = \frac{\sigma}{\varepsilon_0}$ (0,25).` },
+          { q: String.raw`Exprime le potentiel $V_0$ du conducteur, puis sa capacité $C$. Calcule-les. Que vaut maintenant le potentiel dans la cavité ? Compare-le à la valeur $V_c$ de la partie A et explique l'écart.`, pts: 0.5,
+            corr: [
+              { p: String.raw`À l'extérieur, le potentiel est encore $\dfrac{Q}{4\pi\varepsilon_0\,r}$. Le conducteur est un volume équipotentiel : son potentiel est la valeur en $r = R_2$.` },
+              { f: String.raw`V_0 = \frac{Q}{4\pi\varepsilon_0\,R_2} = 42\,\pi \approx 132\ \mathrm{V}`, n: String.raw`C'est la valeur $V(R_2)$ de la partie A : même charge, même champ extérieur.` },
+              { f: String.raw`C = \frac{Q}{V_0} = 4\pi\varepsilon_0\,R_2 = \frac{2\cdot 10^{-2}}{9\cdot 10^{9}} \approx 2{,}2\cdot 10^{-12}\ \mathrm{F} = 2{,}2\ \mathrm{pF}`, n: String.raw`Capacité d'un conducteur sphérique : seul le rayon extérieur compte.` },
+              { p: String.raw`Dans le métal et dans la cavité le champ est nul : le potentiel y garde la valeur $V_0 = 42\pi \approx 132\ \mathrm{V}$. Dans la partie A, la cavité était à $V_c = 54\pi \approx 170\ \mathrm{V}$. L'écart vient de la traversée de la coquille : dans l'isolant chargé le champ n'est pas nul, donc le potentiel continue de monter quand on s'enfonce de $R_2$ à $R_1$. Dans le métal il ne monte plus.` },
+            ],
+            crit: String.raw`$V_0 = \frac{Q}{4\pi\varepsilon_0 R_2} \approx 132\ \mathrm{V}$ et $C = 4\pi\varepsilon_0 R_2 \approx 2{,}2\ \mathrm{pF}$ (0,25) ; cavité à $V_0$, plus bas que $V_c$, écart expliqué par le champ dans la coquille (0,25).` },
+        ],
+      },
+      {
+        t: String.raw`Tube de longueur finie : chargé en surface, puis bobiné en solénoïde court`,
+        from: String.raw`dans l'esprit du TD3 (exercices 3 et 6 : potentiel par calcul direct, champ par le gradient), du TD2 (exercice 3, découpage en anneaux) et du TD5 (exercices 3 et 5 : spire, solénoïde), réunis sur un tube`,
+        enonce: [
+          { p: String.raw`Un tube cylindrique d'axe $(Oz)$, de rayon $R$ et de longueur $L$, ouvert aux deux bouts et d'épaisseur négligeable, occupe la région $-L \le z \le 0$. L'origine $O$ est le centre de son ouverture supérieure. On utilise les coordonnées cylindriques $(r, \theta, z)$ et la base $(\vec u_r, \vec u_\theta, \vec u_z)$. On découpe le tube en tranches : la tranche comprise entre les profondeurs $s$ et $s + ds$ est située à la cote $z = -s$, avec $0 \le s \le L$.` },
+          { svg: figTube, cap: String.raw`Le tube, une tranche à la profondeur $s$ et un de ses points $P$.` },
+          { p: String.raw`Partie A, tube chargé (questions 1 et 2). La surface latérale du tube porte une charge surfacique uniforme $\sigma \gt 0$. On prend $V = 0$ à l'infini.` },
+          { p: String.raw`Partie B, solénoïde court (questions 3 à 5). Le tube est maintenant neutre. On y a bobiné un fil fin en spires circulaires jointives, à raison de $n$ spires par unité de longueur. Chaque spire est parcourue par le même courant permanent $I$, dans le sens de $+\vec u_\theta$.` },
+          { p: String.raw`Données : $R = 3\ \mathrm{cm}$, $L = 4\ \mathrm{cm}$, $\sigma = 2\cdot 10^{-8}\ \mathrm{C\cdot m^{-2}}$, $n = 5000$ spires par mètre, $I = 1\ \mathrm{A}$. On donne trois primitives par rapport à $s$ :` },
+          { f: String.raw`\int\frac{ds}{\sqrt{R^2 + s^2}} = \ln\!\big(s + \sqrt{R^2 + s^2}\big)` },
+          { f: String.raw`\int\frac{s\,ds}{(R^2 + s^2)^{3/2}} = \frac{-1}{\sqrt{R^2 + s^2}} \qquad\qquad \int\frac{ds}{(R^2 + s^2)^{3/2}} = \frac{s}{R^2\sqrt{R^2 + s^2}}` },
+        ],
+        q: [
+          { q: String.raw`Partie A. Exprime la charge $dq$ de la tranche comprise entre $s$ et $s + ds$. À quelle distance de $O$ se trouvent ses points ? Écris le potentiel $dV$ qu'elle crée en $O$, puis intègre pour obtenir $V(O)$ en fonction de $\sigma$, $R$, $L$ et $\varepsilon_0$. Calcule $V(O)$.`, pts: 1.5,
+            corr: [
+              { p: String.raw`La tranche est un anneau de rayon $R$ et de hauteur $ds$. Son aire est $dS = 2\pi R\,ds$ (périmètre fois hauteur) :` },
+              { f: String.raw`dq = \sigma\,2\pi R\,ds` },
+              { p: String.raw`Un point $P$ de la tranche est à la distance $R$ de l'axe et à la profondeur $s$ sous $O$. Par le théorème de Pythagore, tous les points de la tranche sont à la même distance de $O$ : $PO = \sqrt{R^2 + s^2}$. Le potentiel est un scalaire, il suffit d'additionner :` },
+              { f: String.raw`dV = \frac{dq}{4\pi\varepsilon_0\,PO} = \frac{\sigma\,R}{2\,\varepsilon_0}\,\frac{ds}{\sqrt{R^2 + s^2}}` },
+              { p: String.raw`On intègre de $s = 0$ à $s = L$ avec la première primitive donnée :` },
+              { f: String.raw`V(O) = \frac{\sigma\,R}{2\,\varepsilon_0}\Big[\ln\!\big(s + \sqrt{R^2 + s^2}\big)\Big]_0^L = \frac{\sigma\,R}{2\,\varepsilon_0}\,\ln\frac{L + \sqrt{R^2 + L^2}}{R}` },
+              { p: String.raw`Application numérique : $\sqrt{R^2 + L^2} = \sqrt{9 + 16} = 5\ \mathrm{cm}$, donc le logarithme vaut $\ln\dfrac{4 + 5}{3} = \ln 3$. Et $\dfrac{\sigma}{2\varepsilon_0} = \dfrac{2\cdot 10^{-8}\times 36\pi\cdot 10^{9}}{2} = 360\,\pi\ \mathrm{V\cdot m^{-1}}$.` },
+              { f: String.raw`V(O) = 360\,\pi\times 3\cdot 10^{-2}\times\ln 3 = 10{,}8\,\pi\times 1{,}10 \approx 37\ \mathrm{V}` },
+              { warn: String.raw`L'aire de la tranche est $2\pi R\,ds$, pas $\pi R^2$ ni $2\pi s\,ds$ : c'est la surface latérale qui est chargée, et son rayon est toujours $R$. En $s = 0$ la primitive vaut $\ln R$, pas $0$.` },
+            ],
+            crit: String.raw`$dq = \sigma\,2\pi R\,ds$ (0,25) ; distance $\sqrt{R^2 + s^2}$ et $dV$ (0,5) ; intégration, logarithme correct (0,5) ; $V(O) \approx 37\ \mathrm{V}$ (0,25).` },
+          { q: String.raw`Un anneau de rayon $R$ et de charge $q$ crée, en un point de son axe situé à la distance $s$ de son plan, le potentiel $V_a(s) = \dfrac{q}{4\pi\varepsilon_0\sqrt{R^2 + s^2}}$ : c'est ce que tu viens d'utiliser. Par les symétries, donne la direction du champ de l'anneau en ce point, puis déduis son expression de $V_a$. Déduis-en le champ $\vec E(O)$ créé par le tube : expression, puis valeur.`, pts: 1,
+            corr: [
+              { p: String.raw`Tout plan contenant l'axe de l'anneau est un plan de symétrie des charges. En un point de l'axe, le champ appartient à tous ces plans : il est porté par l'axe. Le long de l'axe, $\vec E = -\overrightarrow{\text{grad}}\,V$ se réduit à $E_a = -\dfrac{dV_a}{ds}$, compté positivement quand le champ s'éloigne de l'anneau :` },
+              { f: String.raw`E_a(s) = -\frac{d}{ds}\left[\frac{q}{4\pi\varepsilon_0}\,(R^2 + s^2)^{-1/2}\right] = \frac{q}{4\pi\varepsilon_0}\,\frac{s}{(R^2 + s^2)^{3/2}}` },
+              { p: String.raw`Pour le tube, le point $O$ est au-dessus de toutes les tranches : chacune crée en $O$ un champ dirigé selon $+\vec u_z$ (il s'éloigne de la tranche, car $\sigma \gt 0$). Avec $q = dq = \sigma\,2\pi R\,ds$ :` },
+              { f: String.raw`dE_z = \frac{\sigma\,R}{2\,\varepsilon_0}\,\frac{s\,ds}{(R^2 + s^2)^{3/2}}` },
+              { p: String.raw`On intègre de $0$ à $L$ avec la deuxième primitive donnée :` },
+              { f: String.raw`\vec E(O) = \frac{\sigma\,R}{2\,\varepsilon_0}\left[\frac{-1}{\sqrt{R^2 + s^2}}\right]_0^L\vec u_z = \frac{\sigma}{2\,\varepsilon_0}\left(1 - \frac{R}{\sqrt{R^2 + L^2}}\right)\vec u_z` },
+              { f: String.raw`E(O) = 360\,\pi\times\left(1 - \frac35\right) = 144\,\pi \approx 4{,}5\cdot 10^{2}\ \mathrm{V\cdot m^{-1}}` },
+              { warn: String.raw`Tu ne peux pas dériver $V(O)$ pour obtenir $\vec E(O)$ : tu connais le potentiel du tube en un seul point, pas comme une fonction de la position. Le gradient s'applique ici à l'anneau, dont on connaît le potentiel tout le long de l'axe.` },
+            ],
+            crit: String.raw`Symétries, champ porté par l'axe (0,25) ; $E_a = -\frac{dV_a}{ds}$ et son expression (0,25) ; $dE_z$ et intégration, expression de $\vec E(O)$ selon $+\vec u_z$ (0,25) ; $144\pi \approx 450\ \mathrm{V\cdot m^{-1}}$ (0,25).` },
+          { q: String.raw`Partie B. On considère d'abord une seule spire circulaire de rayon $R$, d'axe $(Oz)$, située dans le plan $z = -s$ et parcourue par le courant $I$ dans le sens de $+\vec u_\theta$. Avec la loi de Biot et Savart, montre que le champ magnétique qu'elle crée en $O$ vaut $\vec B_{\text{spire}}(O) = \dfrac{\mu_0\,I\,R^2}{2\,(R^2 + s^2)^{3/2}}\,\vec u_z$.`, pts: 1,
+            corr: [
+              { p: String.raw`Un élément de la spire, placé en $P$, s'écrit $d\vec l = R\,d\theta\,\vec u_\theta$. Le vecteur qui va de la source $P$ au point $O$ est $\overrightarrow{PO} = -R\,\vec u_r + s\,\vec u_z$, de norme $PO = \sqrt{R^2 + s^2}$. Loi de Biot et Savart :` },
+              { f: String.raw`d\vec B(O) = \frac{\mu_0\,I}{4\pi}\,\frac{d\vec l\wedge\overrightarrow{PO}}{PO^3} = \frac{\mu_0\,I\,R\,d\theta}{4\pi\,(R^2 + s^2)^{3/2}}\;\vec u_\theta\wedge\big(-R\,\vec u_r + s\,\vec u_z\big)` },
+              { p: String.raw`Avec $\vec u_\theta\wedge\vec u_r = -\vec u_z$ et $\vec u_\theta\wedge\vec u_z = \vec u_r$ :` },
+              { f: String.raw`d\vec B(O) = \frac{\mu_0\,I\,R\,d\theta}{4\pi\,(R^2 + s^2)^{3/2}}\,\big(R\,\vec u_z + s\,\vec u_r\big)` },
+              { p: String.raw`On intègre sur $\theta$ de $0$ à $2\pi$. Le vecteur $\vec u_r$ dépend de $\theta$ et fait un tour complet : la somme des termes en $\vec u_r$ est nulle (deux éléments diamétralement opposés donnent des composantes radiales opposées). C'est cohérent avec les symétries : tout plan contenant l'axe est un plan d'antisymétrie des courants, donc $\vec B(O)$ est porté par l'axe. Il reste :` },
+              { f: String.raw`\vec B_{\text{spire}}(O) = \frac{\mu_0\,I\,R^2}{4\pi\,(R^2 + s^2)^{3/2}}\times 2\pi\,\vec u_z = \frac{\mu_0\,I\,R^2}{2\,(R^2 + s^2)^{3/2}}\,\vec u_z` },
+              { p: String.raw`Le sens est celui de la règle de la main droite : les doigts suivent le courant, le pouce donne $\vec B$. Pour $s = 0$ on retrouve le champ au centre d'une spire, $\dfrac{\mu_0 I}{2R}$.` },
+              { warn: String.raw`Ne sors pas $\vec u_r$ de l'intégrale comme s'il était constant : il tourne avec $P$. Et le vecteur du produit vectoriel va de la source $P$ vers le point $O$ où tu calcules le champ, pas l'inverse.` },
+            ],
+            crit: String.raw`$d\vec l = R\,d\theta\,\vec u_\theta$, vecteur $\overrightarrow{PO}$ et sa norme (0,25) ; produit vectoriel correct (0,25) ; composante radiale éliminée, justifiée (0,25) ; intégration et résultat (0,25).` },
+          { q: String.raw`Combien de spires contient la tranche comprise entre $s$ et $s + ds$ ? Exprime le champ $d\vec B$ qu'elle crée en $O$, puis intègre pour obtenir $\vec B(O)$ en fonction de $\mu_0$, $n$, $I$, $R$ et $L$. Calcule sa norme.`, pts: 1,
+            corr: [
+              { p: String.raw`Il y a $n$ spires par unité de longueur : la tranche de hauteur $ds$ contient $n\,ds$ spires. Elle équivaut à une spire unique, à la profondeur $s$, parcourue par le courant $dI = n\,I\,ds$. D'après la question précédente :` },
+              { f: String.raw`d\vec B = \frac{\mu_0\,n\,I\,R^2}{2}\,\frac{ds}{(R^2 + s^2)^{3/2}}\,\vec u_z` },
+              { p: String.raw`Toutes les tranches donnent un champ de même direction et de même sens. On intègre de $0$ à $L$ avec la troisième primitive donnée :` },
+              { f: String.raw`\vec B(O) = \frac{\mu_0\,n\,I\,R^2}{2}\left[\frac{s}{R^2\sqrt{R^2 + s^2}}\right]_0^L\vec u_z = \frac{\mu_0\,n\,I}{2}\,\frac{L}{\sqrt{R^2 + L^2}}\,\vec u_z` },
+              { p: String.raw`Application numérique : $\mu_0\,n\,I = 4\pi\cdot 10^{-7}\times 5000\times 1 = 2\pi\cdot 10^{-3}\ \mathrm{T}$ et $\dfrac{L}{\sqrt{R^2 + L^2}} = \dfrac45$.` },
+              { f: String.raw`B(O) = \frac{2\pi\cdot 10^{-3}}{2}\times\frac45 = 0{,}8\,\pi\cdot 10^{-3} \approx 2{,}5\cdot 10^{-3}\ \mathrm{T}` },
+              { warn: String.raw`Le courant de la tranche est $n\,I\,ds$, pas $I\,ds$ ni $n\,I$ : $n$ est un nombre de spires par mètre, il faut le multiplier par la hauteur $ds$.` },
+            ],
+            crit: String.raw`$n\,ds$ spires, $dI = n\,I\,ds$ (0,25) ; $d\vec B$ (0,25) ; intégration et expression de $\vec B(O)$ (0,25) ; $B(O) = 0{,}8\pi\cdot 10^{-3} \approx 2{,}5\ \mathrm{mT}$ (0,25).` },
+          { q: String.raw`Compare $B(O)$ au champ $\mu_0\,n\,I$ qui règne à l'intérieur d'un solénoïde infini. Que devient $B(O)$ si le tube est très long ($L \gg R$) ? Retrouve cette limite sans calcul, par un argument de superposition.`, pts: 0.5,
+            corr: [
+              { p: String.raw`Ici $B(O) = 0{,}4\,\mu_0\,n\,I$ : au centre de la face d'entrée de cette bobine courte, le champ ne vaut que $40\,\%$ de celui du solénoïde infini.` },
+              { p: String.raw`Si $L \gg R$, alors $\dfrac{L}{\sqrt{R^2 + L^2}} \to 1$ :` },
+              { f: String.raw`B(O) \to \frac{\mu_0\,n\,I}{2}` },
+              { p: String.raw`Superposition : un solénoïde infini est la réunion de deux demi-solénoïdes très longs, l'un sous le plan $z = 0$, l'autre au-dessus, accolés en $O$. Une spire située à la distance $s$ au-dessus de $O$ crée en $O$ le même champ qu'une spire située à la distance $s$ en dessous (la formule de la question 3 ne dépend que de la distance, et le sens du courant est le même). Les deux moitiés créent donc en $O$ le même champ, et leur somme vaut $\mu_0\,n\,I$ : chacune apporte $\dfrac{\mu_0\,n\,I}{2}$.` },
+              { warn: String.raw`La formule $\mu_0\,n\,I$ n'est valable que loin des extrémités d'un solénoïde long. Au bout, le champ est deux fois plus faible, et pour une bobine courte il faut revenir à la somme des spires.` },
+            ],
+            crit: String.raw`$B(O) = 0{,}4\,\mu_0 n I$ et limite $\frac{\mu_0 n I}{2}$ (0,25) ; argument des deux demi-solénoïdes (0,25).` },
+        ],
+      },
+      {
+        t: String.raw`Condensateur à trois armatures, puis proton entre les armatures`,
+        from: String.raw`dans l'esprit du TD4 (exercices 2 et 5 : condensateur plan, condensateur isolé, énergie) et du cours sur la force de Lorentz, avec une armature centrale placée entre deux armatures à la Terre`,
+        enonce: [
+          { p: String.raw`Trois disques métalliques minces, identiques, de rayon $a$, sont parallèles, de même axe $(Oz)$ et séparés par du vide. L'armature $A$ est dans le plan $z = 0$, l'armature centrale $P$ dans le plan $z = d_1$, l'armature $B$ dans le plan $z = d_1 + d_2$. Les armatures $A$ et $B$ sont reliées entre elles et à la Terre : $V_A = V_B = 0$. L'armature $P$ est au potentiel $V_P \gt 0$.` },
+          { p: String.raw`L'armature $P$ porte la charge totale $Q = Q_1 + Q_2$ : $Q_1$ sur sa face tournée vers $A$, $Q_2$ sur sa face tournée vers $B$. Comme $d_1$ et $d_2$ sont très petits devant $a$, on néglige les effets de bord : les charges sont uniformément réparties et, par influence totale, la face de $A$ en regard de $P$ porte $-Q_1$, celle de $B$ porte $-Q_2$. Les faces extérieures de $A$ et de $B$ ne portent aucune charge.` },
+          { svg: figTrois, cap: String.raw`Coupe du condensateur. L'axe $y$ s'enfonce dans la feuille. L'échelle verticale est très dilatée.` },
+          { p: String.raw`Données : $a = 18\ \mathrm{cm}$, $d_1 = 3\ \mathrm{mm}$, $d_2 = 9\ \mathrm{mm}$.` },
+        ],
+        q: [
+          { q: String.raw`On s'intéresse à l'intervalle 1, entre $A$ et $P$. Exprime la densité surfacique $\sigma_1$ de la face de $P$ tournée vers $A$, puis, avec le théorème de Coulomb, le champ $\vec E_1$ dans cet intervalle. Déduis-en $V_P$ en fonction de $Q_1$, puis la capacité $C_1 = \dfrac{Q_1}{V_P}$. Calcule $C_1$ puis, par analogie, $C_2 = \dfrac{Q_2}{V_P}$ pour l'intervalle 2.`, pts: 1,
+            corr: [
+              { f: String.raw`\sigma_1 = \frac{Q_1}{S} = \frac{Q_1}{\pi a^2}` },
+              { p: String.raw`Théorème de Coulomb : au voisinage d'un conducteur en équilibre, $\vec E = \dfrac{\sigma}{\varepsilon_0}\,\vec n_{\text{ext}}$. Pour la face de $P$ tournée vers $A$, la normale sortante est $-\vec u_z$. Sans effet de bord, le champ est uniforme dans tout l'intervalle 1 :` },
+              { f: String.raw`\vec E_1 = -\frac{\sigma_1}{\varepsilon_0}\,\vec u_z = -\frac{Q_1}{\varepsilon_0\,\pi a^2}\,\vec u_z`, n: String.raw`Le champ va de $P$ (potentiel le plus haut) vers $A$.` },
+              { p: String.raw`On fait circuler le champ de $P$ à $A$ le long de l'axe ($d\vec l = dz\,\vec u_z$, $z$ allant de $d_1$ à $0$) :` },
+              { f: String.raw`V_P - V_A = \int_P^A \vec E_1\cdot d\vec l = \int_{d_1}^{0}\left(-\frac{\sigma_1}{\varepsilon_0}\right)dz = \frac{\sigma_1\,d_1}{\varepsilon_0} \quad\Longrightarrow\quad V_P = \frac{Q_1\,d_1}{\varepsilon_0\,\pi a^2}` },
+              { f: String.raw`C_1 = \frac{Q_1}{V_P} = \frac{\varepsilon_0\,\pi a^2}{d_1} = \frac{\pi\times 324\cdot 10^{-4}}{36\pi\cdot 10^{9}\times 3\cdot 10^{-3}} = 3\cdot 10^{-10}\ \mathrm{F} = 300\ \mathrm{pF}` },
+              { p: String.raw`L'intervalle 2 se traite de la même façon avec $Q_2$ et $d_2$. Comme $d_2 = 3\,d_1$ :` },
+              { f: String.raw`C_2 = \frac{\varepsilon_0\,\pi a^2}{d_2} = \frac{C_1}{3} = 100\ \mathrm{pF}` },
+              { warn: String.raw`Le champ entre deux armatures vaut $\frac{\sigma}{\varepsilon_0}$, pas $\frac{\sigma}{2\varepsilon_0}$ (valeur d'un plan chargé seul). Et attention au carré : $a^2 = (0{,}18)^2 = 324\cdot 10^{-4}\ \mathrm{m^2}$.` },
+            ],
+            crit: String.raw`$\vec E_1 = -\frac{\sigma_1}{\varepsilon_0}\,\vec u_z$ avec le sens (0,25) ; circulation et $V_P = \frac{Q_1 d_1}{\varepsilon_0 \pi a^2}$ (0,25) ; $C_1 = \frac{\varepsilon_0\pi a^2}{d_1} = 300\ \mathrm{pF}$ (0,25) ; $C_2 = 100\ \mathrm{pF}$ (0,25).` },
+          { q: String.raw`Les armatures $A$ et $B$ sont au même potentiel. Écris la relation que cela impose entre $Q_1$ et $Q_2$, puis exprime $Q_1$ et $Q_2$ en fonction de $Q$, $d_1$ et $d_2$. Quelle face de $P$ est la plus chargée ? Montre que la capacité $C = \dfrac{Q}{V_P}$ de l'ensemble vaut $C_1 + C_2$ et calcule-la.`, pts: 1,
+            corr: [
+              { p: String.raw`Le potentiel de $P$ se calcule de deux façons : en descendant vers $A$ ou en montant vers $B$. Comme $V_A = V_B = 0$, les deux circulations donnent la même valeur $V_P$ :` },
+              { f: String.raw`V_P = \frac{Q_1\,d_1}{\varepsilon_0\,\pi a^2} = \frac{Q_2\,d_2}{\varepsilon_0\,\pi a^2} \quad\Longrightarrow\quad Q_1\,d_1 = Q_2\,d_2` },
+              { p: String.raw`Avec la conservation $Q_1 + Q_2 = Q$, on remplace $Q_2 = Q_1\,\dfrac{d_1}{d_2}$ :` },
+              { f: String.raw`Q_1 = Q\,\frac{d_2}{d_1 + d_2} = \frac34\,Q \qquad\qquad Q_2 = Q\,\frac{d_1}{d_1 + d_2} = \frac14\,Q` },
+              { p: String.raw`La face la plus chargée est celle qui regarde l'armature la plus proche, ici $A$ : pour une même différence de potentiel, un intervalle trois fois plus étroit demande un champ, donc une densité de charge, trois fois plus grands.` },
+              { f: String.raw`C = \frac{Q}{V_P} = \frac{Q_1 + Q_2}{V_P} = C_1 + C_2 = 400\ \mathrm{pF}` },
+              { p: String.raw`Les deux intervalles se comportent comme deux condensateurs soumis à la même tension $V_P$, dont les charges s'ajoutent.` },
+              { warn: String.raw`La charge ne se partage pas moitié-moitié entre les deux faces. Ce qui est commun aux deux intervalles, c'est la tension, pas la charge.` },
+            ],
+            crit: String.raw`$Q_1 d_1 = Q_2 d_2$ justifié par $V_A = V_B$ (0,25) ; $Q_1 = \frac{d_2}{d_1 + d_2}Q$ et $Q_2 = \frac{d_1}{d_1 + d_2}Q$ (0,25) ; face côté $A$ la plus chargée (0,25) ; $C = C_1 + C_2 = 400\ \mathrm{pF}$ (0,25).` },
+          { q: String.raw`Un générateur impose $V_P = 300\ \mathrm{V}$. Calcule $Q$, $Q_1$, $Q_2$, la norme $E_1$ du champ dans l'intervalle 1 et l'énergie électrostatique $W$ emmagasinée.`, pts: 0.5,
+            corr: [
+              { f: String.raw`Q = C\,V_P = 4\cdot 10^{-10}\times 300 = 1{,}2\cdot 10^{-7}\ \mathrm{C} = 120\ \mathrm{nC}` },
+              { f: String.raw`Q_1 = \frac34\,Q = 90\ \mathrm{nC} \qquad Q_2 = \frac14\,Q = 30\ \mathrm{nC}`, n: String.raw`Ou directement $Q_1 = C_1 V_P$ et $Q_2 = C_2 V_P$.` },
+              { f: String.raw`E_1 = \frac{V_P}{d_1} = \frac{300}{3\cdot 10^{-3}} = 10^{5}\ \mathrm{V\cdot m^{-1}}` },
+              { p: String.raw`Énergie : seule $P$ est à un potentiel non nul ($A$ et $B$ sont au potentiel $0$), donc $\frac12\sum q_i V_i$ se réduit à :` },
+              { f: String.raw`W = \frac12\,Q\,V_P = \frac12\times 1{,}2\cdot 10^{-7}\times 300 = 1{,}8\cdot 10^{-5}\ \mathrm{J} = 18\ \mathrm{\mu J}`, n: String.raw`C'est aussi $\frac12 C V_P^2$.` },
+            ],
+            crit: String.raw`$Q = 120\ \mathrm{nC}$, $Q_1 = 90\ \mathrm{nC}$, $Q_2 = 30\ \mathrm{nC}$ (0,25) ; $E_1 = 10^{5}\ \mathrm{V\cdot m^{-1}}$ et $W = 18\ \mathrm{\mu J}$ (0,25).` },
+          { q: String.raw`On débranche le générateur : $P$ est isolée, $A$ et $B$ restent à la Terre. Un opérateur déplace alors lentement $P$ jusqu'au milieu, à $6\ \mathrm{mm}$ de chaque armature. Calcule la nouvelle capacité $C'$, le nouveau potentiel $V_P'$ et la nouvelle énergie $W'$. Quel est le signe de $\Delta W = W' - W$ ? Vers quelle armature $P$ était-elle attirée ?`, pts: 0.5,
+            corr: [
+              { p: String.raw`$P$ est isolée : sa charge $Q = 120\ \mathrm{nC}$ est conservée (elle se répartit autrement entre les deux faces). Chaque intervalle a maintenant l'épaisseur $6\ \mathrm{mm} = 2\,d_1$, donc la capacité $\dfrac{C_1}{2} = 150\ \mathrm{pF}$ :` },
+              { f: String.raw`C' = 150 + 150 = 300\ \mathrm{pF} \qquad V_P' = \frac{Q}{C'} = \frac{1{,}2\cdot 10^{-7}}{3\cdot 10^{-10}} = 400\ \mathrm{V}` },
+              { f: String.raw`W' = \frac12\,Q\,V_P' = \frac12\times 1{,}2\cdot 10^{-7}\times 400 = 24\ \mathrm{\mu J} \qquad \Delta W = W' - W = +6\ \mathrm{\mu J}` },
+              { p: String.raw`L'énergie a augmenté : l'opérateur a fourni un travail positif $W_{\text{op}} = \Delta W = 6\ \mathrm{\mu J}$ (les armatures $A$ et $B$ sont au potentiel nul, la Terre n'échange pas d'énergie). Il a donc dû lutter contre les forces électrostatiques : $P$ était attirée vers l'armature la plus proche, $A$. Laissée libre, elle irait vers $A$, dans le sens où l'énergie diminue.` },
+              { warn: String.raw`À charge constante, la tension n'est pas conservée : elle passe de $300$ à $400\ \mathrm{V}$. Ne réutilise pas $V_P = 300\ \mathrm{V}$ après avoir débranché le générateur.` },
+            ],
+            crit: String.raw`$C' = 300\ \mathrm{pF}$, $V_P' = 400\ \mathrm{V}$, $W' = 24\ \mathrm{\mu J}$ (0,25) ; $\Delta W = +6\ \mathrm{\mu J}$, travail fourni par l'opérateur, $P$ attirée vers $A$ (0,25).` },
+          { q: String.raw`On revient à l'état de la question 3 ($d_1 = 3\ \mathrm{mm}$, $V_P = 300\ \mathrm{V}$). Un proton (charge $+e$) est lâché sans vitesse contre la face de $P$ tournée vers $A$. On néglige son poids. (a) Donne la force qu'il subit (direction, sens, norme) et son énergie cinétique à l'arrivée sur $A$, en électronvolts puis en joules. (b) On ajoute un champ magnétique uniforme $\vec B = B\,\vec u_z$ : le mouvement est-il modifié ? (c) On remplace ce champ par $\vec B = B\,\vec u_y$ avec $B \gt 0$, assez faible pour que le proton atteigne encore $A$ : dans quel sens la trajectoire est-elle déviée au départ ? Que vaut l'énergie cinétique à l'arrivée sur $A$ ?`, pts: 1.5,
+            corr: [
+              { p: String.raw`(a) Force électrique : $\vec f = e\,\vec E_1 = -e\,E_1\,\vec u_z$. Elle est perpendiculaire aux armatures, dirigée de $P$ vers $A$ (le proton va vers les potentiels décroissants).` },
+              { f: String.raw`f = e\,E_1 = 1{,}6\cdot 10^{-19}\times 10^{5} = 1{,}6\cdot 10^{-14}\ \mathrm{N}` },
+              { p: String.raw`Conservation de l'énergie $E_c + e\,V$ entre $P$ (vitesse nulle, potentiel $V_P$) et $A$ (potentiel $0$) :` },
+              { f: String.raw`E_c(A) = e\,(V_P - V_A) = 300\ \mathrm{eV} = 300\times 1{,}6\cdot 10^{-19} = 4{,}8\cdot 10^{-17}\ \mathrm{J}` },
+              { p: String.raw`(b) Force de Lorentz : $\vec f = e\,(\vec E_1 + \vec v\wedge\vec B)$. Le proton part sans vitesse et la force électrique est selon $\vec u_z$ : sa vitesse est selon $\vec u_z$, donc parallèle à $\vec B = B\,\vec u_z$. Alors $\vec v\wedge\vec B = \vec 0$ et la vitesse reste selon $\vec u_z$ à tout instant. Le mouvement n'est pas modifié : même trajectoire rectiligne, même énergie à l'arrivée.` },
+              { p: String.raw`(c) Dès que le proton a pris de la vitesse, $\vec v = -v\,\vec u_z$ et la force magnétique vaut :` },
+              { f: String.raw`\vec f_m = e\,\vec v\wedge\vec B = -e\,v\,B\,\big(\vec u_z\wedge\vec u_y\big) = +e\,v\,B\,\vec u_x`, n: String.raw`Car $\vec u_y\wedge\vec u_z = \vec u_x$, donc $\vec u_z\wedge\vec u_y = -\vec u_x$.` },
+              { p: String.raw`La trajectoire se courbe vers les $x$ positifs. Mais la force magnétique est toujours perpendiculaire à la vitesse : elle ne travaille pas et ne change pas l'énergie cinétique. Seule la force électrique travaille, et son travail entre $P$ et $A$ ne dépend pas du chemin suivi :` },
+              { f: String.raw`E_c(A) = e\,(V_P - V_A) = 300\ \mathrm{eV}\quad\text{(inchangée)}` },
+              { warn: String.raw`Un champ magnétique dévie une particule mais ne l'accélère pas : il ne peut ni augmenter ni diminuer sa vitesse en norme. Le proton arrive ailleurs sur $A$, avec la même énergie.` },
+            ],
+            crit: String.raw`(a) force $1{,}6\cdot 10^{-14}\ \mathrm{N}$ vers $A$ (0,25), $E_c = 300\ \mathrm{eV} = 4{,}8\cdot 10^{-17}\ \mathrm{J}$ (0,25) ; (b) $\vec v$ parallèle à $\vec B$, force magnétique nulle, rien ne change (0,5) ; (c) déviation selon $+\vec u_x$ (0,25), énergie inchangée car la force magnétique ne travaille pas (0,25).` },
+        ],
+      },
+      {
+        t: String.raw`Bobine épaisse : théorème d'Ampère, flux, force de Laplace`,
+        from: String.raw`d'après l'exemple du cours (solénoïde infini, contours rectangulaires) et le TD5, exercice 5, avec un bobinage épais, prolongé par un calcul de flux (TD0) et une force de Laplace (cours)`,
+        enonce: [
+          { p: String.raw`Une bobine longue, d'axe $(Oz)$, est faite d'un fil de cuivre de section carrée $s_f$, enroulé en spires circulaires jointives sur plusieurs couches. Le bobinage remplit toute la région $R_1 \le r \le R_2$, en coordonnées cylindriques $(r, \theta, z)$ de base $(\vec e_r, \vec e_\theta, \vec e_z)$. Le fil est parcouru par un courant permanent $i$ qui tourne autour de l'axe dans le sens de $+\vec e_\theta$.` },
+          { p: String.raw`On modélise le bobinage par une densité volumique de courant uniforme $\vec j = j\,\vec e_\theta$, avec $j = \dfrac{i}{s_f}$, dans la région $R_1 \le r \le R_2$. Le cœur de la bobine ($r \lt R_1$) et l'extérieur ($r \gt R_2$) sont vides. La bobine est assez longue pour être considérée comme infinie, et on admet que le champ magnétique est nul à l'extérieur ($r \gt R_2$).` },
+          { svg: figBobine, cap: String.raw`À gauche, la bobine vue de dessus. À droite, une coupe par un plan contenant l'axe : le courant s'enfonce dans la feuille à droite de l'axe et en sort à gauche. En pointillés, le contour $ABCD$ de la question 2.` },
+          { p: String.raw`Données : $R_1 = 3\ \mathrm{cm}$, $R_2 = 6\ \mathrm{cm}$, $i = 10\ \mathrm{A}$, $s_f = 2\ \mathrm{mm^2}$, soit $j = 5\cdot 10^{6}\ \mathrm{A\cdot m^{-2}}$.` },
+        ],
+        q: [
+          { q: String.raw`Soit $M$ un point quelconque. En étudiant le plan passant par $M$ et perpendiculaire à l'axe $(Oz)$, donne la direction de $\vec B(M)$. De quelle variable dépend-il ? Quelle est la forme des lignes de champ ?`, pts: 1,
+            corr: [
+              { p: String.raw`Le plan $(M, \vec e_r, \vec e_\theta)$ est perpendiculaire à l'axe. Les courants sont des cercles d'axe $(Oz)$, répartis de la même façon au-dessus et au-dessous de ce plan (bobine infinie) : la symétrie par rapport à ce plan change $z$ en $-z$ et laisse $\vec j = j\,\vec e_\theta$ inchangé. C'est un plan de symétrie des courants.` },
+              { p: String.raw`$\vec B$ est orthogonal à un plan de symétrie des courants : il est porté par $\vec e_z$.` },
+              { p: String.raw`La distribution est invariante par rotation autour de $(Oz)$ et par translation le long de $(Oz)$ : la norme ne dépend ni de $\theta$ ni de $z$.` },
+              { f: String.raw`\vec B(M) = B(r)\,\vec e_z` },
+              { p: String.raw`Les lignes de champ sont des droites parallèles à l'axe.` },
+              { warn: String.raw`Ne confonds pas avec le fil rectiligne ou le tore, où $\vec B$ est selon $\vec e_\theta$. Ici ce sont les courants qui sont selon $\vec e_\theta$, et le champ est selon l'axe. Le plan qui contient l'axe et $M$ est, lui, un plan d'antisymétrie des courants : $\vec B$ y est contenu, ce qui ne suffit pas à fixer sa direction.` },
+            ],
+            crit: String.raw`Plan perpendiculaire à l'axe reconnu comme plan de symétrie des courants (0,5) ; $\vec B$ selon $\vec e_z$ (0,25) ; invariances, $B(r)$, lignes de champ parallèles à l'axe (0,25).` },
+          { q: String.raw`Applique le théorème d'Ampère au contour rectangulaire $ABCD$ de la figure, parcouru dans le sens $A \to B \to C \to D$ : $AB$, de longueur $\ell$, est parallèle à l'axe à la distance $r$ de celui-ci, et $CD$ est à l'extérieur de la bobine. Détermine $\vec B$ dans le cœur ($r \lt R_1$), puis dans le bobinage ($R_1 \lt r \lt R_2$). Le champ est-il continu en $r = R_1$ et en $r = R_2$ ? Calcule sa norme $B_0$ dans le cœur.`, pts: 1.5,
+            corr: [
+              { p: String.raw`Orientation : le contour est parcouru de $A$ vers $B$ dans le sens de $+\vec e_z$, puis de $B$ vers $C$ dans le sens de $+\vec e_r$. La règle de la main droite donne une normale $\vec e_z\wedge\vec e_r = +\vec e_\theta$ : un courant selon $+\vec e_\theta$ qui traverse le rectangle est compté positivement.` },
+              { p: String.raw`Circulation : sur $AB$, $\vec B\cdot d\vec l = B(r)\,dz$. Sur $BC$ et $DA$, le déplacement est radial, perpendiculaire à $\vec B$ : contribution nulle. Sur $CD$, à l'extérieur, le champ est nul.` },
+              { f: String.raw`\oint \vec B\cdot d\vec l = B(r)\,\ell = \mu_0\,I_{\text{enlacé}}` },
+              { p: String.raw`Si $r \lt R_1$ ($AB$ dans le cœur) : le rectangle coupe le bobinage sur toute son épaisseur. La surface traversée par le courant est $\ell\,(R_2 - R_1)$, donc $I_{\text{enlacé}} = j\,\ell\,(R_2 - R_1)$.` },
+              { f: String.raw`\vec B = \mu_0\,j\,(R_2 - R_1)\,\vec e_z \quad (r \lt R_1)`, n: String.raw`Le champ est uniforme dans le cœur.` },
+              { p: String.raw`Si $R_1 \lt r \lt R_2$ ($AB$ dans le bobinage) : seul le courant qui passe entre $r$ et $R_2$ traverse le rectangle, $I_{\text{enlacé}} = j\,\ell\,(R_2 - r)$.` },
+              { f: String.raw`\vec B = \mu_0\,j\,(R_2 - r)\,\vec e_z \quad (R_1 \lt r \lt R_2)` },
+              { p: String.raw`En $r = R_1$ les deux expressions coïncident. En $r = R_2$ la seconde s'annule et rejoint le champ extérieur nul. Le champ est continu : il est uniforme dans le cœur, puis décroît linéairement jusqu'à $0$ à travers le bobinage.` },
+              { f: String.raw`B_0 = \mu_0\,j\,(R_2 - R_1) = 4\pi\cdot 10^{-7}\times 5\cdot 10^{6}\times 3\cdot 10^{-2} = 6\pi\cdot 10^{-2} \approx 0{,}19\ \mathrm{T}` },
+              { p: String.raw`Contrôle : $j\,(R_2 - R_1)$ est le courant qui tourne autour de l'axe par mètre de bobine. Il joue le rôle de $n\,I$ dans la formule $\mu_0\,n\,I$ du solénoïde à une seule couche.` },
+              { warn: String.raw`Dans le bobinage, le courant enlacé est celui qui passe à l'extérieur de $AB$, entre $r$ et $R_2$, pas celui qui passe entre $R_1$ et $r$. C'est l'inverse du cylindre parcouru par un courant axial, où l'on compte ce qui est à l'intérieur du cercle.` },
+            ],
+            crit: String.raw`Orientation du contour et circulation $B(r)\,\ell$ (0,25) ; $I_{\text{enlacé}} = j\,\ell\,(R_2 - R_1)$ et champ uniforme dans le cœur (0,5) ; champ $\mu_0 j (R_2 - r)$ dans le bobinage (0,5) ; continuité et $B_0 = 6\pi\cdot 10^{-2} \approx 0{,}19\ \mathrm{T}$ (0,25).` },
+          { q: String.raw`Calcule le flux $\Phi$ de $\vec B$ à travers une section droite complète de la bobine : le disque d'axe $(Oz)$ et de rayon $R_2$, orienté par $\vec e_z$. Donne l'expression littérale en fonction de $\mu_0$, $j$, $R_1$ et $R_2$, puis la valeur.`, pts: 1,
+            corr: [
+              { p: String.raw`Sur un disque perpendiculaire à l'axe, $d\vec S = r\,dr\,d\theta\,\vec e_z$. Le champ est parallèle à $d\vec S$ mais il n'a pas la même expression dans le cœur et dans le bobinage : on coupe l'intégrale en deux.` },
+              { f: String.raw`\Phi = \iint \vec B\cdot d\vec S = \underbrace{\mu_0\,j\,(R_2 - R_1)\times\pi R_1^2}_{\text{cœur}} + \underbrace{\int_{R_1}^{R_2}\mu_0\,j\,(R_2 - r)\,2\pi r\,dr}_{\text{bobinage}}` },
+              { f: String.raw`\int_{R_1}^{R_2}(R_2 - r)\,r\,dr = \left[\frac{R_2\,r^2}{2} - \frac{r^3}{3}\right]_{R_1}^{R_2} = \frac{R_2^3}{6} - \frac{R_2 R_1^2}{2} + \frac{R_1^3}{3}` },
+              { p: String.raw`On additionne, en mettant $\mu_0\,j\,\pi$ en facteur :` },
+              { f: String.raw`\Phi = \mu_0\,j\,\pi\left(R_2 R_1^2 - R_1^3 + \frac{R_2^3}{3} - R_2 R_1^2 + \frac{2R_1^3}{3}\right) = \frac{\mu_0\,j\,\pi}{3}\,\big(R_2^3 - R_1^3\big)` },
+              { p: String.raw`Application numérique : $R_2^3 - R_1^3 = (216 - 27)\cdot 10^{-6} = 189\cdot 10^{-6}\ \mathrm{m^3}$.` },
+              { f: String.raw`\Phi = \frac{4\pi\cdot 10^{-7}\times 5\cdot 10^{6}\times\pi\times 189\cdot 10^{-6}}{3} = 126\,\pi^2\cdot 10^{-6} \approx 1{,}2\cdot 10^{-3}\ \mathrm{T\cdot m^{2}}` },
+              { p: String.raw`Contrôle d'ordre de grandeur : le flux à travers le cœur seul vaut $B_0\,\pi R_1^2 \approx 5\cdot 10^{-4}\ \mathrm{T\cdot m^2}$, et si le champ valait $B_0$ sur tout le disque on aurait $B_0\,\pi R_2^2 \approx 2\cdot 10^{-3}\ \mathrm{T\cdot m^2}$. Le résultat est bien entre les deux.` },
+              { warn: String.raw`Le flux n'est pas $B_0\,\pi R_2^2$ : le champ décroît dans le bobinage. Et n'oublie pas le facteur $r$ de l'élément de surface $r\,dr\,d\theta$, c'est lui qui donne $2\pi r\,dr$.` },
+            ],
+            crit: String.raw`$d\vec S = r\,dr\,d\theta\,\vec e_z$ et intégrale coupée en deux zones (0,25) ; intégrale sur le bobinage (0,25) ; expression $\frac{\mu_0 j \pi}{3}(R_2^3 - R_1^3)$ (0,25) ; $\Phi = 126\pi^2\cdot 10^{-6} \approx 1{,}2\cdot 10^{-3}\ \mathrm{T\cdot m^2}$ (0,25).` },
+          { q: String.raw`On considère un petit tronçon du fil de la couche la plus interne ($r = R_1$), de longueur $\ell' = 1\ \mathrm{cm}$, parcouru par le courant $i$ dans le sens de $+\vec e_\theta$. Donne la force de Laplace qu'il subit de la part de la bobine : direction, sens et norme. Le bobinage a-t-il tendance à se resserrer ou à s'élargir ? Que vaut la force sur un tronçon identique de la couche la plus externe ($r = R_2$) ?`, pts: 1,
+            corr: [
+              { p: String.raw`Le tronçon est assez court pour être assimilé à un segment $\vec{\ell'} = \ell'\,\vec e_\theta$. En $r = R_1$ le champ vaut $B_0\,\vec e_z$.` },
+              { f: String.raw`\vec F = i\,\vec{\ell'}\wedge\vec B = i\,\ell'\,B_0\,\big(\vec e_\theta\wedge\vec e_z\big) = +\,i\,\ell'\,B_0\,\vec e_r` },
+              { f: String.raw`F = 10\times 10^{-2}\times 6\pi\cdot 10^{-2} = 6\pi\cdot 10^{-3} \approx 1{,}9\cdot 10^{-2}\ \mathrm{N}` },
+              { p: String.raw`La force est radiale et dirigée vers l'extérieur : elle écarte le fil de l'axe. Il en est de même pour toutes les couches où le champ n'est pas nul : le bobinage a tendance à s'élargir. Dans les bobines à champ intense, il faut le fretter pour qu'il n'éclate pas.` },
+              { p: String.raw`En $r = R_2$ le champ est nul : $\vec F = \vec 0$. La force décroît de la couche interne à la couche externe, comme le champ.` },
+              { warn: String.raw`$\vec e_\theta\wedge\vec e_z = +\vec e_r$ : la base $(\vec e_r, \vec e_\theta, \vec e_z)$ est directe, les produits vectoriels suivent l'ordre $r \to \theta \to z \to r$. Avec le mauvais signe tu conclurais que la bobine se contracte.` },
+            ],
+            crit: String.raw`$\vec F = i\,\vec{\ell'}\wedge\vec B$ selon $+\vec e_r$ (0,5) ; $F = 6\pi\cdot 10^{-3} \approx 1{,}9\cdot 10^{-2}\ \mathrm{N}$ (0,25) ; bobinage qui tend à s'élargir, force nulle en $r = R_2$ (0,25).` },
+        ],
+      },
+    ],
+  },
+};
+})();
+// </partiel5>
+export default { ...part0, ...part1, ...part2, ...part3, ...part5, ...part4, ...part6, ...part7 };
