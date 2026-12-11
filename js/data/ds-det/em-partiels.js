@@ -1,3 +1,5 @@
+// Détail pas à pas des partiels blancs d'électromagnétisme 3 et suivants, regroupés.
+const p3 = (() => {
 // Détail pas à pas du troisième partiel blanc d'électromagnétisme : chaque correction dépliée étape par étape.
 
 const C = 'currentColor';
@@ -372,7 +374,7 @@ const figF5 = (() => {
 })();
 
 
-export default {
+return {
   'em-partiel3': {
     // ================================================================= Exercice 1
     '0.0': [
@@ -873,3 +875,815 @@ export default {
     ],
   },
 };
+
+})();
+
+const p4 = (() => {
+// Détail pas à pas du quatrième partiel blanc d'électromagnétisme : chaque correction dépliée étape par étape.
+
+const C = 'currentColor';
+const ACC = 'var(--acc)';
+const SUN = 'var(--sun)';
+const n1 = (v) => Math.round(v * 10) / 10;
+const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}">${body}</svg>`;
+const ln = (x1, y1, x2, y2, c = C, dash = '') =>
+  `<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const head = (x, y, ang, c = C) => {
+  const h = 9, w = 3.8, ca = Math.cos(ang), sa = Math.sin(ang);
+  const bx = x - h * ca, by = y - h * sa;
+  return `<path d="M${n1(x)} ${n1(y)} L${n1(bx - w * sa)} ${n1(by + w * ca)} L${n1(bx + w * sa)} ${n1(by - w * ca)} Z" fill="${c}" stroke="${c}" stroke-width="1"/>`;
+};
+const arr = (x1, y1, x2, y2, c = C, dash = '') => ln(x1, y1, x2, y2, c, dash) + head(x2, y2, Math.atan2(y2 - y1, x2 - x1), c);
+const darr = (x1, y1, x2, y2, c = C) => arr(x1, y1, x2, y2, c) + head(x1, y1, Math.atan2(y1 - y2, x1 - x2), c);
+const tx = (x, y, s, anchor = 'start', c = C) => `<text x="${n1(x)}" y="${n1(y)}" fill="${c}" font-size="13" text-anchor="${anchor}">${s}</text>`;
+const it = (s) => `<tspan font-style="italic">${s}</tspan>`;
+const sb = (s) => `<tspan baseline-shift="sub" font-size="10">${s}</tspan>`;
+const circ = (cx, cy, r, c = C, dash = '') => `<circle cx="${n1(cx)}" cy="${n1(cy)}" r="${n1(r)}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const dot = (x, y, c = C, r = 3) => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" stroke="${c}" stroke-width="1"/>`;
+const ell = (cx, cy, rx, ry, c = C) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" stroke="${c}" fill="none" stroke-width="1.6"/>`;
+const cOut = (x, y, c = C, r = 7) => circ(x, y, r, c) + dot(x, y, c, 1.6);
+const pol = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy - r * Math.sin(deg * Math.PI / 180)];
+const path = (d, c = C, dash = '') => `<path d="${d}" stroke="${c}" fill="none" stroke-width="1.6"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+const R1s = it('R') + sb('1'), R2s = it('R') + sb('2'), Qint = it('Q') + sb('int');
+
+// ---------------------------------------------------------------- Exercice 1
+// Deux plans de symétrie passant par M.
+const figSymSph = (() => {
+  const cx = 150, cy = 150, R1 = 40, R2 = 85;
+  let s = circ(cx, cy, R1, ACC) + circ(cx, cy, R2, SUN) + dot(cx, cy) + tx(cx - 8, cy - 8, it('O'), 'end');
+  const [mx, my] = pol(cx, cy, 125, 25), [p0x, p0y] = pol(cx, cy, 105, 205), [p1x, p1y] = pol(cx, cy, 185, 25), [ex, ey] = pol(cx, cy, 172, 25);
+  s += ln(p0x, p0y, p1x, p1y, SUN, '6 4') + dot(mx, my) + tx(mx - 4, my + 20, it('M'), 'middle');
+  s += arr(mx, my, ex, ey) + tx(ex, ey + 22, it('E'), 'middle');
+  s += tx(p0x - 4, p0y + 20, 'Π' + sb('2'), 'start', SUN);
+  s += tx(cx, cy + 26, 'ρ' + sb('0'), 'middle', ACC) + tx(cx - 70, cy - 62, 'σ', 'end', SUN);
+  const x = 350;
+  s += tx(x, 122, 'Π' + sb('1') + ' : le plan de la feuille', 'start', SUN);
+  s += tx(x, 152, 'Π' + sb('2') + ' : le plan perpendiculaire à la', 'start', SUN) + tx(x, 170, 'feuille, qui contient la droite (' + it('OM') + ')', 'start', SUN);
+  s += tx(x, 200, 'Chacun coupe la boule et la sphère') + tx(x, 218, 'en deux moitiés identiques.');
+  s += tx(x, 248, it('E') + ' est dans Π' + sb('1') + ' et dans Π' + sb('2') + ' :') + tx(x, 266, 'il est sur la droite (' + it('OM') + ').');
+  return svg(640, 290, s);
+})();
+
+// La sphère de Gauss, le champ et les éléments de surface.
+const figGaussSph = (() => {
+  const cx = 150, cy = 150, R1 = 34, R2 = 112, r = 66;
+  let s = circ(cx, cy, R1, ACC) + circ(cx, cy, R2, SUN) + circ(cx, cy, r, C, '6 4') + dot(cx, cy) + tx(cx - 8, cy + 16, it('O'), 'end');
+  s += ln(cx, cy, cx, cy - r, C, '3 4') + dot(cx, cy - r) + tx(cx + 9, cy - r - 8, it('M')) + tx(cx + 7, cy - 44, it('r'));
+  for (const [a, lab] of [[30, it('E')], [150, 'd' + it('S')], [210, it('E')], [330, 'd' + it('S')]]) {
+    const [x0, y0] = pol(cx, cy, r, a), [x1, y1] = pol(cx, cy, r + 32, a);
+    const right = a < 90 || a > 270, [lx, ly] = pol(cx, cy, 88, right ? a - 15 : a + 15);
+    s += arr(x0, y0, x1, y1) + tx(lx, ly + 4, lab, right ? 'start' : 'end');
+  }
+  const x = 300;
+  s += tx(x, 84, 'En tirets : la surface de Gauss,') + tx(x, 102, 'sphère de centre ' + it('O') + ' et de rayon ' + it('r') + ',') + tx(x, 120, 'qui passe par ' + it('M') + '.');
+  s += tx(x, 156, 'En chaque point de cette sphère :') + tx(x, 174, it('E') + ' et d' + it('S') + ' sont tous les deux selon ' + it('u') + sb('r') + ',') + tx(x, 192, 'et ' + it('E') + ' a la même norme.');
+  s += tx(x, 228, 'flux = ' + it('E') + '(' + it('r') + ') × 4π' + it('r') + '²', 'start', ACC);
+  return svg(580, 290, s);
+})();
+
+// Ce que contient la sphère de Gauss dans chaque zone.
+const figZones = (() => {
+  const cy = 100, R1 = 30, R2 = 62;
+  const one = (cx, r, l1, l2) => circ(cx, cy, R1, ACC) + circ(cx, cy, R2, SUN) + circ(cx, cy, r, C, '6 4') + dot(cx, cy, C, 2)
+    + tx(cx, 214, l1, 'middle') + tx(cx, 234, l2, 'middle', ACC);
+  let s = one(115, 17, it('r') + ' inférieur à ' + R1s, Qint + ' = ρ' + sb('0') + ' × (4/3)π' + it('r') + '³');
+  s += one(335, 46, it('r') + ' entre ' + R1s + ' et ' + R2s, Qint + ' = ' + it('Q') + sb('1') + ' (toute la boule)');
+  s += one(555, 84, it('r') + ' supérieur à ' + R2s, Qint + ' = ' + it('Q') + sb('1') + ' + ' + it('Q') + sb('2'));
+  return svg(670, 248, s);
+})();
+
+// Allure de E(r) quand Q2 = -Q1.
+const figEplot = (() => {
+  const x0 = 80, yb = 230, xr1 = 200, xr2 = 320, H = 170;
+  let s = arr(x0, yb, 530, yb) + tx(536, yb + 4, it('r')) + arr(x0, yb, x0, 22) + tx(x0 + 10, 28, it('E') + ' (V/m)');
+  let d = `M${x0} ${yb} L${xr1} ${yb - H} `;
+  for (let i = 1; i <= 30; i++) { const u = 1 + i / 30; d += `L${n1(x0 + 120 * u)} ${n1(yb - H / (u * u))} `; }
+  s += path(d, ACC) + ln(xr2, yb - H / 4, xr2, yb, ACC, '3 4') + ln(xr2, yb - 1.5, 500, yb - 1.5, ACC);
+  s += ln(x0, yb - H, xr1, yb - H, C, '3 4') + ln(xr1, yb - H, xr1, yb, C, '3 4') + ln(x0, yb - H / 4, xr2, yb - H / 4, C, '3 4');
+  s += tx(x0 - 8, yb - H + 4, '2·10⁴', 'end') + tx(x0 - 8, yb - H / 4 + 4, '5·10³', 'end') + tx(x0 - 8, yb + 4, '0', 'end');
+  s += tx(xr1, yb + 18, R1s, 'middle') + tx(xr2, yb + 18, R2s, 'middle');
+  s += dot(xr1, yb - H, SUN) + tx(xr1 + 10, yb - H - 6, 'pas de saut : charge en volume', 'start', SUN);
+  s += tx(xr2 + 10, yb - H / 4 - 6, 'saut : charge en surface', 'start', SUN);
+  s += tx(96, 120, 'droite', 'start', ACC) + tx(262, 118, 'en 1/' + it('r') + '²', 'start', ACC) + tx(420, yb - 12, it('E') + ' = 0', 'middle', ACC);
+  return svg(570, 262, s);
+})();
+
+// ---------------------------------------------------------------- Exercice 2
+// Deux points opposés de l'anneau : leurs champs en M.
+const figSymAnneau = (() => {
+  const cx = 180, cy = 235, rx = 115, ry = 32, ym = 110, L = 50;
+  let s = ell(cx, cy, rx, ry, ACC) + arr(cx, 290, cx, 16) + tx(cx - 10, 24, it('z'), 'end');
+  s += dot(cx, cy) + tx(cx - 10, cy + 16, it('O'), 'end');
+  const px = cx + rx, qx = cx - rx, n = Math.hypot(rx, cy - ym), ux = rx / n, uy = (cy - ym) / n;
+  s += dot(px, cy, ACC) + tx(px + 8, cy + 16, it('P'), 'start', ACC) + dot(qx, cy, ACC) + tx(qx - 8, cy + 16, it('P') + '′', 'end', ACC);
+  s += ln(px, cy, cx, ym, C, '4 4') + ln(qx, cy, cx, ym, C, '4 4');
+  const t1x = cx - L * ux, t2x = cx + L * ux, ty = ym - L * uy, sy = ym - 2 * L * uy;
+  s += arr(cx, ym, t1x, ty) + arr(cx, ym, t2x, ty) + ln(t1x, ty, cx, sy, C, '3 4') + ln(t2x, ty, cx, sy, C, '3 4');
+  s += arr(cx, ym, cx, sy, SUN) + dot(cx, ym) + tx(cx - 28, ym + 4, it('M'), 'end');
+  s += tx(t1x - 8, ty - 2, 'd' + it('E') + ' de ' + it('P'), 'end') + tx(t2x + 8, ty - 2, 'd' + it('E') + ' de ' + it('P') + '′', 'start');
+  s += tx(cx + 12, sy + 2, 'somme', 'start', SUN);
+  const x = 350;
+  s += tx(x, 130, it('P') + ' et ' + it('P') + '′ : deux points opposés') + tx(x, 148, 'de l\'anneau, de même charge d' + it('q') + '.');
+  s += tx(x, 180, 'En ' + it('M') + ', leurs champs ont la même norme.');
+  s += tx(x, 212, 'Les parties horizontales s\'annulent,', 'start', SUN) + tx(x, 230, 'les parties selon ' + it('z') + ' s\'ajoutent.', 'start', SUN);
+  return svg(640, 305, s);
+})();
+
+// Le triangle rectangle OPM.
+const figTriangle = (() => {
+  const ox = 130, oy = 225, px = 310, my = 65;
+  let s = arr(ox, 252, ox, 28) + tx(ox - 10, 36, it('z'), 'end');
+  s += ln(ox, oy, px, oy, ACC) + ln(px, oy, ox, my, C, '5 4') + ln(ox, oy - 12, ox + 12, oy - 12) + ln(ox + 12, oy - 12, ox + 12, oy);
+  s += dot(ox, oy) + dot(px, oy, ACC) + dot(ox, my);
+  s += tx(ox - 10, oy + 16, it('O'), 'end') + tx(px + 8, oy + 16, it('P'), 'start', ACC) + tx(ox + 10, my - 2, it('M'));
+  s += tx((ox + px) / 2, oy + 20, it('OP') + ' = ' + it('R'), 'middle', ACC) + tx(ox - 10, (oy + my) / 2 + 4, it('OM') + ' = |' + it('z') + '|', 'end');
+  s += tx((ox + px) / 2 + 12, (oy + my) / 2 - 6, it('PM'));
+  const x = 380;
+  s += tx(x, 100, 'Triangle ' + it('OPM') + ' rectangle en ' + it('O') + ' :') + tx(x, 124, it('PM') + '² = ' + it('OP') + '² + ' + it('OM') + '²', 'start', SUN) + tx(x, 146, it('PM') + '² = ' + it('R') + '² + ' + it('z') + '²', 'start', SUN);
+  s += tx(x, 184, 'Même distance pour tous') + tx(x, 202, 'les points ' + it('P') + ' de l\'anneau.');
+  return svg(600, 265, s);
+})();
+
+// Le déplacement de la charge q' de M1 vers O.
+const figTravail = (() => {
+  const y = 150, xo = 140, xm = 500, xq = 330;
+  let s = arr(60, y, 600, y) + tx(606, y + 4, it('z'));
+  s += ln(xo, 90, xo, 210, ACC) + tx(xo, 234, 'anneau (vu par la tranche)', 'middle', ACC) + dot(xo, y) + dot(xm, y);
+  s += tx(xo, 62, it('O') + ' : ' + it('V') + ' = 300 V', 'middle') + tx(xm, 62, it('M') + sb('1') + ' : ' + it('V') + ' = 180 V', 'middle');
+  s += tx(xo - 8, y - 8, it('O'), 'end') + tx(xm, y + 20, it('M') + sb('1'), 'middle');
+  s += dot(xq, y, SUN, 4) + tx(xq, y + 20, it('q') + '′', 'middle', SUN);
+  s += arr(xq + 6, y - 18, xq + 76, y - 18) + tx(xq + 8, y - 28, 'force électrique');
+  s += arr(xq - 6, y - 18, xq - 76, y - 18, SUN) + tx(xq - 8, y - 28, 'opérateur', 'end', SUN);
+  s += arr(xm - 10, 190, xo + 20, 190, C, '5 4') + tx((xo + xm) / 2 + 20, 208, 'déplacement : de 180 V vers 300 V', 'middle');
+  return svg(640, 250, s);
+})();
+
+// ---------------------------------------------------------------- Exercice 3
+// Superposition des champs des deux armatures, zone par zone.
+const figSuperp = (() => {
+  const xa = 250, xb = 400, h = 32;
+  let s = ln(xa, 50, xa, 215, ACC) + ln(xb, 50, xb, 215, SUN);
+  s += tx(xa, 38, it('A') + ' : +σ', 'middle', ACC) + tx(xb, 38, it('B') + ' : −σ', 'middle', SUN);
+  s += tx(20, 104, 'champ de ' + it('A'), 'start', ACC) + tx(20, 164, 'champ de ' + it('B'), 'start', SUN);
+  const zones = [[165, -1, 1], [325, 1, 1], [500, 1, -1]];
+  for (const [x, sa, sbb] of zones) s += arr(x - sa * h, 100, x + sa * h, 100, ACC) + arr(x - sbb * h, 160, x + sbb * h, 160, SUN);
+  s += arr(110, 235, 590, 235) + tx(596, 239, it('z')) + ln(xa, 229, xa, 241) + ln(xb, 229, xb, 241) + tx(xa, 255, '0', 'middle') + tx(xb, 255, it('e'), 'middle');
+  s += tx(165, 280, 'total : 0', 'middle') + tx(325, 280, 'total : σ/ε' + sb('0') + ' selon ' + it('u') + sb('z'), 'middle') + tx(500, 280, 'total : 0', 'middle');
+  return svg(640, 295, s);
+})();
+
+// Avant et après l'écartement des armatures.
+const figAvantApres = (() => {
+  const plate = (xa, xb) => {
+    let t = ln(xa, 70, xa, 180, ACC) + ln(xb, 70, xb, 180, SUN);
+    for (const y of [85, 125, 165]) t += tx(xa - 7, y + 4, '+', 'end', ACC) + tx(xb + 7, y + 4, '−', 'start', SUN);
+    for (const y of [105, 145]) t += arr(xa + 10, y, xb - 10, y);
+    return t;
+  };
+  let s = plate(110, 170) + plate(400, 520);
+  s += tx(140, 48, 'avant : écartement ' + it('e'), 'middle') + tx(460, 48, 'après : écartement 2' + it('e'), 'middle');
+  s += tx(140, 208, it('U') + ' = 300 V', 'middle') + tx(140, 228, it('C') + ' = 200 pF', 'middle') + tx(140, 248, it('W') + ' = 9 μJ', 'middle');
+  s += tx(460, 208, it('U') + '′ = 600 V', 'middle') + tx(460, 228, it('C') + '′ = 100 pF', 'middle') + tx(460, 248, it('W') + '′ = 18 μJ', 'middle');
+  s += tx(285, 96, 'même ' + it('Q'), 'middle', SUN) + tx(285, 116, 'même σ', 'middle', SUN) + tx(285, 136, 'même ' + it('E'), 'middle', SUN) + arr(240, 156, 330, 156, SUN);
+  return svg(640, 265, s);
+})();
+
+// ---------------------------------------------------------------- Exercice 4
+// La section traversée par le courant : une couronne.
+const figCouronne = (() => {
+  const cx = 150, cy = 140, a = 45, b = 95;
+  let s = circ(cx, cy, a, ACC) + circ(cx, cy, b, ACC) + dot(cx, cy);
+  for (let d = 0; d < 360; d += 45) { const [x, y] = pol(cx, cy, 70, d); s += cOut(x, y, ACC, 5); }
+  const [ax, ay] = pol(cx, cy, a, 200), [bx, by] = pol(cx, cy, b, 292);
+  s += ln(cx, cy, ax, ay) + tx(cx - 22, cy + 24, it('a'), 'middle') + ln(cx, cy, bx, by) + tx(cx + 30, cy + 46, it('b'));
+  const x = 300;
+  s += tx(x, 96, 'Le courant ne passe que dans le métal :', 'start', ACC) + tx(x, 114, 'la couronne entre ' + it('a') + ' et ' + it('b') + '.', 'start', ACC);
+  s += tx(x, 150, it('S') + ' = π' + it('b') + '² − π' + it('a') + '² = π (' + it('b') + '² − ' + it('a') + '²)');
+  s += tx(x, 186, 'Dans la cavité : aucun courant.');
+  return svg(600, 270, s);
+})();
+
+// Le plan de symétrie des courants passant par M, et B perpendiculaire.
+const figSymB = (() => {
+  const cx = 150, cy = 150, a = 36, b = 72;
+  let s = circ(cx, cy, a, ACC) + circ(cx, cy, b, ACC) + cOut(cx, cy) + tx(cx + 12, cy + 20, it('z'));
+  const [mx, my] = pol(cx, cy, 128, 30), [p0x, p0y] = pol(cx, cy, 100, 210), [p1x, p1y] = pol(cx, cy, 190, 30);
+  s += ln(p0x, p0y, p1x, p1y, SUN, '6 4') + tx(p0x - 2, p0y + 22, 'Π', 'start', SUN);
+  const [c1x, c1y] = pol(cx, cy, 54, 85), [c2x, c2y] = pol(cx, cy, 54, -25);
+  s += ln(c1x, c1y, c2x, c2y, C, '3 4') + cOut(c1x, c1y, ACC, 5) + cOut(c2x, c2y, ACC, 5);
+  const [bx, by] = pol(mx, my, 50, 120);
+  s += dot(mx, my) + tx(mx + 4, my + 22, it('M')) + arr(mx, my, bx, by) + tx(bx - 8, by + 2, it('B'), 'end');
+  const x = 350;
+  s += tx(x, 122, 'Π : plan qui contient l\'axe (' + it('Oz') + ')', 'start', SUN) + tx(x, 140, 'et le point ' + it('M') + ' (vu par la tranche)', 'start', SUN);
+  s += tx(x, 172, 'Les courants de part et d\'autre de Π') + tx(x, 190, 'sont le reflet l\'un de l\'autre.');
+  s += tx(x, 222, it('B') + '(' + it('M') + ') est perpendiculaire à Π :') + tx(x, 240, 'il est selon ' + it('e') + sb('θ') + '.');
+  return svg(640, 285, s);
+})();
+
+// Le contour d'Ampère : cercle de rayon r orienté selon e_theta.
+const figAmpere = (() => {
+  const cx = 150, cy = 150, a = 30, b = 60, r = 105;
+  let s = circ(cx, cy, a, ACC) + circ(cx, cy, b, ACC) + circ(cx, cy, r, C, '6 4') + cOut(cx, cy, C, 5) + tx(cx - 8, cy - 8, it('z'), 'end');
+  for (const d of [90, 210, 330]) { const [x, y] = pol(cx, cy, 45, d); s += cOut(x, y, ACC, 5); }
+  s += head(cx - 5, cy - r, Math.PI) + head(cx + 5, cy + r, 0);
+  const [mx, my] = pol(cx, cy, r, 20), [bx, by] = pol(mx, my, 48, 110), [qx, qy] = pol(cx, cy, 64, 20);
+  s += ln(qx, qy, mx, my, C, '3 4') + tx((qx + mx) / 2, (qy + my) / 2 + 16, it('r'), 'middle');
+  s += dot(mx, my) + tx(mx + 8, my + 14, it('M')) + arr(mx, my, bx, by) + tx(bx + 9, by + 6, it('B'));
+  const x = 320;
+  s += tx(x, 96, 'En tirets : le contour d\'Ampère,') + tx(x, 114, 'cercle d\'axe (' + it('Oz') + ') et de rayon ' + it('r') + ',') + tx(x, 132, 'orienté dans le sens de ' + it('e') + sb('θ') + '.');
+  s += tx(x, 166, it('B') + ' est tangent au cercle, avec la') + tx(x, 184, 'même norme en tout point du cercle.');
+  s += tx(x, 220, 'circulation = ' + it('B') + '(' + it('r') + ') × 2π' + it('r'), 'start', ACC);
+  return svg(590, 290, s);
+})();
+
+// Le courant enlacé quand le contour est dans le métal.
+const figEnlaceMetal = (() => {
+  const cx = 150, cy = 145, a = 40, b = 112, r = 78;
+  let s = circ(cx, cy, a, ACC) + circ(cx, cy, b, ACC) + circ(cx, cy, r, C, '6 4') + dot(cx, cy, C, 2);
+  for (let d = 0; d < 360; d += 60) { const [x, y] = pol(cx, cy, 59, d); s += cOut(x, y, SUN, 5); }
+  for (let d = 22; d < 360; d += 45) { const [x, y] = pol(cx, cy, 95, d); s += cOut(x, y, ACC, 5); }
+  const [ax, ay] = pol(cx, cy, a, 150), [rx, ry] = pol(cx, cy, r, 30);
+  s += ln(cx, cy, ax, ay) + tx(cx - 14, cy + 4, it('a'), 'middle') + ln(cx, cy, rx, ry, C, '3 4') + tx(cx + 22, cy - 2, it('r'), 'middle');
+  const x = 310;
+  s += tx(x, 80, 'En tirets : le contour, de rayon ' + it('r') + '.');
+  s += tx(x, 114, 'En jaune : le courant enlacé, celui', 'start', SUN) + tx(x, 132, 'de la couronne entre ' + it('a') + ' et ' + it('r') + ',', 'start', SUN) + tx(x, 150, 'd\'aire π' + it('r') + '² − π' + it('a') + '².', 'start', SUN);
+  s += tx(x, 184, 'En bleu : le courant du métal qui', 'start', ACC) + tx(x, 202, 'reste hors du contour (pas compté).', 'start', ACC);
+  s += tx(x, 236, 'Cavité : aucun courant.');
+  return svg(580, 285, s);
+})();
+
+// Allure de B(r).
+const figBplot = (() => {
+  const x0 = 90, yb = 230, u = 100, H = 160;
+  let s = arr(x0, yb, 560, yb) + tx(566, yb + 4, it('r')) + arr(x0, yb, x0, 22) + tx(x0 + 10, 28, it('B'));
+  let d = `M${x0} ${yb - 1.5} L${x0 + u} ${yb - 1.5} `;
+  for (let i = 1; i <= 20; i++) { const r = 1 + i / 20; d += `L${n1(x0 + u * r)} ${n1(yb - H * (2 / r) * (r * r - 1) / 3)} `; }
+  for (let i = 1; i <= 26; i++) { const r = 2 + i / 10; d += `L${n1(x0 + u * r)} ${n1(yb - H * 2 / r)} `; }
+  s += path(d, ACC);
+  s += ln(x0, yb - H, x0 + 2 * u, yb - H, C, '3 4') + ln(x0 + 2 * u, yb - H, x0 + 2 * u, yb, C, '3 4');
+  s += tx(x0 - 8, yb - H + 4, '2·10⁻⁴ T', 'end') + tx(x0 - 8, yb + 4, '0', 'end') + tx(x0 + u, yb + 18, it('a'), 'middle') + tx(x0 + 2 * u, yb + 18, it('b'), 'middle');
+  s += dot(x0 + u, yb - 1.5, SUN) + dot(x0 + 2 * u, yb - H, SUN) + tx(x0 + 2 * u + 10, yb - H - 6, 'pas de saut, ni en ' + it('a') + ' ni en ' + it('b'), 'start', SUN);
+  s += tx(x0 + u / 2, yb - 12, it('B') + ' = 0', 'middle', ACC) + tx(x0 + 1.5 * u - 12, 130, 'métal', 'end', ACC) + tx(x0 + 2.9 * u, 96, 'en 1/' + it('r') + ' (comme un fil)', 'start', ACC);
+  return svg(600, 262, s);
+})();
+
+// La force de Laplace sur le fil.
+const figLaplace = (() => {
+  const cx = 120, cy = 150, xf = 360;
+  let s = circ(cx, cy, 22, ACC) + circ(cx, cy, 44, ACC) + dot(cx, cy, C, 2);
+  for (const d of [45, 135, 225, 315]) { const [x, y] = pol(cx, cy, 33, d); s += cOut(x, y, ACC, 4); }
+  s += tx(cx, 92, 'tube : ' + it('I') + ' vers toi', 'middle', ACC);
+  s += cOut(xf, cy, SUN) + tx(xf - 8, cy + 28, 'fil : ' + it('I') + '′ vers toi', 'end', SUN);
+  s += arr(xf, cy - 9, xf, 72) + tx(xf + 9, 84, it('B') + '(' + it('d') + ')');
+  s += arr(xf - 9, cy, xf - 80, cy, SUN) + tx(xf - 46, cy - 9, it('F'), 'middle', SUN);
+  s += arr(xf + 9, cy, xf + 55, cy, C, '4 3') + tx(xf + 60, cy + 4, it('e') + sb('r'));
+  s += ln(cx, cy + 48, cx, 228, C, '3 4') + ln(xf, cy + 34, xf, 228, C, '3 4') + darr(cx, 220, xf, 220) + tx((cx + xf) / 2, 240, it('d'), 'middle');
+  const x = 470;
+  s += tx(x, 100, 'ℓ : vers toi (' + it('e') + sb('z') + ')') + tx(x, 126, it('B') + ' : vers le haut (' + it('e') + sb('θ') + ')');
+  s += tx(x, 152, it('F') + ' : selon −' + it('e') + sb('r') + ',', 'start', SUN) + tx(x, 170, 'donc vers le tube', 'start', SUN);
+  return svg(660, 255, s);
+})();
+
+return {
+  'em-partiel4': {
+    // ------------------------------------------------------------ Exercice 1
+    '0.0': [
+      { t: String.raw`Comment démarrer : lire le mot « densité »`, b: [
+        { p: String.raw`Une densité de charge, c'est toujours « une charge divisée par la taille de l'objet qui la porte ». Il suffit de savoir si l'objet est un volume, une surface ou une ligne.` },
+        { list: [
+          String.raw`$\rho_0$ : densité volumique, des coulombs par mètre cube, $\mathrm{C\cdot m^{-3}}$ ;`,
+          String.raw`$\sigma$ : densité surfacique, des coulombs par mètre carré, $\mathrm{C\cdot m^{-2}}$.`,
+        ] },
+        { p: String.raw`Dans l'autre sens : charge = densité fois taille. Comme les densités sont uniformes (la même partout), il n'y a pas d'intégrale, juste une multiplication.` },
+      ] },
+      { t: String.raw`La boule : densité volumique fois volume`, b: [
+        { p: String.raw`La boule est pleine de charges. Sa taille est un volume, celui d'une boule de rayon $R_1$ : $\dfrac{4}{3}\pi R_1^3$.` },
+        { f: String.raw`Q_1 = \rho_0\times\frac{4}{3}\pi R_1^3` },
+      ] },
+      { t: String.raw`La sphère : densité surfacique fois aire`, b: [
+        { p: String.raw`La sphère est une peau très mince : les charges sont dessus, pas dedans. Sa taille est une aire, celle d'une sphère de rayon $R_2$ : $4\pi R_2^2$.` },
+        { f: String.raw`Q_2 = \sigma\times 4\pi R_2^2` },
+        { p: String.raw`$Q_2$ a le signe de $\sigma$, que l'énoncé laisse libre.` },
+      ] },
+      { t: String.raw`Contrôle par les unités`, b: [
+        { p: String.raw`$\mathrm{C\cdot m^{-3}}\times\mathrm{m^{3}} = \mathrm{C}$ pour $Q_1$, et $\mathrm{C\cdot m^{-2}}\times\mathrm{m^{2}} = \mathrm{C}$ pour $Q_2$. Les deux résultats sont bien des charges.` },
+        { warn: String.raw`Le piège est de mélanger les deux formules de géométrie : $\dfrac{4}{3}\pi R^3$ est un volume (puissance 3), $4\pi R^2$ est une aire (puissance 2). La puissance de $R$ te dit laquelle est laquelle.` },
+      ] },
+    ],
+    '0.1': [
+      { t: String.raw`La méthode, toujours dans le même ordre`, b: [
+        { p: String.raw`Tu ne calcules rien ici. Tu réponds à deux questions séparées, avec deux outils différents :` },
+        { list: [
+          String.raw`la direction du champ : avec les plans de symétrie des charges qui passent par $M$. Rappel de cours : $\vec E(M)$ est contenu dans tout plan de symétrie des charges passant par $M$ ;`,
+          String.raw`la variable : avec les invariances. Si la distribution ne change pas quand on fait varier une coordonnée, la norme du champ ne dépend pas de cette coordonnée.`,
+        ] },
+      ] },
+      { t: String.raw`Symétries : chercher les plans qui passent par M`, b: [
+        { svg: figSymSph, cap: String.raw`Deux des plans de symétrie passant par $M$. Tous ceux qui contiennent la droite $(OM)$ conviennent.` },
+        { p: String.raw`Prends un plan qui contient la droite $(OM)$. Il passe par le centre $O$, donc il coupe la boule et la sphère en deux moitiés qui sont le reflet l'une de l'autre : c'est un plan de symétrie des charges. Et il y en a une infinité (tous ceux qui tournent autour de la droite $(OM)$).` },
+        { p: String.raw`$\vec E(M)$ doit être dans chacun de ces plans à la fois. La seule direction commune à tous est leur intersection, la droite $(OM)$. Or la direction de $O$ vers $M$, c'est $\vec u_r$ : le champ est porté par $\vec u_r$.` },
+      ] },
+      { t: String.raw`Invariances : chercher ce qui ne change rien`, b: [
+        { p: String.raw`En coordonnées sphériques, un point est repéré par $r$ (distance à $O$) et par deux angles $\theta$ et $\varphi$. Fais tourner la boule et la sphère autour de $O$, de n'importe quel angle : tu retrouves exactement la même distribution.` },
+        { p: String.raw`Changer $\theta$ ou $\varphi$ ne change donc rien : la norme du champ ne dépend ni de $\theta$ ni de $\varphi$. Il ne reste que $r$.` },
+      ] },
+      { t: String.raw`Rassembler les deux résultats`, b: [
+        { f: String.raw`\vec E(M) = E(r)\,\vec u_r` },
+        { p: String.raw`Cette écriture contient tout : la direction ($\vec u_r$) et la variable ($r$). $E(r)$ est un nombre qui peut être positif ou négatif, tu le trouveras avec le théorème de Gauss.` },
+        { warn: String.raw`Sur ta copie, écris les deux arguments : « tout plan contenant $(OM)$ est plan de symétrie » pour la direction, « invariance par toute rotation de centre $O$ » pour la variable. « C'est radial parce que c'est sphérique » ne donne pas les points.` },
+      ] },
+    ],
+    '0.2': [
+      { t: String.raw`L'énoncé du théorème, mot par mot`, b: [
+        { f: String.raw`\Phi = \oiint_S \vec E\cdot d\vec S = \frac{Q_{\text{int}}}{\varepsilon_0}` },
+        { list: [
+          String.raw`$S$ est une surface fermée (elle sépare un dedans d'un dehors), que tu choisis toi-même ;`,
+          String.raw`$d\vec S$ est un petit morceau de cette surface, orienté vers l'extérieur ;`,
+          String.raw`$Q_{\text{int}}$ est la charge qui se trouve à l'intérieur de $S$, et rien d'autre.`,
+        ] },
+        { p: String.raw`En une phrase : le flux de $\vec E$ sortant d'une surface fermée vaut la charge intérieure divisée par $\varepsilon_0$.` },
+      ] },
+      { t: String.raw`Choisir la surface : celle qui rend le flux facile`, b: [
+        { p: String.raw`Tu veux que l'intégrale se réduise à une multiplication. Il faut pour cela une surface fermée qui passe par $M$, sur laquelle $\vec E$ est parallèle à $d\vec S$ et garde la même norme.` },
+        { p: String.raw`Tu sais que $\vec E = E(r)\,\vec u_r$ : la norme est la même partout où $r$ est le même. L'ensemble des points à la distance $r$ de $O$ est la sphère de centre $O$ et de rayon $r$. C'est elle, la surface de Gauss.` },
+        { svg: figGaussSph, cap: String.raw`La surface de Gauss (en tirets) est une sphère imaginaire. Ici elle est dessinée entre la boule et la sphère chargée, mais le calcul du flux est le même quel que soit $r$.` },
+      ] },
+      { t: String.raw`Le flux, ligne par ligne`, b: [
+        { p: String.raw`Sur la sphère, la normale sortante est $\vec u_r$, donc $d\vec S = dS\,\vec u_r$. On fait le produit scalaire, avec $\vec u_r\cdot\vec u_r = 1$ :` },
+        { f: String.raw`\vec E\cdot d\vec S = E(r)\,\vec u_r\cdot dS\,\vec u_r = E(r)\,dS` },
+        { p: String.raw`Tous les points de la surface ont le même $r$, donc $E(r)$ est une constante pour l'intégrale : on la sort. Il reste la somme des $dS$, qui est l'aire de la sphère de rayon $r$ :` },
+        { f: String.raw`\Phi = \oiint_S E(r)\,dS = E(r)\oiint_S dS = E(r)\times 4\pi r^2` },
+      ] },
+      { t: String.raw`Ce qu'il faut retenir de cette étape`, b: [
+        { p: String.raw`Le membre de gauche du théorème est réglé une fois pour toutes : $\Phi = E(r)\times 4\pi r^2$, que $M$ soit dans la boule, entre les deux, ou dehors. À la question suivante, il ne restera qu'à compter la charge intérieure.` },
+        { warn: String.raw`Le rayon de la surface de Gauss est $r$, la distance $OM$. Ce n'est ni $R_1$ ni $R_2$ : ces deux-là sont les rayons des objets chargés, ils ne bougent pas. $r$, lui, est la variable.` },
+      ] },
+    ],
+    '0.3': [
+      { t: String.raw`Le plan : un seul flux, trois charges intérieures`, b: [
+        { p: String.raw`Le théorème de Gauss s'écrit dans les trois zones $E(r)\times 4\pi r^2 = \dfrac{Q_{\text{int}}}{\varepsilon_0}$. Pour chaque zone, tu te poses une seule question : qu'y a-t-il à l'intérieur de ma sphère de rayon $r$ ?` },
+        { svg: figZones, cap: String.raw`La sphère de Gauss (en tirets) dans chacune des trois zones, et la charge qu'elle contient.` },
+      ] },
+      { t: String.raw`Zone 1, dans la boule : la charge intérieure dépend de r`, b: [
+        { p: String.raw`Pour $r \lt R_1$, la sphère de Gauss est à l'intérieur de la boule. Elle ne contient qu'une partie des charges : celles de la petite boule de rayon $r$. Densité fois volume, avec le rayon $r$ :` },
+        { f: String.raw`Q_{\text{int}} = \rho_0\times\frac{4}{3}\pi r^3` },
+        { p: String.raw`On écrit le théorème, puis on isole $E(r)$ en divisant les deux membres par $4\pi r^2$ :` },
+        { f: String.raw`E(r)\times 4\pi r^2 = \frac{\rho_0}{\varepsilon_0}\times\frac{4}{3}\pi r^3` },
+        { f: String.raw`E(r) = \frac{\rho_0}{\varepsilon_0}\times\frac{4\pi r^3}{3\times 4\pi r^2} = \frac{\rho_0\,r}{3\varepsilon_0}`, n: String.raw`Les $4\pi$ se simplifient, et $r^3/r^2 = r$.` },
+      ] },
+      { t: String.raw`Zone 2, entre la boule et la sphère : toute la boule, rien d'autre`, b: [
+        { p: String.raw`Pour $R_1 \lt r \lt R_2$, la sphère de Gauss a avalé toute la boule, mais la sphère chargée de rayon $R_2$ est encore dehors. Donc $Q_{\text{int}} = Q_1$, qui ne dépend plus de $r$.` },
+        { f: String.raw`E(r)\times 4\pi r^2 = \frac{Q_1}{\varepsilon_0} \quad\Longrightarrow\quad E(r) = \frac{Q_1}{4\pi\varepsilon_0\,r^2}` },
+        { p: String.raw`Si on veut l'écrire avec $\rho_0$, on remplace $Q_1 = \rho_0\times\dfrac{4}{3}\pi R_1^3$ :` },
+        { f: String.raw`E(r) = \frac{\rho_0\times 4\pi R_1^3}{3\times 4\pi\varepsilon_0\,r^2} = \frac{\rho_0\,R_1^3}{3\varepsilon_0\,r^2}` },
+      ] },
+      { t: String.raw`Zone 3, à l'extérieur : tout est dedans`, b: [
+        { p: String.raw`Pour $r \gt R_2$, la sphère de Gauss contient la boule et la sphère chargée : $Q_{\text{int}} = Q_1 + Q_2$. Même calcul que dans la zone 2, avec cette nouvelle charge :` },
+        { f: String.raw`E(r)\times 4\pi r^2 = \frac{Q_1 + Q_2}{\varepsilon_0} \quad\Longrightarrow\quad E(r) = \frac{Q_1 + Q_2}{4\pi\varepsilon_0\,r^2}` },
+      ] },
+      { t: String.raw`Contrôle : raccord en R1 et formule connue`, b: [
+        { p: String.raw`En $r = R_1$, la formule de la zone 1 donne $\dfrac{\rho_0 R_1}{3\varepsilon_0}$, et celle de la zone 2 donne $\dfrac{\rho_0 R_1^3}{3\varepsilon_0 R_1^2} = \dfrac{\rho_0 R_1}{3\varepsilon_0}$. Les deux se rejoignent : bon signe.` },
+        { p: String.raw`Dans les zones 2 et 3, tu reconnais $\dfrac{Q}{4\pi\varepsilon_0 r^2}$, le champ d'une charge ponctuelle placée en $O$. Vue de l'extérieur, une distribution à symétrie sphérique agit comme si toute sa charge était au centre.` },
+        { warn: String.raw`L'erreur la plus fréquente : écrire $Q_{\text{int}} = Q_1$ dans la boule. Pour $r \lt R_1$, la surface de Gauss ne contient pas toute la boule, il faut le volume de rayon $r$, pas $R_1$.` },
+      ] },
+    ],
+    '0.4': [
+      { t: String.raw`Annuler le champ extérieur : une condition sur la charge totale`, b: [
+        { p: String.raw`Pour $r \gt R_2$, $E(r) = \dfrac{Q_1 + Q_2}{4\pi\varepsilon_0 r^2}$. Le dénominateur ne peut pas être infini, donc le champ est nul seulement si le numérateur est nul :` },
+        { f: String.raw`Q_1 + Q_2 = 0 \quad\Longleftrightarrow\quad Q_2 = -Q_1` },
+        { p: String.raw`Pour $\sigma$, on reprend la première question, $Q_2 = \sigma\times 4\pi R_2^2$, et on isole $\sigma$ :` },
+        { f: String.raw`\sigma = \frac{Q_2}{4\pi R_2^2} = -\frac{Q_1}{4\pi R_2^2}` },
+        { p: String.raw`$\sigma$ est négative : la sphère porte une charge opposée à celle de la boule.` },
+      ] },
+      { t: String.raw`Préparer l'application numérique`, b: [
+        { p: String.raw`Les deux valeurs demandées se calculent avec la même formule, $E = \dfrac{Q_1}{4\pi\varepsilon_0\,r^2}$ : elle est valable de $R_1$ à $R_2$, bornes comprises côté intérieur. Calcule d'abord le morceau commun, avec $\dfrac{1}{4\pi\varepsilon_0} = 9\cdot 10^{9}$ et $Q_1 = 2\ \mathrm{nC} = 2\cdot 10^{-9}\ \mathrm{C}$ :` },
+        { f: String.raw`\frac{Q_1}{4\pi\varepsilon_0} = 9\cdot 10^{9}\times 2\cdot 10^{-9} = 18\times 10^{9-9} = 18\ \mathrm{V\cdot m}` },
+        { p: String.raw`Puis les rayons au carré, en mètres :` },
+        { f: String.raw`R_1^2 = (3\cdot 10^{-2})^2 = 9\cdot 10^{-4}\ \mathrm{m^2} \qquad R_2^2 = (6\cdot 10^{-2})^2 = 36\cdot 10^{-4}\ \mathrm{m^2}` },
+      ] },
+      { t: String.raw`Les deux valeurs du champ`, b: [
+        { f: String.raw`E(R_1) = \frac{18}{9\cdot 10^{-4}} = \frac{18}{9}\times 10^{4} = 2\cdot 10^{4}\ \mathrm{V\cdot m^{-1}}` },
+        { f: String.raw`E(R_2^-) = \frac{18}{36\cdot 10^{-4}} = \frac{18}{36}\times 10^{4} = 0{,}5\cdot 10^{4} = 5\cdot 10^{3}\ \mathrm{V\cdot m^{-1}}` },
+        { p: String.raw`Rappel : diviser par $10^{-4}$, c'est multiplier par $10^{4}$. Contrôle : $R_2 = 2R_1$ et le champ est en $\dfrac{1}{r^2}$, donc il doit être divisé par $4$. On a bien $2\cdot 10^{4}/4 = 5\cdot 10^{3}$.` },
+        { warn: String.raw`$3\ \mathrm{cm} = 3\cdot 10^{-2}\ \mathrm{m}$, et le carré porte aussi sur la puissance de dix : $(10^{-2})^2 = 10^{-4}$, pas $10^{-2}$.` },
+      ] },
+      { t: String.raw`Continuité : comparer les valeurs de chaque côté`, b: [
+        { p: String.raw`Être continu en un point, c'est avoir la même valeur juste avant et juste après.` },
+        { list: [
+          String.raw`En $r = R_1$ : juste avant, $\dfrac{\rho_0 R_1}{3\varepsilon_0}$ ; juste après, $\dfrac{\rho_0 R_1^3}{3\varepsilon_0 R_1^2} = \dfrac{\rho_0 R_1}{3\varepsilon_0}$. Même valeur : le champ est continu.`,
+          String.raw`En $r = R_2$ : juste avant, $5\cdot 10^{3}\ \mathrm{V\cdot m^{-1}}$ ; juste après, $0$ (on a choisi $Q_2 = -Q_1$). Le champ saute : il est discontinu.`,
+        ] },
+        { svg: figEplot, cap: String.raw`Allure de $E(r)$ dans le cas $Q_2 = -Q_1$ : une droite, puis une décroissance en $1/r^2$, puis zéro.` },
+      ] },
+      { t: String.raw`Pourquoi un saut en R2 et pas en R1`, b: [
+        { p: String.raw`Rappel de cours : le champ est continu à la traversée d'une charge en volume, et il fait un saut de $\dfrac{\sigma}{\varepsilon_0}$ à la traversée d'une surface chargée. En $R_1$ on traverse le bord d'un volume chargé, en $R_2$ on traverse une surface chargée.` },
+        { p: String.raw`Contrôle du saut avec la valeur de $\sigma$ trouvée plus haut :` },
+        { f: String.raw`\frac{|\sigma|}{\varepsilon_0} = \frac{Q_1}{4\pi\varepsilon_0\,R_2^2} = \frac{18}{36\cdot 10^{-4}} = 5\cdot 10^{3}\ \mathrm{V\cdot m^{-1}}` },
+        { p: String.raw`C'est exactement la hauteur du saut, de $5\cdot 10^{3}$ à $0$.` },
+      ] },
+    ],
+    // ------------------------------------------------------------ Exercice 2
+    '1.0': [
+      { t: String.raw`L'unité de la densité et la charge totale`, b: [
+        { p: String.raw`L'anneau est un fil : sa taille est une longueur. $\lambda$ est donc une charge par unité de longueur, en $\mathrm{C\cdot m^{-1}}$.` },
+        { p: String.raw`$\lambda$ est uniforme, donc charge = densité fois longueur. La longueur de l'anneau est le périmètre d'un cercle de rayon $R$, soit $2\pi R$ :` },
+        { f: String.raw`Q = \lambda\times 2\pi R` },
+        { p: String.raw`Contrôle : $\mathrm{C\cdot m^{-1}}\times\mathrm{m} = \mathrm{C}$.` },
+      ] },
+      { t: String.raw`Direction du champ : chercher les plans de symétrie passant par M`, b: [
+        { p: String.raw`Rappel de cours : $\vec E(M)$ est contenu dans tout plan de symétrie des charges qui passe par $M$. Ici $M$ est sur l'axe $(Oz)$.` },
+        { p: String.raw`Prends un plan qui contient l'axe $(Oz)$. Il coupe l'anneau en deux demi-cercles qui sont le reflet l'un de l'autre : c'est un plan de symétrie des charges, et il passe par $M$. Il y en a une infinité, tous ceux qui tournent autour de l'axe.` },
+        { p: String.raw`$\vec E(M)$ est dans tous ces plans à la fois, donc sur leur intersection, qui est l'axe $(Oz)$ :` },
+        { f: String.raw`\vec E(M) = E(z)\,\vec u_z` },
+      ] },
+      { t: String.raw`Le voir sur un dessin : deux points opposés`, b: [
+        { svg: figSymAnneau, cap: String.raw`Les champs créés en $M$ par deux points opposés $P$ et $P'$ : leur somme est sur l'axe.` },
+        { p: String.raw`Chaque point $P$ de l'anneau a un point opposé $P'$. Leurs deux champs en $M$ penchent de façon symétrique : ce qui part vers la gauche compense ce qui part vers la droite. En regroupant tout l'anneau par paires, il ne reste que du $\vec u_z$.` },
+        { warn: String.raw`Cet argument ne marche que si $M$ est sur l'axe. Ailleurs, il n'y a plus assez de plans de symétrie, le champ a une partie radiale, et le théorème de Gauss est inutilisable. C'est pour cela que la suite passe par un calcul direct du potentiel.` },
+      ] },
+    ],
+    '1.1': [
+      { t: String.raw`Le plan : découper, écrire un petit potentiel, additionner`, b: [
+        { p: String.raw`Pas de Gauss ici (pas assez de symétrie). On utilise le calcul direct : on découpe l'anneau en morceaux minuscules, chacun de charge $dq$, assez petits pour être traités comme des charges ponctuelles.` },
+        { p: String.raw`Rappel de cours : une charge ponctuelle $q$ crée à la distance $d$ le potentiel $V = \dfrac{q}{4\pi\varepsilon_0\,d}$ (avec $V = 0$ à l'infini). Il faut donc d'abord la distance entre le morceau, placé en $P$, et le point $M$.` },
+      ] },
+      { t: String.raw`La distance PM par Pythagore`, b: [
+        { svg: figTriangle, cap: String.raw`$O$ est le centre de l'anneau, $P$ un point de l'anneau, $M$ le point de l'axe.` },
+        { p: String.raw`$OP$ est un rayon de l'anneau, dans le plan $z = 0$. $OM$ est sur l'axe, perpendiculaire à ce plan. L'angle en $O$ est donc droit, et $PM$ est l'hypoténuse :` },
+        { f: String.raw`PM^2 = OP^2 + OM^2 = R^2 + z^2 \quad\Longrightarrow\quad PM = \sqrt{R^2 + z^2}` },
+        { p: String.raw`Ça marche aussi pour $z$ négatif, puisque $z$ est au carré.` },
+      ] },
+      { t: String.raw`Le potentiel créé par un seul morceau`, b: [
+        { p: String.raw`On applique la formule de la charge ponctuelle, avec la charge $dq$ et la distance $PM$ :` },
+        { f: String.raw`dV = \frac{dq}{4\pi\varepsilon_0\,PM} = \frac{dq}{4\pi\varepsilon_0\sqrt{R^2 + z^2}}` },
+      ] },
+      { t: String.raw`Additionner tous les morceaux`, b: [
+        { p: String.raw`Le potentiel total est la somme des $dV$ de tous les morceaux, c'est-à-dire une intégrale sur l'anneau. Regarde ce qui change d'un morceau à l'autre : rien, sauf $dq$. $R$ et $z$ sont les mêmes pour tous les points $P$. Tout le reste est une constante, qu'on sort de l'intégrale :` },
+        { f: String.raw`V(M) = \int_{\text{anneau}} dV = \frac{1}{4\pi\varepsilon_0\sqrt{R^2 + z^2}}\int_{\text{anneau}} dq` },
+        { p: String.raw`La somme de tous les $dq$ est la charge totale de l'anneau, $Q$ :` },
+        { f: String.raw`V(M) = \frac{Q}{4\pi\varepsilon_0\sqrt{R^2 + z^2}}` },
+      ] },
+      { t: String.raw`Si tu veux poser l'intégrale explicitement`, b: [
+        { p: String.raw`Un petit arc de l'anneau vu sous l'angle $d\theta$ a pour longueur $R\,d\theta$, donc pour charge $dq = \lambda\,R\,d\theta$. Pour faire tout le tour, $\theta$ va de $0$ à $2\pi$ :` },
+        { f: String.raw`\int_{\text{anneau}} dq = \int_0^{2\pi}\lambda\,R\,d\theta = \lambda\,R\,\big[\theta\big]_0^{2\pi} = \lambda\,R\times 2\pi = Q` },
+        { p: String.raw`On retrouve la charge totale de la première question.` },
+      ] },
+      { t: String.raw`Contrôle`, b: [
+        { p: String.raw`C'est la formule $\dfrac{Q}{4\pi\varepsilon_0\,d}$ d'une charge ponctuelle, avec $d = PM$ : logique, toutes les charges sont à la même distance de $M$. Et $V$ est positif pour $Q$ positive, maximal en $z = 0$ (là où la racine est la plus petite).` },
+        { warn: String.raw`Le potentiel est un nombre : on additionne les $dV$ tels quels, sans projeter. Pour le champ, il aurait fallu projeter chaque $d\vec E$ sur l'axe. C'est pour cela que l'énoncé fait calculer $V$ d'abord.` },
+      ] },
+    ],
+    '1.2': [
+      { t: String.raw`L'outil : le champ est l'opposé de la pente du potentiel`, b: [
+        { p: String.raw`Rappel de cours : $\vec E = -\overrightarrow{\mathrm{grad}}\,V$. Sur l'axe, tu sais déjà que le champ est selon $\vec u_z$ (première question). Il ne reste qu'une composante à calculer, et elle s'obtient en dérivant $V$ par rapport à $z$ :` },
+        { f: String.raw`E(z) = -\frac{dV}{dz}` },
+        { p: String.raw`Tu as $V(z)$ en tout point de l'axe : il suffit de dériver.` },
+      ] },
+      { t: String.raw`Préparer la dérivée : écrire la racine comme une puissance`, b: [
+        { p: String.raw`On isole la constante $K = \dfrac{Q}{4\pi\varepsilon_0}$ et on écrit $\dfrac{1}{\sqrt{X}} = X^{-1/2}$ :` },
+        { f: String.raw`V(z) = K\,(R^2 + z^2)^{-1/2}` },
+        { p: String.raw`C'est de la forme $u^n$ avec $u = R^2 + z^2$ et $n = -\dfrac12$. Rappel : la dérivée de $u^n$ est $n\,u'\,u^{n-1}$.` },
+      ] },
+      { t: String.raw`Dériver, une chose à la fois`, b: [
+        { list: [
+          String.raw`$u = R^2 + z^2$, donc $u' = 2z$ ($R$ est une constante) ;`,
+          String.raw`$n - 1 = -\dfrac12 - 1 = -\dfrac32$.`,
+        ] },
+        { f: String.raw`\frac{dV}{dz} = K\times\left(-\frac12\right)\times 2z\times(R^2 + z^2)^{-3/2} = -\frac{K\,z}{(R^2 + z^2)^{3/2}}`, n: String.raw`Le $\frac12$ et le $2$ se simplifient.` },
+      ] },
+      { t: String.raw`Mettre le signe moins du gradient`, b: [
+        { p: String.raw`$E = -\dfrac{dV}{dz}$ : moins par moins donne plus. On remet $K = \dfrac{Q}{4\pi\varepsilon_0}$ :` },
+        { f: String.raw`\vec E(M) = \frac{Q\,z}{4\pi\varepsilon_0\,(R^2 + z^2)^{3/2}}\,\vec u_z` },
+        { p: String.raw`Contrôle du signe, avec $Q$ positive : pour $z$ positif le champ est selon $+\vec u_z$, pour $z$ négatif selon $-\vec u_z$. Dans les deux cas il s'éloigne de l'anneau, comme le champ de toute charge positive.` },
+      ] },
+      { t: String.raw`Au centre O : par la formule, puis par la symétrie`, b: [
+        { p: String.raw`Par la formule : en $O$, $z = 0$. Le numérateur $Q\,z$ est nul, le dénominateur vaut $R^3$ (non nul), donc $\vec E(O) = \vec 0$.` },
+        { p: String.raw`Par la symétrie : le plan $z = 0$, celui de l'anneau, est un plan de symétrie des charges et il passe par $O$. Le champ en $O$ doit être dans ce plan. Mais il doit aussi être sur l'axe, qui est perpendiculaire à ce plan. Le seul vecteur qui vérifie les deux est le vecteur nul.` },
+        { p: String.raw`Autre façon de le dire, avec le schéma de la première question : en $O$, les champs de deux points opposés $P$ et $P'$ sont exactement opposés, ils s'annulent deux à deux.` },
+        { warn: String.raw`Champ nul ne veut pas dire potentiel nul. En $O$, $V(O) = \dfrac{Q}{4\pi\varepsilon_0 R}$ : c'est même le maximum de $V$ sur l'axe. Et c'est cohérent : à un maximum, la dérivée est nulle, donc $E = -\dfrac{dV}{dz} = 0$.` },
+      ] },
+    ],
+    '1.3': [
+      { t: String.raw`Ce que veut dire « très loin » dans les formules`, b: [
+        { p: String.raw`$z \gg R$ signifie que $R$ est négligeable devant $z$. Dans une somme, on supprime alors le petit terme devant le grand : $R^2 + z^2 \approx z^2$.` },
+        { f: String.raw`\sqrt{R^2 + z^2} \approx \sqrt{z^2} = z \qquad\qquad (R^2 + z^2)^{3/2} \approx (z^2)^{3/2} = z^3`, n: String.raw`On a pris $z \gt 0$, donc $\sqrt{z^2} = z$.` },
+        { warn: String.raw`On ne néglige un terme que dans une somme, devant un terme beaucoup plus grand. On ne remplace jamais $R$ par zéro dans un produit ou tout seul.` },
+      ] },
+      { t: String.raw`Reporter dans le potentiel et dans le champ`, b: [
+        { f: String.raw`V(M) = \frac{Q}{4\pi\varepsilon_0\sqrt{R^2 + z^2}} \approx \frac{Q}{4\pi\varepsilon_0\,z}` },
+        { f: String.raw`E(M) = \frac{Q\,z}{4\pi\varepsilon_0\,(R^2 + z^2)^{3/2}} \approx \frac{Q\,z}{4\pi\varepsilon_0\,z^3} = \frac{Q}{4\pi\varepsilon_0\,z^2}`, n: String.raw`Un $z$ du haut se simplifie avec un $z$ du bas.` },
+      ] },
+      { t: String.raw`Reconnaître le modèle`, b: [
+        { p: String.raw`$\dfrac{Q}{4\pi\varepsilon_0\,z}$ et $\dfrac{Q}{4\pi\varepsilon_0\,z^2}$ sont le potentiel et le champ d'une charge ponctuelle $Q$ placée en $O$, vue à la distance $z$. Le rayon $R$ a disparu : de très loin, on ne distingue plus la forme de l'anneau, il ressemble à un point.` },
+        { p: String.raw`C'est un contrôle utile pour n'importe quelle distribution de charge totale non nulle : loin d'elle, tu dois retrouver la charge ponctuelle.` },
+      ] },
+    ],
+    '1.4': [
+      { t: String.raw`Préparer : la constante et les distances, en mètres`, b: [
+        { p: String.raw`Les trois valeurs demandées contiennent $\dfrac{Q}{4\pi\varepsilon_0}$. Calcule-le une fois, avec $\dfrac{1}{4\pi\varepsilon_0} = 9\cdot 10^{9}$ et $Q = 2\cdot 10^{-9}\ \mathrm{C}$ :` },
+        { f: String.raw`\frac{Q}{4\pi\varepsilon_0} = 9\cdot 10^{9}\times 2\cdot 10^{-9} = 18\ \mathrm{V\cdot m}` },
+        { p: String.raw`Puis la distance $\sqrt{R^2 + z^2}$ en chaque point. En $O$ : $z = 0$, il reste $R = 6\cdot 10^{-2}\ \mathrm{m}$. En $M_1$, garde les centimètres le temps de la racine :` },
+        { f: String.raw`\sqrt{R^2 + z_1^2} = \sqrt{6^2 + 8^2}\ \mathrm{cm} = \sqrt{36 + 64}\ \mathrm{cm} = \sqrt{100}\ \mathrm{cm} = 10\ \mathrm{cm} = 0{,}1\ \mathrm{m}`, n: String.raw`C'est le triangle 3, 4, 5 multiplié par 2 : les valeurs sont choisies pour tomber juste.` },
+      ] },
+      { t: String.raw`Les deux potentiels`, b: [
+        { p: String.raw`Formule : $V = \dfrac{Q}{4\pi\varepsilon_0}\times\dfrac{1}{\sqrt{R^2 + z^2}}$, donc $18$ divisé par la distance.` },
+        { f: String.raw`V(O) = \frac{18}{6\cdot 10^{-2}} = \frac{18}{6}\times 10^{2} = 300\ \mathrm{V}` },
+        { f: String.raw`V(M_1) = \frac{18}{0{,}1} = 18\times 10 = 180\ \mathrm{V}` },
+        { p: String.raw`Contrôle : $V(O)$ est plus grand que $V(M_1)$, normal, le potentiel est maximal au centre.` },
+      ] },
+      { t: String.raw`Le champ en M1`, b: [
+        { p: String.raw`Formule : $E = \dfrac{Q}{4\pi\varepsilon_0}\times\dfrac{z_1}{(R^2 + z_1^2)^{3/2}}$. La puissance $\dfrac32$ veut dire « la racine, puis au cube » : $(R^2 + z_1^2)^{3/2} = (0{,}1)^3 = 10^{-3}\ \mathrm{m^3}$.` },
+        { f: String.raw`E(M_1) = \frac{18\times 8\cdot 10^{-2}}{10^{-3}} = \frac{1{,}44}{10^{-3}} = 1{,}44\cdot 10^{3} = 1440\ \mathrm{V\cdot m^{-1}}`, n: String.raw`$18\times 8 = 144$, donc $18\times 8\cdot 10^{-2} = 1{,}44$.` },
+        { warn: String.raw`Dans $V$, la distance est à la puissance 1. Dans $E$, elle est au cube, avec un $z$ au numérateur. Ne recopie pas l'une pour l'autre.` },
+      ] },
+      { t: String.raw`Le travail : passer par l'énergie potentielle`, b: [
+        { p: String.raw`Rappel de cours : une charge $q'$ placée au potentiel $V$ a l'énergie potentielle $E_p = q'\,V$. Quand elle va de $M_1$ à $O$, la force électrique fournit le travail $W_{\text{él}} = q'\,\big(V(M_1) - V(O)\big)$ (départ moins arrivée).` },
+        { p: String.raw`« Lentement » veut dire sans vitesse : l'opérateur compense exactement la force électrique à chaque instant. Son travail est donc l'opposé :` },
+        { f: String.raw`W_{\text{op}} = -W_{\text{él}} = q'\,\big(V(O) - V(M_1)\big)`, n: String.raw`Arrivée moins départ : c'est la variation d'énergie potentielle de la charge.` },
+        { svg: figTravail, cap: String.raw`La force électrique repousse $q'$ loin de l'anneau. L'opérateur pousse dans l'autre sens, celui du déplacement.` },
+      ] },
+      { t: String.raw`La valeur, puis le signe`, b: [
+        { f: String.raw`W_{\text{op}} = 10^{-9}\times(300 - 180) = 120\cdot 10^{-9} = 1{,}2\cdot 10^{-7}\ \mathrm{J}` },
+        { p: String.raw`Le résultat est positif : l'opérateur fournit de l'énergie. C'est logique, $q'$ et l'anneau sont tous les deux positifs, ils se repoussent, et il faut pousser pour amener $q'$ au centre. L'énergie dépensée est stockée en énergie potentielle : la charge est montée de $180\ \mathrm{V}$ à $300\ \mathrm{V}$.` },
+        { warn: String.raw`Ne calcule pas ce travail avec « force fois distance » : le champ n'est pas constant entre $M_1$ et $O$ (il vaut $1440\ \mathrm{V\cdot m^{-1}}$ en $M_1$ et $0$ en $O$). La différence de potentiel fait le calcul à ta place.` },
+      ] },
+    ],
+    // ------------------------------------------------------------ Exercice 3
+    '2.0': [
+      { t: String.raw`Trois propriétés de cours à réciter`, b: [
+        { p: String.raw`« Conducteur en équilibre » veut dire : les charges libres du métal ne bougent plus. Tout le reste en découle, dans cet ordre :` },
+        { list: [
+          String.raw`si les charges ne bougent plus, c'est qu'aucune force ne les pousse : le champ est nul dans le métal, $\vec E = \vec 0$ ;`,
+          String.raw`champ nul dans le métal, donc (par Gauss) pas de charge dans le volume : les charges sont à la surface. Ici elles se placent sur la face tournée vers l'autre armature, attirées par les charges opposées ;`,
+          String.raw`champ nul, donc pas de variation de potentiel ($dV = -\vec E\cdot d\vec l = 0$) : le potentiel est le même partout dans une armature, $V_A$ dans $A$ et $V_B$ dans $B$.`,
+        ] },
+      ] },
+      { t: String.raw`La densité surfacique : charge divisée par aire`, b: [
+        { p: String.raw`La charge $+Q$ de l'armature $A$ est étalée uniformément sur un disque de rayon $a$, d'aire $S = \pi a^2$. Densité surfacique = charge par unité de surface :` },
+        { f: String.raw`\sigma = \frac{Q}{S} = \frac{Q}{\pi a^2}` },
+        { p: String.raw`Unité : $\mathrm{C\cdot m^{-2}}$. L'armature $B$ porte $-Q$ sur la même aire, donc la densité $-\sigma$.` },
+        { warn: String.raw`L'aire d'un disque est $\pi a^2$. Ce n'est pas $4\pi a^2$ (aire d'une sphère) ni $2\pi a$ (périmètre d'un cercle).` },
+      ] },
+    ],
+    '2.1': [
+      { t: String.raw`Le plan : un champ par armature, puis on additionne`, b: [
+        { p: String.raw`Principe de superposition : le champ créé par plusieurs distributions est la somme vectorielle des champs que chacune créerait seule. Ici, $\vec E = \vec E_A + \vec E_B$.` },
+        { p: String.raw`Le rappel de l'énoncé donne le champ d'un plan seul. Les deux armatures portent $+\sigma$ et $-\sigma$, donc les deux champs ont la même norme, $\dfrac{\sigma}{2\varepsilon_0}$, partout. Seul leur sens change selon l'endroit :` },
+        { list: [
+          String.raw`le champ de $A$ (chargée $+$) s'éloigne de $A$ ;`,
+          String.raw`le champ de $B$ (chargée $-$) pointe vers $B$.`,
+        ] },
+      ] },
+      { t: String.raw`Dessiner les deux champs dans les trois zones`, b: [
+        { svg: figSuperp, cap: String.raw`En haut le champ de $A$ seule, en dessous celui de $B$ seule, dans chacune des trois zones.` },
+        { p: String.raw`Pour chaque zone, place-toi en un point et demande-toi : de quel côté de $A$ suis-je ? de quel côté de $B$ ? Cela donne le sens de chaque flèche.` },
+      ] },
+      { t: String.raw`Entre les armatures : les deux champs vont dans le même sens`, b: [
+        { p: String.raw`Tu es à droite de $A$ : son champ s'éloigne d'elle, vers $+\vec u_z$. Tu es à gauche de $B$ : son champ va vers elle, donc aussi vers $+\vec u_z$.` },
+        { f: String.raw`\vec E = \frac{\sigma}{2\varepsilon_0}\,\vec u_z + \frac{\sigma}{2\varepsilon_0}\,\vec u_z = \frac{2\sigma}{2\varepsilon_0}\,\vec u_z = \frac{\sigma}{\varepsilon_0}\,\vec u_z \qquad (0 \lt z \lt e)` },
+      ] },
+      { t: String.raw`À l'extérieur : les deux champs sont opposés`, b: [
+        { p: String.raw`Pour $z \gt e$ : tu es à droite des deux armatures. Le champ de $A$ s'éloigne de $A$ ($+\vec u_z$), celui de $B$ revient vers $B$ ($-\vec u_z$).` },
+        { p: String.raw`Pour $z \lt 0$ : tu es à gauche des deux. Le champ de $A$ s'éloigne de $A$ ($-\vec u_z$), celui de $B$ va vers $B$ ($+\vec u_z$).` },
+        { f: String.raw`\vec E = \frac{\sigma}{2\varepsilon_0}\,\vec u_z - \frac{\sigma}{2\varepsilon_0}\,\vec u_z = \vec 0 \qquad (z \lt 0 \ \text{ou}\ z \gt e)` },
+      ] },
+      { t: String.raw`Bilan et contrôle`, b: [
+        { p: String.raw`Le champ est uniforme entre les armatures, de norme $\dfrac{\sigma}{\varepsilon_0}$, dirigé de l'armature positive vers l'armature négative, et nul dehors. Le condensateur garde son champ pour lui.` },
+        { p: String.raw`Contrôle : le théorème de Coulomb dit que le champ juste à la surface d'un conducteur vaut $\dfrac{\sigma}{\varepsilon_0}$. C'est bien ce qu'on trouve contre l'armature $A$.` },
+        { warn: String.raw`$\dfrac{\sigma}{2\varepsilon_0}$ est le champ d'un seul plan. S'arrêter là, c'est oublier la deuxième armature : entre les deux, il y a un facteur 2.` },
+      ] },
+    ],
+    '2.2': [
+      { t: String.raw`L'outil : la circulation du champ donne la tension`, b: [
+        { p: String.raw`Rappel de cours : $dV = -\vec E\cdot d\vec l$. En additionnant de $A$ à $B$, on obtient la relation à connaître :` },
+        { f: String.raw`\int_A^B \vec E\cdot d\vec l = V_A - V_B = U` },
+        { p: String.raw`Tu connais $\vec E$ entre les armatures. Il suffit de choisir un chemin de $A$ à $B$ et de calculer l'intégrale. L'énoncé impose le plus simple : l'axe $(Oz)$, de $z = 0$ à $z = e$.` },
+      ] },
+      { t: String.raw`Calculer la circulation le long de l'axe`, b: [
+        { p: String.raw`Sur l'axe, un petit déplacement s'écrit $d\vec l = dz\,\vec u_z$. Le champ est $\vec E = \dfrac{\sigma}{\varepsilon_0}\,\vec u_z$. Produit scalaire, avec $\vec u_z\cdot\vec u_z = 1$ :` },
+        { f: String.raw`\vec E\cdot d\vec l = \frac{\sigma}{\varepsilon_0}\,dz` },
+        { p: String.raw`$\dfrac{\sigma}{\varepsilon_0}$ est une constante (champ uniforme) : on la sort de l'intégrale, et $\displaystyle\int_0^e dz = e$.` },
+        { f: String.raw`U = \int_0^e \frac{\sigma}{\varepsilon_0}\,dz = \frac{\sigma}{\varepsilon_0}\int_0^e dz = \frac{\sigma\,e}{\varepsilon_0}` },
+      ] },
+      { t: String.raw`Faire apparaître Q, comme demandé`, b: [
+        { p: String.raw`L'énoncé veut $U$ en fonction de $Q$, $e$, $S$, $\varepsilon_0$. On remplace $\sigma$ par $\dfrac{Q}{S}$ (première question) :` },
+        { f: String.raw`U = \frac{Q}{S}\times\frac{e}{\varepsilon_0} = \frac{Q\,e}{\varepsilon_0\,S}` },
+        { p: String.raw`Contrôle du signe : $U$ est positive, donc $V_A$ est plus grand que $V_B$. Normal, le champ va toujours des potentiels élevés vers les potentiels bas, et il va de $A$ vers $B$.` },
+      ] },
+      { t: String.raw`La capacité : le rapport Q sur U`, b: [
+        { p: String.raw`Définition du cours : $Q = C\,U$, où $Q$ est la charge de l'armature positive. Diviser par une fraction, c'est multiplier par son inverse :` },
+        { f: String.raw`C = \frac{Q}{U} = Q\times\frac{\varepsilon_0\,S}{Q\,e} = \frac{\varepsilon_0\,S}{e}` },
+        { p: String.raw`$Q$ se simplifie : la capacité ne dépend que de la géométrie ($S$, $e$) et de $\varepsilon_0$. Unité : $\varepsilon_0$ est en $\mathrm{F\cdot m^{-1}}$ et $\dfrac{S}{e}$ en mètres, le produit est en farads.` },
+        { warn: String.raw`Si ton expression de $C$ contient encore $Q$ ou $U$, il y a une erreur. Et la formule $U = E\times e$ n'est valable que parce que le champ est uniforme : c'est le cas du condensateur plan, pas des autres.` },
+      ] },
+    ],
+    '2.3': [
+      { t: String.raw`Convertir et calculer l'aire en gardant le symbole pi`, b: [
+        { p: String.raw`Tout en mètres : $a = 12\ \mathrm{cm} = 12\cdot 10^{-2}\ \mathrm{m}$ et $e = 2\ \mathrm{mm} = 2\cdot 10^{-3}\ \mathrm{m}$.` },
+        { f: String.raw`S = \pi a^2 = \pi\times(12\cdot 10^{-2})^2 = 144\pi\cdot 10^{-4}\ \mathrm{m^2}` },
+        { p: String.raw`Ne remplace pas $\pi$ par $3{,}14$ : la valeur de $\varepsilon_0$ donnée, $\dfrac{1}{36\pi\cdot 10^{9}}$, contient aussi un $\pi$, et les deux vont se simplifier.` },
+      ] },
+      { t: String.raw`La capacité`, b: [
+        { p: String.raw`D'abord $\varepsilon_0\,S$. Multiplier par $\varepsilon_0$, c'est diviser par $36\pi\cdot 10^{9}$ :` },
+        { f: String.raw`\varepsilon_0\,S = \frac{144\pi\cdot 10^{-4}}{36\pi\cdot 10^{9}} = \frac{144}{36}\times 10^{-4-9} = 4\cdot 10^{-13}\ \mathrm{F\cdot m}` },
+        { p: String.raw`Puis on divise par $e$ :` },
+        { f: String.raw`C = \frac{\varepsilon_0\,S}{e} = \frac{4\cdot 10^{-13}}{2\cdot 10^{-3}} = 2\cdot 10^{-13+3} = 2\cdot 10^{-10}\ \mathrm{F} = 200\ \mathrm{pF}`, n: String.raw`$1\ \mathrm{pF} = 10^{-12}\ \mathrm{F}$, et $2\cdot 10^{-10} = 200\cdot 10^{-12}$.` },
+      ] },
+      { t: String.raw`La charge sous 300 V`, b: [
+        { p: String.raw`Définition de la capacité : $Q = C\,U$.` },
+        { f: String.raw`Q = 2\cdot 10^{-10}\times 300 = 600\cdot 10^{-10} = 6\cdot 10^{-8}\ \mathrm{C} = 60\ \mathrm{nC}` },
+      ] },
+      { t: String.raw`Le champ entre les armatures`, b: [
+        { p: String.raw`Le champ est uniforme, donc la question précédente donne $U = E\times e$ (c'est $U = \dfrac{\sigma e}{\varepsilon_0}$ avec $E = \dfrac{\sigma}{\varepsilon_0}$). On isole $E$ :` },
+        { f: String.raw`E = \frac{U}{e} = \frac{300}{2\cdot 10^{-3}} = 150\times 10^{3} = 1{,}5\cdot 10^{5}\ \mathrm{V\cdot m^{-1}}` },
+      ] },
+      { t: String.raw`L'énergie emmagasinée`, b: [
+        { p: String.raw`Rappel de cours : $W = \dfrac12\,Q\,U = \dfrac12\,C\,U^2 = \dfrac{Q^2}{2C}$. Les trois formes sont équivalentes (remplace $Q$ par $CU$). Tu as déjà $Q$ et $U$, prends la première :` },
+        { f: String.raw`W = \frac12\times 6\cdot 10^{-8}\times 300 = 3\cdot 10^{-8}\times 300 = 900\cdot 10^{-8} = 9\cdot 10^{-6}\ \mathrm{J} = 9\ \mathrm{\mu J}` },
+        { p: String.raw`Contrôle avec la deuxième forme : $\dfrac12\times 2\cdot 10^{-10}\times(300)^2 = 10^{-10}\times 9\cdot 10^{4} = 9\cdot 10^{-6}\ \mathrm{J}$. Même résultat.` },
+      ] },
+      { t: String.raw`La tension maximale`, b: [
+        { p: String.raw`La limite porte sur le champ : $E$ ne doit pas dépasser $E_{\max} = 3\cdot 10^{6}\ \mathrm{V\cdot m^{-1}}$. Comme $E = \dfrac{U}{e}$, la tension la plus grande correspond au champ le plus grand :` },
+        { f: String.raw`U_{\max} = E_{\max}\times e = 3\cdot 10^{6}\times 2\cdot 10^{-3} = 6\cdot 10^{3} = 6000\ \mathrm{V}` },
+        { p: String.raw`Contrôle : sous $300\ \mathrm{V}$ le champ vaut $1{,}5\cdot 10^{5}\ \mathrm{V\cdot m^{-1}}$, soit 20 fois moins que la limite. Et $300\times 20 = 6000$ : cohérent.` },
+        { warn: String.raw`Ordre de grandeur à connaître : un condensateur plan de cette taille dans le vide fait quelques dizaines ou centaines de picofarads. Si tu trouves des farads, tu as raté une puissance de dix (souvent le carré de $10^{-2}$).` },
+      ] },
+    ],
+    '2.4': [
+      { t: String.raw`D'abord : qu'est-ce qui ne peut pas changer ?`, b: [
+        { p: String.raw`C'est la seule vraie difficulté de la question. Le générateur est débranché : les armatures ne sont plus reliées à rien. Les charges qu'elles portent ne peuvent ni partir ni arriver. C'est donc la charge qui est constante : $Q = 60\ \mathrm{nC}$.` },
+        { p: String.raw`La tension, elle, n'est plus imposée par personne : elle est libre de changer. La méthode est ensuite mécanique : reprendre chaque formule, y mettre $2e$ à la place de $e$, et garder $Q$.` },
+        { svg: figAvantApres, cap: String.raw`Avant et après l'écartement : la charge, donc la densité $\sigma$ et le champ, ne changent pas.` },
+      ] },
+      { t: String.raw`Le champ ne change pas`, b: [
+        { p: String.raw`$E = \dfrac{\sigma}{\varepsilon_0} = \dfrac{Q}{\varepsilon_0\,S}$. Regarde la formule : $e$ n'y figure pas. $Q$ et $S$ n'ont pas changé, donc $E$ non plus :` },
+        { f: String.raw`E' = E = 1{,}5\cdot 10^{5}\ \mathrm{V\cdot m^{-1}}` },
+      ] },
+      { t: String.raw`La tension double`, b: [
+        { p: String.raw`La tension est le champ fois la distance entre les armatures. Même champ, distance double :` },
+        { f: String.raw`U' = E\times 2e = 2\,(E\,e) = 2U = 2\times 300 = 600\ \mathrm{V}` },
+      ] },
+      { t: String.raw`La capacité est divisée par deux`, b: [
+        { f: String.raw`C' = \frac{\varepsilon_0\,S}{2e} = \frac12\times\frac{\varepsilon_0\,S}{e} = \frac{C}{2} = \frac{200}{2} = 100\ \mathrm{pF}` },
+        { p: String.raw`Contrôle avec la définition : $\dfrac{Q}{U'} = \dfrac{6\cdot 10^{-8}}{600} = 10^{-10}\ \mathrm{F} = 100\ \mathrm{pF}$. Les deux chemins donnent la même chose.` },
+      ] },
+      { t: String.raw`L'énergie double`, b: [
+        { p: String.raw`On prend la forme avec $Q$ (qui est constante) et la nouvelle tension :` },
+        { f: String.raw`W' = \frac12\,Q\,U' = \frac12\,Q\times 2U = 2\times\frac12\,Q\,U = 2W = 18\ \mathrm{\mu J}` },
+        { p: String.raw`Contrôle en chiffres : $\dfrac12\times 6\cdot 10^{-8}\times 600 = 3\cdot 10^{-8}\times 600 = 1{,}8\cdot 10^{-5}\ \mathrm{J} = 18\ \mathrm{\mu J}$.` },
+      ] },
+      { t: String.raw`Le travail de l'opérateur : un bilan d'énergie`, b: [
+        { p: String.raw`Le condensateur est isolé : pas de générateur pour lui donner de l'énergie. Son énergie est pourtant passée de $9$ à $18\ \mathrm{\mu J}$. La différence ne peut venir que de l'opérateur :` },
+        { f: String.raw`W_{\text{op}} = W' - W = 18 - 9 = 9\ \mathrm{\mu J}` },
+        { p: String.raw`Contrôle du signe : les armatures portent des charges opposées, elles s'attirent. Pour les écarter, il faut tirer contre cette attraction, donc fournir un travail positif.` },
+        { warn: String.raw`Si tu gardes $U = 300\ \mathrm{V}$, tout est faux. La tension n'est constante que si le générateur reste branché. Débranché, isolé : c'est $Q$ qui est constante.` },
+      ] },
+    ],
+    // ------------------------------------------------------------ Exercice 4
+    '3.0': [
+      { t: String.raw`L'outil : courant = densité de courant fois section`, b: [
+        { p: String.raw`Rappel de cours : l'intensité est le flux de $\vec j$ à travers la section du conducteur. Quand $\vec j$ est uniforme et perpendiculaire à la section, cela se réduit à $I = j\times S$.` },
+        { p: String.raw`Tout le travail est donc de trouver $S$ : l'aire de la partie de la coupe où le courant passe vraiment.` },
+      ] },
+      { t: String.raw`La section du métal : une couronne`, b: [
+        { svg: figCouronne, cap: String.raw`La coupe du tube. Les points entourés représentent le courant, qui vient vers toi.` },
+        { p: String.raw`L'aire d'une couronne s'obtient par soustraction : le grand disque de rayon $b$ moins le petit disque de rayon $a$ (la cavité).` },
+        { f: String.raw`S = \pi b^2 - \pi a^2 = \pi\,(b^2 - a^2)` },
+      ] },
+      { t: String.raw`Isoler j, et son unité`, b: [
+        { f: String.raw`I = j\times\pi\,(b^2 - a^2) \quad\Longrightarrow\quad j = \frac{I}{\pi\,(b^2 - a^2)}` },
+        { p: String.raw`$j$ est un courant divisé par une aire : des ampères par mètre carré, $\mathrm{A\cdot m^{-2}}$. Le courant va selon $+\vec e_z$, donc $\vec j = j\,\vec e_z$ dans le métal, et $\vec j = \vec 0$ dans la cavité et à l'extérieur.` },
+        { warn: String.raw`$b^2 - a^2$ n'est pas $(b - a)^2$. Et la section n'est pas $\pi b^2$ : la cavité ne conduit rien.` },
+      ] },
+    ],
+    '3.1': [
+      { t: String.raw`La règle pour B : l'inverse de celle pour E`, b: [
+        { p: String.raw`Même démarche que dans l'exercice 1 (symétries pour la direction, invariances pour la variable), mais avec une règle différente pour les symétries :` },
+        { list: [
+          String.raw`$\vec E(M)$ est contenu dans tout plan de symétrie des charges passant par $M$ ;`,
+          String.raw`$\vec B(M)$ est perpendiculaire à tout plan de symétrie des courants passant par $M$.`,
+        ] },
+        { p: String.raw`Pour $\vec B$, un seul plan de symétrie suffit : il n'y a qu'une direction perpendiculaire à un plan.` },
+      ] },
+      { t: String.raw`Trouver un plan de symétrie des courants passant par M`, b: [
+        { svg: figSymB, cap: String.raw`Coupe du tube. Le plan $\Pi$ contient l'axe et $M$ : sur ce dessin, tu le vois par la tranche.` },
+        { p: String.raw`Prends le plan qui contient l'axe $(Oz)$ et le point $M$ : c'est le plan $(M, \vec e_r, \vec e_z)$. Il coupe le tube en deux moitiés qui sont le reflet l'une de l'autre, avec des courants de même sens ($+\vec e_z$) des deux côtés. C'est un plan de symétrie des courants.` },
+        { p: String.raw`$\vec B(M)$ est perpendiculaire à ce plan. Le plan contient $\vec e_r$ et $\vec e_z$, donc la direction perpendiculaire est la troisième de la base : $\vec e_\theta$.` },
+      ] },
+      { t: String.raw`Invariances : de quoi dépend la norme`, b: [
+        { list: [
+          String.raw`Le tube est infini : si tu le fais glisser le long de $(Oz)$, rien ne change. Le champ ne dépend pas de $z$.`,
+          String.raw`Le tube est rond et le courant uniforme : si tu le fais tourner autour de $(Oz)$, rien ne change. Le champ ne dépend pas de $\theta$.`,
+        ] },
+        { p: String.raw`Il ne reste que la coordonnée $r$.` },
+      ] },
+      { t: String.raw`Conclusion`, b: [
+        { f: String.raw`\vec B(M) = B(r)\,\vec e_\theta` },
+        { p: String.raw`Le champ tourne autour de l'axe : ses lignes de champ sont des cercles d'axe $(Oz)$. C'est ce qui va dicter le choix du contour d'Ampère.` },
+        { warn: String.raw`Si tu conclus « $\vec B$ est dans le plan de symétrie, donc selon $\vec e_r$ ou $\vec e_z$ », tu as appliqué la règle de $\vec E$. Pour $\vec B$, c'est perpendiculaire.` },
+      ] },
+    ],
+    '3.2': [
+      { t: String.raw`L'énoncé du théorème d'Ampère`, b: [
+        { f: String.raw`\oint_{\mathcal C} \vec B\cdot d\vec l = \mu_0\,I_{\text{enlacé}}` },
+        { list: [
+          String.raw`$\mathcal C$ est un contour fermé et orienté, que tu choisis ;`,
+          String.raw`$I_{\text{enlacé}}$ est le courant qui traverse la surface tendue sur ce contour, compté positivement s'il va dans le sens donné par la règle de la main droite.`,
+        ] },
+        { p: String.raw`C'est l'équivalent pour $\vec B$ du théorème de Gauss : une circulation sur une ligne fermée à la place d'un flux sur une surface fermée, un courant enlacé à la place d'une charge intérieure.` },
+      ] },
+      { t: String.raw`Choisir le contour et l'orienter`, b: [
+        { p: String.raw`Tu veux que la circulation se réduise à une multiplication. Il faut un contour fermé passant par $M$, le long duquel $\vec B$ est parallèle à $d\vec l$ et de norme constante. Comme $\vec B = B(r)\,\vec e_\theta$, c'est le cercle d'axe $(Oz)$ et de rayon $r$ : une ligne de champ.` },
+        { svg: figAmpere, cap: String.raw`Le contour d'Ampère, ici dessiné à l'extérieur du tube. Le calcul de la circulation est le même quel que soit $r$.` },
+        { p: String.raw`Orientation : dans le sens de $+\vec e_\theta$. Main droite : enroule les doigts dans ce sens, le pouce pointe vers $+\vec e_z$. Un courant selon $+\vec e_z$ est donc compté positivement.` },
+      ] },
+      { t: String.raw`La circulation, ligne par ligne`, b: [
+        { p: String.raw`Sur le cercle, un petit déplacement s'écrit $d\vec l = r\,d\theta\,\vec e_\theta$ (un arc de rayon $r$ et d'angle $d\theta$). Produit scalaire, avec $\vec e_\theta\cdot\vec e_\theta = 1$ :` },
+        { f: String.raw`\vec B\cdot d\vec l = B(r)\,\vec e_\theta\cdot r\,d\theta\,\vec e_\theta = B(r)\,r\,d\theta` },
+        { p: String.raw`Sur le cercle, $r$ est fixé : $B(r)\,r$ sort de l'intégrale, et $\theta$ fait un tour complet.` },
+        { f: String.raw`\oint_{\mathcal C} \vec B\cdot d\vec l = B(r)\,r\int_0^{2\pi} d\theta = B(r)\times 2\pi r` },
+        { p: String.raw`C'est simplement $B$ fois la longueur du cercle. Ce membre de gauche servira pour toutes les zones.` },
+      ] },
+      { t: String.raw`Dans la cavité : rien à enlacer`, b: [
+        { p: String.raw`Pour $r \lt a$, le cercle est dans le vide de la cavité. Le disque qu'il délimite n'est traversé par aucun courant : $I_{\text{enlacé}} = 0$.` },
+        { f: String.raw`B(r)\times 2\pi r = \mu_0\times 0 \quad\Longrightarrow\quad B(r) = 0 \qquad (r \lt a)` },
+      ] },
+      { t: String.raw`À l'extérieur : tout le courant est enlacé`, b: [
+        { p: String.raw`Pour $r \gt b$, le cercle entoure tout le tube. Le disque qu'il délimite est traversé par la totalité du courant, dans le sens positif : $I_{\text{enlacé}} = I$. On divise ensuite par $2\pi r$ :` },
+        { f: String.raw`B(r)\times 2\pi r = \mu_0\,I \quad\Longrightarrow\quad B(r) = \frac{\mu_0\,I}{2\pi r} \quad\Longrightarrow\quad \vec B = \frac{\mu_0\,I}{2\pi r}\,\vec e_\theta \qquad (r \gt b)` },
+      ] },
+      { t: String.raw`Reconnaître le résultat du cours`, b: [
+        { p: String.raw`$\dfrac{\mu_0 I}{2\pi r}$ est le champ d'un fil rectiligne infini parcouru par $I$. Vu de l'extérieur, le tube agit comme si tout son courant passait sur l'axe. Les rayons $a$ et $b$ ont disparu de la formule.` },
+        { warn: String.raw`La circulation vaut $B\times 2\pi r$, le périmètre, et pas $B\times\pi r^2$. L'aire du disque ne sert qu'à compter le courant qui le traverse.` },
+      ] },
+    ],
+    '3.3': [
+      { t: String.raw`Ce qui change, ce qui ne change pas`, b: [
+        { p: String.raw`Même contour (cercle de rayon $r$), même circulation : $B(r)\times 2\pi r$. La seule chose à refaire est le comptage du courant enlacé, parce que le cercle est maintenant dans le métal.` },
+        { svg: figEnlaceMetal, cap: String.raw`Le contour dans le métal : il n'enlace que le courant qui passe entre $a$ et $r$.` },
+      ] },
+      { t: String.raw`Le courant enlacé : densité fois aire traversée`, b: [
+        { p: String.raw`Le disque délimité par le contour contient la cavité (sans courant) et une couronne de métal entre $a$ et $r$. L'aire de cette couronne : grand disque moins petit disque, $\pi r^2 - \pi a^2 = \pi\,(r^2 - a^2)$.` },
+        { p: String.raw`Le courant y est uniforme, de densité $j$ : courant = $j$ fois aire. On remplace ensuite $j$ par son expression de la première question :` },
+        { f: String.raw`I_{\text{enlacé}} = j\times\pi\,(r^2 - a^2) = \frac{I}{\pi\,(b^2 - a^2)}\times\pi\,(r^2 - a^2)` },
+        { f: String.raw`I_{\text{enlacé}} = I\,\frac{r^2 - a^2}{b^2 - a^2}`, n: String.raw`Les $\pi$ se simplifient.` },
+        { p: String.raw`Lecture : c'est $I$ multiplié par une fraction comprise entre 0 et 1, la part de la section du métal qui est à l'intérieur du contour.` },
+      ] },
+      { t: String.raw`Appliquer le théorème et isoler B`, b: [
+        { f: String.raw`B(r)\times 2\pi r = \mu_0\,I\,\frac{r^2 - a^2}{b^2 - a^2}` },
+        { p: String.raw`On divise les deux membres par $2\pi r$ :` },
+        { f: String.raw`B(r) = \frac{\mu_0\,I}{2\pi r}\times\frac{r^2 - a^2}{b^2 - a^2}` },
+        { p: String.raw`C'est le champ du fil infini, multiplié par la même fraction : seul le courant enlacé compte.` },
+      ] },
+      { t: String.raw`Vérifier les raccords en a et en b`, b: [
+        { list: [
+          String.raw`En $r = a$ : $r^2 - a^2 = a^2 - a^2 = 0$, donc $B(a) = 0$. C'est la valeur trouvée dans la cavité.`,
+          String.raw`En $r = b$ : $\dfrac{b^2 - a^2}{b^2 - a^2} = 1$, donc $B(b) = \dfrac{\mu_0 I}{2\pi b}$. C'est la formule extérieure prise en $r = b$.`,
+        ] },
+        { svg: figBplot, cap: String.raw`Allure de $B(r)$ avec les valeurs de l'énoncé : nul dans la cavité, croissant dans le métal, décroissant en $1/r$ dehors.` },
+        { p: String.raw`Le champ est continu partout, parce que le courant est réparti en volume (il n'y a pas de nappe de courant en surface).` },
+        { warn: String.raw`Deux erreurs à éviter pour le courant enlacé dans le métal : prendre $I$ tout entier (le contour n'entoure pas tout le métal) ou prendre $j\,\pi r^2$ (ce serait compter du courant dans la cavité).` },
+      ] },
+    ],
+    '3.4': [
+      { t: String.raw`Préparer : la constante commune`, b: [
+        { p: String.raw`En $r = b$ et en $r = d$ (qui est plus grand que $b$), la bonne formule est celle de l'extérieur : $B = \dfrac{\mu_0 I}{2\pi r}$. Calcule d'abord ce qui ne dépend pas de $r$, avec $\dfrac{\mu_0}{2\pi} = 2\cdot 10^{-7}$ :` },
+        { f: String.raw`\frac{\mu_0\,I}{2\pi} = 2\cdot 10^{-7}\times 20 = 40\cdot 10^{-7} = 4\cdot 10^{-6}\ \mathrm{T\cdot m}` },
+        { p: String.raw`Distances en mètres : $b = 2\cdot 10^{-2}\ \mathrm{m}$, $d = 8\cdot 10^{-2}\ \mathrm{m}$, $\ell = 0{,}5\ \mathrm{m}$.` },
+      ] },
+      { t: String.raw`Les deux champs`, b: [
+        { f: String.raw`B(b) = \frac{4\cdot 10^{-6}}{2\cdot 10^{-2}} = 2\cdot 10^{-6+2} = 2\cdot 10^{-4}\ \mathrm{T}` },
+        { f: String.raw`B(d) = \frac{4\cdot 10^{-6}}{8\cdot 10^{-2}} = 0{,}5\cdot 10^{-4} = 5\cdot 10^{-5}\ \mathrm{T}` },
+        { p: String.raw`Contrôle : $d = 4b$ et le champ est en $\dfrac{1}{r}$, donc $B(d) = \dfrac{B(b)}{4}$. On a bien $2\cdot 10^{-4}/4 = 5\cdot 10^{-5}$.` },
+      ] },
+      { t: String.raw`La force de Laplace : poser les trois vecteurs`, b: [
+        { p: String.raw`Rappel de cours : un fil rectiligne de longueur $\ell$, parcouru par $I'$ et plongé dans un champ uniforme, subit $\vec F = I'\,\vec\ell\wedge\vec B$. $\vec\ell$ est orienté dans le sens du courant du fil, et $\vec B$ est le champ créé par l'autre circuit (ici le tube), à l'endroit du fil.` },
+        { list: [
+          String.raw`$\vec\ell = \ell\,\vec e_z$ : le courant $I'$ va selon $+\vec e_z$ ;`,
+          String.raw`$\vec B = B(d)\,\vec e_\theta$ : le même tout le long du fil, puisque tous ses points sont à la distance $d$ de l'axe.`,
+        ] },
+        { svg: figLaplace, cap: String.raw`Vue en coupe. Le fil et le courant du tube viennent vers toi. Au niveau du fil, $\vec e_\theta$ pointe vers le haut du dessin.` },
+      ] },
+      { t: String.raw`Le produit vectoriel, sans se tromper de signe`, b: [
+        { p: String.raw`La base $(\vec e_r, \vec e_\theta, \vec e_z)$ est directe. En tournant dans l'ordre $r \to \theta \to z \to r$, le produit de deux vecteurs donne le suivant : $\vec e_r\wedge\vec e_\theta = \vec e_z$, $\vec e_\theta\wedge\vec e_z = \vec e_r$, $\vec e_z\wedge\vec e_r = \vec e_\theta$. Dans l'ordre inverse, on met un signe moins :` },
+        { f: String.raw`\vec e_z\wedge\vec e_\theta = -\,\vec e_\theta\wedge\vec e_z = -\,\vec e_r` },
+        { f: String.raw`\vec F = I'\,\ell\,B(d)\,\vec e_z\wedge\vec e_\theta = -\,I'\,\ell\,B(d)\,\vec e_r` },
+        { p: String.raw`Contrôle avec la main droite sur le schéma : index selon $\vec\ell$ (vers toi), majeur selon $\vec B$ (vers le haut), le pouce part vers la gauche, c'est-à-dire vers le tube.` },
+      ] },
+      { t: String.raw`La norme`, b: [
+        { p: String.raw`$\vec\ell$ et $\vec B$ sont perpendiculaires, donc la norme est le simple produit :` },
+        { f: String.raw`F = I'\,\ell\,B(d) = 4\times 0{,}5\times 5\cdot 10^{-5} = 2\times 5\cdot 10^{-5} = 10\cdot 10^{-5} = 1\cdot 10^{-4}\ \mathrm{N}` },
+        { p: String.raw`C'est une force très faible (le poids d'un centième de gramme environ) : normal pour des courants de quelques ampères à quelques centimètres.` },
+      ] },
+      { t: String.raw`Attiré ou repoussé ?`, b: [
+        { p: String.raw`$\vec F$ est selon $-\vec e_r$. Or $\vec e_r$ s'éloigne de l'axe, donc $-\vec e_r$ pointe vers l'axe du tube : le fil est attiré.` },
+        { p: String.raw`C'est la règle du cours : deux courants parallèles de même sens s'attirent, deux courants de sens contraires se repoussent. Si $I'$ était selon $-\vec e_z$, $\vec\ell$ changerait de sens et la force aussi.` },
+        { warn: String.raw`Le champ à mettre dans la force est $B(d)$, celui du tube à l'endroit du fil. Pas $B(b)$, et pas le champ que le fil crée lui-même : un fil n'exerce pas de force sur lui-même.` },
+      ] },
+    ],
+  },
+};
+
+})();
+
+export default { ...p3, ...p4 };

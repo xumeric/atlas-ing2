@@ -27,7 +27,7 @@ export function dsBlocks(blocks) {
 
 // ---- Détail pas à pas d'une correction : un fichier par sujet, chargé seulement quand on ouvre le corrigé.
 const detCache = {};
-const loadDet = (id) => detCache[id] ||= import(`./data/ds-det/${id}.js`).then((m) => m.default[id] || {}, () => ({}));
+const loadDet = (id) => detCache[id] ||= import(`./data/ds-det/${/^em-partiel[3-9]$/.test(id) ? 'em-partiels' : id}.js`).then((m) => m.default[id] || {}, () => ({}));
 function mountDet(el, steps) {
   let n = 0;
   const draw = (focus) => {

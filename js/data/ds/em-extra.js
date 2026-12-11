@@ -2449,7 +2449,7 @@ return {
               { warn: String.raw`Si ta capacité dépend encore de $Q$ ou de $U$, il y a une erreur : une capacité ne dépend que de la géométrie.` },
             ],
             crit: String.raw`Relation entre circulation et différence de potentiel (0,25) ; $U = \dfrac{Qe}{\varepsilon_0 S}$ (0,5) ; $C = \dfrac{\varepsilon_0 S}{e}$ (0,25).` },
-          { q: String.raw`Applications numériques. Calcule la capacité $C$. On charge le condensateur sous la tension $U = 300\ \mathrm{V}$ : calcule la charge $Q$, la norme $E$ du champ entre les armatures et l'énergie $W$ emmagasinée. L'air entre les armatures devient conducteur si le champ dépasse $3\cdot 10^{6}\ \mathrm{V\cdot m^{-1}}$ : quelle tension maximale $U_{\max}$ ce condensateur peut-il supporter ?`, pts: 1,
+          { q: String.raw`Applications numériques. Calcule la capacité $C$. On charge le condensateur sous la tension $U = 300\ \mathrm{V}$ : calcule la charge $Q$, la norme $E$ du champ entre les armatures et l'énergie $W$ emmagasinée. Un isolant placé entre les armatures deviendrait conducteur si le champ dépasse $3\cdot 10^{6}\ \mathrm{V\cdot m^{-1}}$ : quelle tension maximale $U_{\max}$ ce condensateur peut-il supporter ?`, pts: 1,
             corr: [
               { p: String.raw`Aire : $S = \pi a^2 = \pi\times(0{,}12)^2 = 144\pi\cdot 10^{-4}\ \mathrm{m^2}$. Garde le $\pi$ : il se simplifie avec celui de $\varepsilon_0 = \dfrac{1}{36\pi\cdot 10^{9}}$.` },
               { f: String.raw`C = \frac{\varepsilon_0\,S}{e} = \frac{144\pi\cdot 10^{-4}}{36\pi\cdot 10^{9}\times 2\cdot 10^{-3}} = \frac{4\cdot 10^{-13}}{2\cdot 10^{-3}} = 2\cdot 10^{-10}\ \mathrm{F} = 200\ \mathrm{pF}` },
