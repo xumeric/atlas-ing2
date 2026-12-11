@@ -84,7 +84,8 @@ function coursPanel(h3) {
   let from = cut + 1;
   if (cut < 0) { cut = nodes.findIndex((n) => /^Correction/.test(n.querySelector(':scope > strong')?.textContent || '')); from = cut; }
   if (cut < 0) { cut = Math.min(1, nodes.length); from = cut; }
-  const copy = (list) => list.map((n) => n.cloneNode(true));
+  // Les copies ne doivent pas garder l'état « pas encore révélé » des animations du cahier, sinon elles restent invisibles.
+  const copy = (list) => list.map((n) => { const c = n.cloneNode(true); if (c.classList) { c.classList.remove('rv'); c.querySelectorAll('.rv').forEach((x) => x.classList.remove('rv')); c.querySelectorAll('.fig-replay').forEach((x) => x.remove()); } return c; });
   const ans = h('div', { class: 'exi-ans', hidden: true }, copy(nodes.slice(from)));
   const btn = h('button', { type: 'button', class: 'btn exi-all', 'aria-expanded': 'false', onclick: () => { ans.hidden = !ans.hidden; btn.setAttribute('aria-expanded', String(!ans.hidden)); btn.textContent = ans.hidden ? 'Voir la correction' : 'Cacher la correction'; } }, 'Voir la correction');
   return [h('div', { class: 'exi-enonce' }, h('b', {}, h3.textContent), copy(nodes.slice(0, cut))), nodes.length > from ? btn : null, ans];
