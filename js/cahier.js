@@ -10,6 +10,20 @@ async function load(key) {
   if (!(key in cache)) { const r = await fetch(`cahiers/${key}.html`); if (!r.ok) throw new Error(r.status); cache[key] = await r.text(); }
   return cache[key];
 }
+// Notations écrites « i_C », « V_CE,sat » dans le texte : mises en forme avec un vrai indice.
+const SUBS = /(?<![A-Za-z])(\p{L}'?)_([\p{L}0-9]+(?:,(?:sat|off|eff|max|min|on|L))?)/gu;
+function indices(art) {
+  const w = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, { acceptNode: (n) => !n.data.includes('_') || n.parentElement.closest('svg, .tex, .katex, code, pre, sub') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const todo = []; while (w.nextNode()) todo.push(w.currentNode);
+  for (const n of todo) {
+    const frag = document.createDocumentFragment(); let last = 0;
+    for (const m of n.data.matchAll(SUBS)) {
+      frag.append(n.data.slice(last, m.index), h('i', { class: 'vn' }, m[1]), h('sub', {}, m[2].replace(',', ', ')));
+      last = m.index + m[0].length;
+    }
+    if (last) { frag.append(n.data.slice(last)); n.replaceWith(frag); }
+  }
+}
 const build = (html) => {
   const art = h('article', { class: 'cahier sheet', html });
   for (const el of art.querySelectorAll('.tex')) el.innerHTML = tex(el.dataset.tex, true);
@@ -32,9 +46,10 @@ function closeSection() {
   drawer.el.remove(); push(0); removeEventListener('keydown', drawer.key); removeEventListener('hashchange', closeSection);
   drawer.from?.focus?.(); drawer = null;
 }
-export async function openSection(key, idx) {
+/** Volet latéral générique : titre, contenu, pied facultatif. Rend la zone de contenu. */
+export function openDrawer(small, title, footer, label = 'Partie du cours') {
   closeSection();
-  const meta = CAHIERS[key], body = h('div', { class: 'cs-body' }, h('p', { class: 'note' }, 'Chargement…'));
+  const body = h('div', { class: 'cs-body' }, h('p', { class: 'note' }, 'Chargement…'));
   const x = h('button', { type: 'button', class: 'btn', onclick: closeSection }, 'Fermer');
   // Poignée sur le bord gauche : on tire pour régler la largeur (retenue pour la suite) ; flèches au clavier.
   const setW = (w) => { const v = Math.round(Math.max(280, Math.min(innerWidth - 40, w))); el.style.width = v + 'px'; store.set('cours:w', v); push(v); };
@@ -44,19 +59,25 @@ export async function openSection(key, idx) {
     onpointerup: (e) => { grip.releasePointerCapture(e.pointerId); grip.classList.remove('on'); },
     onpointercancel: () => grip.classList.remove('on'),
     onkeydown: (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setW(el.getBoundingClientRect().width + (e.key === 'ArrowLeft' ? 40 : -40)); } } });
-  const el = h('aside', { class: 'cours-side', role: 'dialog', 'aria-label': 'Partie du cours' }, grip,
-    h('header', {}, h('div', {}, h('small', {}, meta.title), h('b', {}, meta.toc[idx])), x),
+  const el = h('aside', { class: 'cours-side', role: 'dialog', 'aria-label': label }, grip,
+    h('header', {}, h('div', {}, h('small', {}, small), h('b', {}, title)), x),
     body,
-    h('footer', {}, h('a', { class: 'btn', href: `#${key}-cahier`, onclick: () => { pending = { key, idx }; } }, 'Ouvrir le cahier complet à cet endroit')));
+    footer ? h('footer', {}, footer) : null);
   drawer = { el, from: document.activeElement, key: (e) => { if (e.key === 'Escape') closeSection(); } };
   const w0 = store.get('cours:w'); if (w0) el.style.width = Math.max(280, Math.min(innerWidth - 40, w0)) + 'px';
   document.body.append(el); addEventListener('keydown', drawer.key); addEventListener('hashchange', closeSection);
   push(Math.round(el.getBoundingClientRect().width));
-  x.focus();
+  x.focus({ preventScroll: true });
+  return body;
+}
+export async function openSection(key, idx) {
+  const meta = CAHIERS[key];
+  const body = openDrawer(meta.title, meta.toc[idx], h('a', { class: 'btn', href: `#${key}-cahier`, onclick: () => { pending = { key, idx }; } }, 'Ouvrir le cahier complet à cet endroit'));
   try {
     const art = build(await load(key)), heads = [...art.querySelectorAll('h2[id]')], keep = [];
     for (let n = heads[idx]?.nextElementSibling; n && !(n.tagName === 'H2' && n.id); n = n.nextElementSibling) keep.push(n);
     art.replaceChildren(...keep);
+    if (key.startsWith('elec-')) indices(art);
     body.replaceChildren(art);
   } catch (e) {
     console.error(e);
@@ -75,7 +96,8 @@ export async function mountCahier(root, key) {
     return null;
   }
   const art = build(html);
-  if (/^elec-[4-7]$/.test(key)) mountExosInline(art, key);   // énoncés et réponses dépliables dans les blocs « Exos »
+  if (/^elec-[4-7]$/.test(key)) mountExosInline(art, key, openDrawer);   // énoncés et réponses dépliables dans les blocs « Exos »
+  if (key.startsWith('elec-')) indices(art);
   const heads = [...art.querySelectorAll('h2[id]')];
   const links = meta.toc.map((t, i) => h('button', { type: 'button', onclick: () => heads[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t));
   root.append(h('div', { class: 'cahier-wrap' },

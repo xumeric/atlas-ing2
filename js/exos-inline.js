@@ -1,7 +1,8 @@
 // Blocs « Exos » des cahiers : l'énoncé de chaque exercice cité s'ouvre sur place, la réponse se révèle à la demande.
-import { h, rich } from './ui.js';
+import { h, rich, tex } from './ui.js';
 import { DOCS } from './data/exos.js';
 import { AIDES } from './data/aides.js';
+import { FORMULES } from './data/aides/elec-d.js';
 
 const AID = [['indice', 'Indice'], ['etape', 'Étape clé'], ['rep', 'Réponse']];
 const toggleBtn = (label, box, cls = 'aid-btn') => {
@@ -121,21 +122,40 @@ function refs(li, art, block, key) {
   return out;
 }
 
-export function mountExosInline(art, key) {
+/** Fiche « Formules et méthode » d'une partie, ouverte dans le volet à côté de l'exercice. */
+function ficheBody(f, label) {
+  const list = (items, cls) => h('ol', { class: cls }, items.map((t) => h('li', { html: rich(t) })));
+  return h('div', { class: 'fm' },
+    f.ex?.[label] ? h('section', { class: 'fm-ex' }, h('h4', {}, 'Pour cet exercice'), h('small', {}, label), list(f.ex[label], 'fm-steps')) : null,
+    h('section', {}, h('h4', {}, 'Formules'),
+      f.formules.map((x) => h('div', { class: 'fm-f' }, h('b', { html: rich(x.t) }), h('div', { class: 'fm-eq', html: tex(x.f, true) }), h('p', { html: rich(x.d) })))),
+    h('section', {}, h('h4', {}, 'Ce que veut dire chaque lettre'),
+      h('dl', { class: 'fm-not' }, f.notations.flatMap(([s, d]) => [h('dt', { html: tex(s) }), h('dd', { html: rich(d) })]))),
+    h('section', {}, h('h4', {}, 'Méthode'), list(f.methode, 'fm-steps')),
+    f.pieges?.length ? h('section', {}, h('h4', {}, 'Pièges'), h('ul', { class: 'fm-pieges' }, f.pieges.map((t) => h('li', { html: rich(t) })))) : null);
+}
+
+export function mountExosInline(art, key, openDrawer) {
   for (const block of art.querySelectorAll('p[data-exos]')) {
     const ol = block.nextElementSibling;
     if (ol?.tagName !== 'OL') continue;
+    let sec = block; while (sec && !(sec.tagName === 'H2' && sec.id)) sec = sec.previousElementSibling;
+    const fiche = FORMULES[key]?.[sec?.id];
     for (const li of ol.children) {
       const list = refs(li, art, block, key);
       if (!list.length) continue;
       const panel = h('div', { class: 'exi-panel', hidden: true });
       let cur = -1;
+      const fm = (label) => fiche && openDrawer ? h('div', { class: 'fm-bar' }, h('button', { type: 'button', class: 'btn fm-open', onclick: () => {
+        openDrawer(sec.textContent, 'Formules et méthode', null, 'Formules et méthode').replaceChildren(ficheBody(fiche, label));
+        setTimeout(() => panel.scrollIntoView({ block: 'start' }), 60);   // la page se resserre : on revient sur l'exercice
+      } }, 'Formules et méthode')) : null;
       const chips = list.map(([label, make, todo], i) => h('button', { type: 'button', class: 'exi-chip', 'aria-expanded': 'false', onclick: () => {
         const open = cur !== i;
         cur = open ? i : -1;
         chips.forEach((c, j) => { c.classList.toggle('on', j === cur); c.setAttribute('aria-expanded', String(j === cur)); });
         panel.hidden = !open;
-        if (open) panel.replaceChildren(...make().flat().filter(Boolean));
+        if (open) panel.replaceChildren(...[fm(label), ...make()].flat().filter(Boolean));
       } }, h('small', {}, 'Énoncé'), label, todo ? h('em', {}, todo) : null));
       li.append(h('div', { class: 'exi-chips' }, chips), panel);
     }

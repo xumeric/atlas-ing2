@@ -853,3 +853,28 @@ html[data-nav='fwd']::view-transition-new(body), html[data-nav='back']::view-tra
 .sub-head h1, .home-title h1 { letter-spacing: -.025em; }
 .search-in { transition: border-color .25s, box-shadow .3s var(--out), background .25s; }
 .search-in:focus { box-shadow: 0 0 0 4px rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .07); }
+
+/* ---- Fiche « Formules et méthode » à côté d'un exercice ---- */
+.fm-bar { position: sticky; top: 8px; z-index: 3; display: flex; justify-content: flex-end; margin-bottom: 8px; pointer-events: none; }
+.fm-open { pointer-events: auto; background: var(--acc); color: #08080c; border-color: transparent; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+.fm-open:hover { filter: brightness(1.08); }
+.fm { display: flex; flex-direction: column; gap: 22px; }
+.fm h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
+.fm-ex { padding: 14px 16px; border-radius: 14px; background: rgba(255,214,102,.07); border: 1px solid rgba(255,214,102,.22); }
+.fm-ex h4 { color: var(--sun); margin-bottom: 2px; }
+.fm-ex small { display: block; color: var(--mute); margin-bottom: 10px; }
+.fm-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
+.fm-f { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); margin-bottom: 10px; }
+.fm-f b { font-weight: 500; font-size: 14px; }
+.fm-eq { margin: 8px 0 6px; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; scrollbar-width: thin; }
+.fm-eq .katex-display { margin: 0; }
+.fm-f p { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.5; }
+.fm-not { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: baseline; }
+.fm-not dt { font-size: 1.05em; white-space: nowrap; }
+.fm-not dd { margin: 0; color: var(--mute); line-height: 1.45; }
+.fm-pieges { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
+.cahier i.vn { font-family: KaTeX_Math, "Times New Roman", serif; font-size: 1.08em; }
+.cahier sub { font-size: .72em; }
+body.cours-open .cahier-wrap { grid-template-columns: minmax(0, 1fr); }
+body.cours-open .cahier-wrap > .toc { display: none; }
+.exi-panel { scroll-margin-top: 12px; }
