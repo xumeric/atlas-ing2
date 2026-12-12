@@ -151,7 +151,7 @@ function renderSheet(blocks) {
     else if (b.list) out.push(h('ul', {}, b.list.map((x) => h('li', { html: rich(x) }))));
     else if (b.warn) out.push(h('div', { class: 'warn' }, h('b', {}, 'Piège'), h('span', { html: rich(b.warn) })));
     else if (b.def) out.push(h('div', { class: 'defn' }, h('b', {}, 'Définition · ' + b.def), h('span', { html: rich(b.is) })));
-    else if (b.method) out.push(h('div', { class: 'method' }, h('b', {}, 'Méthode · ' + b.method), h('ol', {}, b.steps.map((x) => h('li', { html: rich(x) })))));
+    else if (b.method) out.push(h('div', { class: 'method' }, h('b', { html: rich('Méthode · ' + b.method) }), h('ol', {}, b.steps.map((x) => h('li', { html: rich(x) })))));
   }
   return out;
 }

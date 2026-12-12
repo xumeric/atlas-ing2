@@ -23,7 +23,8 @@ export default {
       { f: String.raw`n_{\text{atomes}} = \frac{\mathcal{N}_A\,\rho_{\text{masse}}}{M}`, n: String.raw`$\mathcal{N}_A = 6{,}02\cdot 10^{23}\ \mathrm{mol^{-1}}$, masse volumique en $\mathrm{g/cm^3}$, $M$ en $\mathrm{g/mol}$ : résultat en atomes par $\mathrm{cm^3}$. Multiplie par le nombre d'électrons libres par atome pour avoir $n$. Ordre de grandeur d'un solide : $10^{22}$ atomes par $\mathrm{cm^3}$.` },
       { warn: String.raw`Homonymes et unités. Deux « $\rho$ » : masse volumique ($\mathrm{g/cm^3}$) et résistivité ($\mathrm{\Omega\cdot m}$). Deux « $e$ » : charge et épaisseur. $1\ \mathrm{mm^2} = 10^{-6}\ \mathrm{m^2}$, $1\ \mathrm{cm^{-3}} = 10^{6}\ \mathrm{m^{-3}}$, $1\ \mathrm{\Omega\cdot cm} = 10^{-2}\ \mathrm{\Omega\cdot m}$. Vérifie aussi si on te donne le diamètre ou le rayon.` },
       { h: String.raw`Résistance et température` },
-      { f: String.raw`\rho(T) = \rho_0\,\big(1 + \alpha\,(T - T_0)\big)`, n: String.raw`Loi de Matthiessen, $\alpha$ en $\mathrm{K^{-1}}$. Conducteur : chauffer multiplie les collisions, $\rho$ augmente. Isolant ou semi-conducteur : la chaleur libère de nouveaux porteurs, $\rho$ diminue.` },
+      { f: String.raw`\rho(T) = \rho_0\,\big(1 + \alpha\,(T - T_0)\big)`, n: String.raw`Effet de la température, $\alpha$ en $\mathrm{K^{-1}}$ (pour les impuretés, voir la règle de Matthiessen juste en dessous). Conducteur : chauffer multiplie les collisions, $\rho$ augmente. Isolant ou semi-conducteur : la chaleur libère de nouveaux porteurs, $\rho$ diminue.` },
+      { f: String.raw`\rho = \rho_0 + \sum \Delta\rho_{\text{impuretés}}`, n: String.raw`Règle de Matthiessen (TD 1.2) : les contributions à la résistivité s'ajoutent. Chaque impureté ajoute son $\Delta\rho$ à la résistivité du métal pur $\rho_0 = 1/\gamma_0$. Exemple : cuivre à $1{,}675\ \mathrm{\mu\Omega\cdot cm}$ avec fer, chrome et argent ($0{,}1 + 0{,}05 + 0{,}02$) : $\rho = 1{,}845\ \mathrm{\mu\Omega\cdot cm}$.` },
       { h: String.raw`Les composants et la résistance` },
       { list: [
         String.raw`Passif : ne peut pas augmenter la puissance d'un signal (résistance, bobine, condensateur). Actif : le peut grâce à une alimentation externe (transistor, AOP), presque toujours à semi-conducteurs.`,
@@ -177,6 +178,7 @@ export default {
         String.raw`Dopage P : impureté de la colonne 13, un électron manquant. C'est un accepteur (concentration $N_A$). L'ion fixe est un anion ($-$). Majoritaires : trous, $p \approx N_A$. Minoritaires : électrons, $n = n_i^2/N_A$.`,
         String.raw`Le matériau reste neutre dans son ensemble. Le dopage déplace le niveau de Fermi : vers la BC en N, vers la BV en P.`,
       ] },
+      { warn: String.raw`QCM qui revient (partiel 2022-2023, DS 2019 à 2023) : « les dopages de type P et de type N conduisent à un abaissement de l'énergie de gap ». Le corrigé officiel la compte vraie : au partiel, réponds vrai. Ce que dit la physique : le gap $E_g$ du silicium lui-même ne change pas, mais le dopage crée un niveau d'énergie dans la bande interdite, tout près de la BC (donneur) ou de la BV (accepteur). L'énergie à fournir pour libérer un porteur devient donc bien plus petite que $E_g$. C'est en ce sens que le corrigé parle d'abaissement.` },
       { f: String.raw`n\cdot p = n_i^2`, n: String.raw`Loi d'action de masse : à l'équilibre, à température fixée, avec $n$, $p$ et $n_i$ dans la même unité. Écrire $n \approx N_D$ (ou $p \approx N_A$) suppose un dopage très grand devant $n_i$ : $10^{15}$ à $10^{18}\ \mathrm{cm^{-3}}$ contre $10^{10}$.` },
       { method: String.raw`Exo type : « un atome d'impureté pour $10^{7}$ atomes de silicium »`, steps: [
         String.raw`Colonne de l'impureté : 13, accepteur, type P ; 15, donneur, type N.`,
@@ -325,7 +327,7 @@ export default {
         String.raw`Vérifie : hypothèse bloquée, il faut $V_D \lt V_S$ ; hypothèse passante, il faut $I_D \gt 0$ (de l'anode vers la cathode).`,
         String.raw`Si c'est contradictoire, la diode est dans l'autre état : recommence avec l'autre schéma.`,
       ] },
-      { p: String.raw`Exemple du cours (modèle parfait) : $E = 10\ \mathrm{V}$, $R_1 = 100\ \Omega$, $R_2 = 40\ \Omega$, diode en parallèle sur $R_2$. Supposée bloquée, elle verrait $10\times 40/140 = 2{,}8\ \mathrm{V}$, plus que $0{,}7\ \mathrm{V}$ : contradiction. Elle est donc passante et impose $0{,}7\ \mathrm{V}$ aux bornes de $R_2$. Son courant vaut alors $i = \dfrac{E - V_S}{R_1} - \dfrac{V_S}{R_2}$.` },
+      { p: String.raw`Exemple du cours (modèle parfait) : $E = 10\ \mathrm{V}$, $R_1 = 100\ \Omega$, $R_2 = 40\ \Omega$, diode en parallèle sur $R_2$. Supposée bloquée, elle verrait $10\times 40/140 = 2{,}86\ \mathrm{V}$, plus que $0{,}7\ \mathrm{V}$ : contradiction. Elle est donc passante et impose $0{,}7\ \mathrm{V}$ aux bornes de $R_2$. Son courant vaut alors $i = \dfrac{E - V_S}{R_1} - \dfrac{V_S}{R_2}$.` },
       { h: String.raw`Point de fonctionnement et droite de charge` },
       { f: String.raw`I_D = -\frac{1}{R}\,V_D + \frac{E}{R}`, n: String.raw`Droite de charge d'une source $E$ et d'une résistance $R$ en série avec la diode (loi des mailles). Deux points pour la tracer : $(0\ ;\ E/R)$ et $(E\ ;\ 0)$. Le point de fonctionnement $Q$ est son intersection avec la caractéristique.` },
       { f: String.raw`I_D = \frac{E - V_S}{R + r} \qquad V_D = V_S + r\,I_D`, n: String.raw`Par le calcul, avec le modèle réel. Exemple du cours : $E = 5\ \mathrm{V}$, $R = 100\ \Omega$, $V_S = 0{,}7\ \mathrm{V}$, $r = 1\ \Omega$ donnent $I_D \approx 42{,}6\ \mathrm{mA}$ et $V_D \approx 0{,}74\ \mathrm{V}$. Circuit plus compliqué : remplace d'abord ce que voit la diode par son générateur de Thévenin, la droite devient $I_D = (E_{th} - V_D)/R_{th}$.` },
@@ -354,6 +356,14 @@ export default {
       { f: String.raw`I_R = \frac{V_i - V_Z}{R} \qquad I_R = I_Z + I_L \qquad I_L = \frac{V_Z}{R_L}`, n: String.raw`Loi d'Ohm sur $R$, loi des nœuds, loi d'Ohm sur $R_L$ (même tension $V_Z$ que la Zener). Avec $R$ en $\mathrm{k\Omega}$, les courants sortent en $\mathrm{mA}$.` },
       { f: String.raw`R_{L,min} = \frac{V_Z\,R}{V_i - V_Z} \qquad R_{L,max} = \frac{V_Z}{I_R - I_{Z,max}}`, n: String.raw`Charge variable. $R_{L,min}$ : la charge prend tout le courant ($I_Z = 0$). $R_{L,max}$ : la Zener est à $I_{Z,max}$. Exemple du cours ($R = 222\ \Omega$, $V_i = 20\ \mathrm{V}$, $V_Z = 10\ \mathrm{V}$, $I_{Z,max} = 40\ \mathrm{mA}$) : $I_R \approx 45\ \mathrm{mA}$, $R_{L,min} = 222\ \Omega$ et $R_{L,max} = 10/0{,}005 = 2\ \mathrm{k\Omega}$ (le slide du cours affiche $500\ \Omega$ par erreur).` },
       { f: String.raw`V_{i,min} = V_Z\,\frac{R + R_L}{R_L} \qquad V_{i,max} = R\,I_{Z,max} + V_Z\left(1 + \frac{R}{R_L}\right)`, n: String.raw`Tension d'entrée variable. Exemple du cours ($R = 1\ \mathrm{k\Omega}$, $R_L = 2{,}5\ \mathrm{k\Omega}$, $V_Z = 5\ \mathrm{V}$, $I_{Z,max} = 20\ \mathrm{mA}$) : $V_{i,min} = 7\ \mathrm{V}$ et $V_{i,max} = 27\ \mathrm{V}$.` },
+      { f: String.raw`R_{max} = \frac{V_{i,min} - V_Z}{I_{Z,min} + I_L} \qquad R_{min} = \frac{V_{i,max} - V_Z}{I_{Z,max} + I_L}`, n: String.raw`Bornes de la résistance série (partiel 2023-2024, TD 4.7 et 4.8). $R$ trop grande : $I_Z$ tombe à 0 (ou sous $I_{Z,min}$), la Zener se bloque, plus de régulation. $R$ trop petite : $I_Z$ dépasse $I_{Z,max}$, la Zener est détruite. Si la charge varie, prends le plus grand $I_L$ pour $R_{max}$ et le plus petit pour $R_{min}$. TD 4.8 : $\frac{22 - 18}{0{,}2 + 1} = \frac{28 - 18}{2 + 1} = 3{,}33\ \Omega$.` },
+      { list: [
+        String.raw`Puissance de la Zener : $P_Z = V_Z\,I_Z$, à garder sous $P_{max} = V_Z\,I_{Z,max}$.`,
+        String.raw`Si $V_i$ augmente, $I_R$ augmente. $I_L = V_Z/R_L$ ne bouge pas : c'est $I_Z$ qui augmente pour maintenir la tension.`,
+        String.raw`Si $R_L$ diminue, $I_L$ augmente et $I_Z$ diminue. Quand $I_Z$ arrive à 0, la régulation s'arrête ($R_L$ trop petite).`,
+        String.raw`Ce montage ne convient qu'aux faibles courants de charge (quelques dizaines de $\mathrm{mA}$). Pour plus de courant : Zener sur la base d'un transistor (ballast), la sortie vaut $V_Z - V_{BE}$ (TD 5.9, partiel 2022-2023).`,
+        String.raw`Zener réelle : $u = V_Z + r_Z\,I_Z$, la sortie monte un peu avec $V_i$. Bonne régulation si $R$ est très grande devant $r_Z$ et $R_L$ très grande devant $R$ (DS 2019-2020).`,
+      ] },
       { method: String.raw`Trouver une limite de régulation`, steps: [
         String.raw`Écris les trois équations : $I_R = (V_i - V_Z)/R$, $I_R = I_Z + I_L$, $I_L = V_Z/R_L$.`,
         String.raw`Choisis le cas limite : $I_Z = 0$ (la Zener cesse de réguler) ou $I_Z = I_{Z,max}$ (elle risque la destruction).`,
@@ -362,6 +372,10 @@ export default {
         String.raw`Vérifie le cas « charge débranchée » : tout $I_R$ passe dans la Zener, il doit rester sous $I_{Z,max}$.`,
       ] },
       { warn: String.raw`Tant que $V_i \lt V_{i,min}$, la Zener est bloquée : la charge voit un simple diviseur, $u_L = V_i\,\dfrac{R_L}{R + R_L}$ (pente $R_L/(R + R_L)$ sur la caractéristique de transfert), et la tension n'est pas régulée. Au-delà, $u_L = V_Z$.` },
+      { list: [
+        String.raw`Zener en direct (TD 4.1, 4.5) : elle se comporte comme une diode normale, seuil $0{,}6$ à $0{,}7\ \mathrm{V}$. En inverse : $V_Z$ (idéale) ou $V_Z + r_Z\,I_Z$ (réelle). Deux Zener en série : les $V_Z$ s'ajoutent (TD 4.7).`,
+        String.raw`Redresseur sans seuil (TD 3.7) : une diode dans la boucle d'un AOP. Rappels AOP : courants d'entrée nuls ; boucle ouverte, il sature (sortie $+V_{SAT}$ si $V^+ \gt V^-$, $-V_{SAT}$ sinon) ; boucle fermée sur l'entrée $-$, régime linéaire, $V^+ = V^-$. Résultat : $u_s = u_e$ si $u_e \gt 0$, $u_s = 0$ sinon, sans perdre $0{,}7\ \mathrm{V}$.`,
+      ] },
     ],
     qcm: [
       { q: String.raw`Un générateur $E = 6\ \mathrm{V}$ alimente $R_1 = 200\ \Omega$ en série avec $R_2 = 50\ \Omega$, reliée à la masse. Une diode au silicium parfaite ($V_S = 0{,}7\ \mathrm{V}$) est branchée en parallèle sur $R_2$, anode au point commun de $R_1$ et $R_2$, cathode à la masse. Quel courant traverse la diode ?`,

@@ -50,6 +50,7 @@ export default {
         String.raw`$G_R$ est sans circuit : un circuit entre plusieurs CFC les rendrait mutuellement accessibles, elles n'en formeraient qu'une.`,
         String.raw`Source : sommet sans prédécesseur (aucun arc entrant). Puits : sommet sans successeur (aucun arc sortant). Un graphe quelconque peut en avoir 0 ou plusieurs ; un graphe sans circuit a au moins une source et au moins un puits.`,
       ] },
+      { p: String.raw`Justification à savoir écrire : pars d'un sommet quelconque et avance de successeur en successeur. Sans circuit, tu ne repasses jamais par un sommet déjà vu. Le nombre de sommets est fini, donc tu finis sur un sommet sans successeur : c'est un puits. Le même raisonnement en remontant de prédécesseur en prédécesseur donne une source.` },
       { method: String.raw`Construire le graphe réduit`, steps: [
         String.raw`Calcule toutes les CFC (un sommet seul compte comme une CFC).`,
         String.raw`Dessine un sommet par CFC.`,
@@ -358,7 +359,7 @@ export default {
         String.raw`Marque le sommet initial et ajoute-le à la file d'attente.`,
         String.raw`Tant que la file n'est pas vide : défile le prochain sommet $s$.`,
         String.raw`Pour chaque successeur $s'$ de $s$ : si $s'$ est marqué et $s' \neq \mathrm{Parent}(s)$, STOP, cycle détecté.`,
-        String.raw`Sinon : marque $s'$, enfile $s'$ et note $\mathrm{Parent}(s') \leftarrow s$.`,
+        String.raw`Sinon, si $s'$ n'est pas marqué : marque $s'$, enfile $s'$ et note $\mathrm{Parent}(s') \leftarrow s$.`,
       ] },
       { p: String.raw`Exemple du cours, arêtes $A-B$, $A-C$, $B-D$, $C-D$, départ $A$. On marque $B$ et $C$ (parent $A$). En explorant $B$ : $A$ est marqué mais c'est son parent, puis on marque $D$ (parent $B$). En explorant $C$ : $A$ est son parent, mais $D$ est marqué et $D \neq \mathrm{Parent}(C)$ : cycle détecté.` },
       { warn: String.raw`Retrouver son propre parent déjà marqué n'est pas un cycle : c'est la même arête lue dans l'autre sens. Le cycle est détecté seulement avec un voisin marqué différent du parent.` },
@@ -387,7 +388,7 @@ export default {
       ] },
       { p: String.raw`Ponts de Königsberg : 4 sommets (les rives et les îles), 7 arêtes (les ponts), degrés 5, 3, 3, 3. Quatre sommets de degré impair : pas de cycle eulérien, pas même de chaîne eulérienne. La promenade est impossible.` },
       { h: String.raw`Circuits eulériens (orienté)` },
-      { f: String.raw`\sum_{v \in V} \deg^+(v) = \sum_{v \in V} \deg^-(v)`, n: String.raw`$\deg^+(s)$ : demi-degré extérieur, nombre d'arcs sortant de $s$. $\deg^-(s)$ : demi-degré intérieur, nombre d'arcs entrant en $s$.` },
+      { f: String.raw`\sum_{v \in V} \deg^+(v) = \sum_{v \in V} \deg^-(v) = m`, n: String.raw`$\deg^+(s)$ : demi-degré extérieur, nombre d'arcs sortant de $s$. $\deg^-(s)$ : demi-degré intérieur, nombre d'arcs entrant en $s$. $m$ : nombre d'arcs, chaque arc sort d'un sommet et entre dans un autre.` },
       { p: String.raw`Un graphe orienté $G$ admet un circuit eulérien si et seulement s'il est fortement connexe et si tous les sommets ont autant d'arcs entrants que d'arcs sortants : $\deg^+(s) = \deg^-(s)$ pour tout sommet $s$.` },
       { warn: String.raw`En orienté, le critère n'est pas la parité des degrés. Un sommet avec 3 arcs sortants et 1 arc entrant a un degré total pair, mais il bloque tout circuit eulérien. Et il faut la forte connexité, pas seulement la connexité.` },
       { h: String.raw`Algorithme de Hierholzer` },
@@ -400,6 +401,7 @@ export default {
       ] },
       { h: String.raw`Problème du facteur chinois` },
       { p: String.raw`But : un cycle passant par chaque arête pour un coût total minimum. Si le graphe est eulérien, le cycle eulérien convient et le coût est la somme des poids. Sinon il faut repasser par certaines arêtes. Dans un graphe non orienté, le nombre de sommets de degré impair est toujours pair : on peut les apparier.` },
+      { f: String.raw`\sum_{s \in S} \deg(s) = 2m`, n: String.raw`Preuve demandée à l'exercice 15 : chaque arête compte pour 2, donc la somme des degrés est paire. La part des sommets de degré pair est paire, donc la somme des degrés impairs l'est aussi : il y a un nombre pair de sommets de degré impair.` },
       { method: String.raw`Facteur chinois, cas non orienté`, steps: [
         String.raw`Calcule les degrés et liste les sommets de degré impair.`,
         String.raw`S'il y en a 2 : cherche le plus court chemin entre eux (Dijkstra) et double ses arêtes. Tous les degrés deviennent pairs.`,

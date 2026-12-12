@@ -43,6 +43,7 @@ export default {
         String.raw`Graphe non orienté : la matrice est symétrique, chaque arête donne deux 1.`,
         String.raw`Tester si deux sommets sont adjacents : lecture d'une seule case, c'est son point fort.`,
         String.raw`Graphe pondéré : on range le poids dans la case.`,
+        String.raw`Attention, dans une matrice pondérée, 0 devient ambigu (poids nul ou pas d'arc ?) : code l'absence d'arc par $\infty$ ou par une valeur spéciale.`,
         String.raw`Mémoire : $n^2$ cases quelle que soit la taille. Peu « objet » : un sommet ne connaît pas ses voisins. La numérotation des sommets pose problème quand on ajoute ou supprime un sommet.`,
       ] },
       { list: [
@@ -57,6 +58,11 @@ export default {
         String.raw`Graphe non orienté : une arête entre A et B est mémorisée deux fois (B chez A et A chez B).`,
         String.raw`Graphe pondéré : on mémorise des couples (successeur, poids).`,
         String.raw`Mémoire proportionnelle à $n + m$ ($m$ = taille) : adaptée aux graphes peu denses.`,
+      ] },
+      { list: [
+        String.raw`Coûts à connaître ($n$ ordre, $m$ taille). Matrice : tester une adjacence $O(1)$ ; successeurs d'un sommet (une ligne) ou prédécesseurs (une colonne) $O(n)$ ; mémoire $O(n^2)$.`,
+        String.raw`Liste d'arêtes : tester une adjacence ou trouver les voisins d'un sommet $O(m)$ ; mémoire $O(n + m)$.`,
+        String.raw`Listes de successeurs : nombre de successeurs $O(1)$ (taille de la liste) ; tester si $j$ suit $i$ : parcourir la liste de $i$ ; prédécesseurs $O(n + m)$ sans liste de prédécesseurs ; mémoire $O(n + m)$.`,
       ] },
       { method: String.raw`Choisir une représentation`, steps: [
         String.raw`Liste les opérations que le programme fera le plus souvent : tester une adjacence, parcourir les successeurs, parcourir tous les liens, ajouter ou supprimer des sommets.`,
@@ -84,6 +90,8 @@ export default {
         String.raw`Matrice d'adjacence d'un graphe non orienté : elle doit être symétrique, sinon 0 à la question (examen 2024-2025) ou 1 point retiré (examen 2022-2023).`,
         String.raw`Matrice d'un graphe orienté pondéré (partiel déc. 2022, 2 points) : le poids de l'arc $i \to j$ va en ligne $i$, colonne $j$. Les autres cases restent vides.`,
         String.raw`« Le graphe est-il complet ? » (rattrapage 2025) : « Non, car les sommets ne sont pas deux à deux adjacents. » Cite deux sommets non reliés.`,
+        String.raw`« Que représentent les données des tableaux ? » (rattrapage 2023, 1 point) : « Ce sont les poids des arêtes. » Propriétés attendues sur le même sujet, « sans tenir compte des tableaux » : non orienté, connexe, non pondéré, cyclique. « Cyclique » est le mot des annales pour « contient un cycle ».`,
+        String.raw`Graphe d'états (vu seulement en exemple cette année ; tombé à l'examen 2024-2025 et au rattrapage 2021) : un sommet = un état du système, un arc = une action qui fait passer d'un état à un autre. Étiquette les sommets et les arcs par une légende.`,
       ] },
     ],
     qcm: [
@@ -192,6 +200,7 @@ export default {
         String.raw`Graphe partiel : on garde tous les sommets et une partie $A' \subset A$ des arêtes. Sous-graphe partiel : les deux à la fois.`,
       ] },
       { f: String.raw`K_n : \quad \deg(s) = n - 1 \ \text{ pour tout sommet } s \qquad \text{taille} = \frac{n(n-1)}{2}`, n: String.raw`Graphe complet d'ordre $n$ : graphe simple dont les sommets sont deux à deux adjacents.` },
+      { f: String.raw`\sum_{s \in S} \deg(s) = 2m`, n: String.raw`Graphe non orienté de taille $m$ : chaque arête compte pour 2 dans la somme des degrés. Sers-t'en pour contrôler ta colonne des degrés avant Welsh et Powell.` },
       { h: String.raw`Coloration propre et nombre chromatique` },
       { list: [
         String.raw`Coloration propre d'un graphe simple non orienté : fonction $f$ qui attribue une couleur (une valeur) à chaque sommet, avec $f(x) \neq f(y)$ pour toute arête $\{x,y\}$.`,
@@ -248,6 +257,12 @@ export default {
       { list: [
         String.raw`Complexités indicatives du cours ($n$ ordre, $m$ taille). Avec une matrice d'adjacence : $O(n^2)$ pour les quatre algorithmes.`,
         String.raw`Avec des listes de successeurs : séquentiel $O(n + m)$, séquentiel ordonné $O(n \log n + m)$, Welsh et Powell $O(n^2)$, DSATUR $O(n^2)$.`,
+      ] },
+      { list: [
+        String.raw`Exercice 6, traitements de base selon la représentation. Tester si $i$ et $j$ sont adjacents : $O(1)$ avec une matrice, $O(\deg(i))$ avec des listes.`,
+        String.raw`Degré d'un sommet : $O(n)$ avec une matrice (somme d'une ligne), $O(1)$ avec des listes (taille de la liste).`,
+        String.raw`Degrés de tous les sommets : $O(n^2)$ avec une matrice, $O(n)$ avec des listes.`,
+        String.raw`Tri par degrés décroissants : $O(n^2)$ avec une matrice (le calcul des degrés domine), $O(n \log n)$ avec des listes.`,
       ] },
       { h: String.raw`Au partiel : ce que veulent les correcteurs` },
       { list: [
@@ -397,6 +412,7 @@ export default {
         String.raw`Collection = pile (LIFO) : parcours en profondeur d'abord (DFS). On suit un chemin jusqu'au bout (cul-de-sac ou sommet déjà visité) avant de revenir au dernier sommet d'où part un chemin non exploré.`,
         String.raw`Le DFS se programme avec une pile explicite (même algorithme que le BFS, la file remplacée par une pile) ou par récursivité (la pile d'appels réalise le LIFO).`,
         String.raw`BFS et DFS découvrent les mêmes sommets, mais en général pas dans le même ordre.`,
+        String.raw`Coût d'un parcours (BFS ou DFS) : $O(n + m)$ avec des listes de successeurs, $O(n^2)$ avec une matrice d'adjacence.`,
       ] },
       { method: String.raw`Dérouler une exploration à la main`, steps: [
         String.raw`Une ligne par étape : l'état de chaque sommet (0 non découvert, 1 découvert, 2 exploré) et le contenu de la collection. Les annales notent ces états B (blanc), G (gris), N (noir).`,
@@ -427,6 +443,7 @@ export default {
         String.raw`Il faut autant d'explorations qu'il y a de composantes connexes.`,
       ] },
       { warn: String.raw`Dans un graphe orienté, une exploration depuis $s$ découvre les descendants de $s$, pas sa composante connexe : la faible connexité ignore le sens des arcs.` },
+      { p: String.raw`Pour tester la faible connexité d'un graphe orienté, explore en traitant chaque arc comme une arête : depuis un sommet, regarde ses successeurs et ses prédécesseurs. Le graphe est faiblement connexe si cette exploration découvre tous les sommets.` },
       { h: String.raw`Au partiel : ce que veulent les correcteurs` },
       { list: [
         String.raw`Tableau des annales pour un BFS : une colonne par sommet avec sa couleur et son prédécesseur, plus une colonne « État de la file ». B (blanc) = 0, G (gris) = 1, N (noir) = 2 ; « prédécesseur » = « parent ».`,
@@ -596,6 +613,7 @@ export default {
         String.raw`Limite 2, très grands graphes (millions de sommets) : trop coûteux. Pistes : prétraitement du graphe, algorithmes spécialisés pour les réseaux routiers (Contraction Hierarchies, ALT), heuristique A* si la destination est connue.`,
         String.raw`Limite 3, un seul critère optimisé. Pistes : algorithmes multicritères, recherche de compromis (front de Pareto).`,
       ] },
+      { f: String.raw`p(u,v) = \max\big(0,\ \mathrm{alt}(v) - \mathrm{alt}(u)\big)`, n: String.raw`Activité 10, dénivelé positif cumulé : on ne compte que les montées. Le graphe est orienté même si la route est à double sens, car $p(u,v) \neq p(v,u)$. Les poids sont positifs ou nuls, donc Dijkstra s'applique. Il faut l'altitude des points intermédiaires de la route, pas seulement celle de ses extrémités.` },
       { h: String.raw`Au partiel : ce que veulent les correcteurs` },
       { list: [
         String.raw`Le tableau « m, d, p » des annales est ton tableau M, dp, P. Ancienne version du cours : distance « partielle » et « prédécesseur ». Ton cours : distance « provisoire » et « parent ».`,
