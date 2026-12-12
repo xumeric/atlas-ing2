@@ -885,3 +885,12 @@ body.cours-open .cahier-wrap > .toc { display: none; }
 .fm-tr dd { margin: 3px 0 12px; padding-left: 14px; border-left: 2px solid var(--line-2); color: var(--mute); line-height: 1.5; }
 .fm-tr dd::before { content: '→ '; color: var(--text, #fff); }
 .fm-tr dd:last-child { margin-bottom: 0; }
+
+/* ---- Tous les TD d'une matière ---- */
+.td-bar { position: sticky; top: 0; z-index: 4; display: flex; flex-direction: column; gap: 10px; padding: 12px 0; margin-bottom: 8px; background: linear-gradient(var(--void) 78%, transparent); }
+.td-tools { display: flex; align-items: center; gap: 8px; color: var(--mute); font-size: 13px; }
+.td-tools .num { margin-right: auto; }
+.td-one { margin-bottom: 44px; }
+.td-one > h2 { margin: 0 0 12px; font-size: 20px; font-weight: 500; }
+.td-one .rd-title { display: none; }
+@media print { .td-bar { display: none; } }

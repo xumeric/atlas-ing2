@@ -36,6 +36,8 @@ function parse() {
   if (ms && bySubject[ms[1]] && dsOf(ms[1]).length) return { view: 'sujets', sub: bySubject[ms[1]] };
   const mf = hsh.match(/^([a-z]+)-flash$/);
   if (mf && bySubject[mf[1]]?.ready) return { view: 'flash', sub: bySubject[mf[1]] };
+  const mt = hsh.match(/^([a-z]+)-td$/);
+  if (mt && bySubject[mt[1]] && tdOf(bySubject[mt[1]]).length) return { view: 'td', sub: bySubject[mt[1]] };
   const mq = hsh.match(/^([a-z]+)-(qcm|docs|plan)$/);
   if (mq && bySubject[mq[1]] && mq[2] === 'qcm') return { view: 'allquiz', sub: bySubject[mq[1]] };
   if (mq && SUBJECT_DOCS[mq[1]] && mq[2] === 'docs') return { view: 'docs', sub: bySubject[mq[1]] };
@@ -96,6 +98,7 @@ function renderSide(route) {
       kids.push(h('a', { class: 'nav sub' + (route.view === 'allquiz' ? ' on' : ''), href: `#${s.id}-qcm` }, h('span', { class: 'n' }, '?'), h('span', { class: 'lbl' }, 'QCM de toute la matière'), pill(route.view === 'allquiz')));
       kids.push(h('a', { class: 'nav sub' + (route.view === 'flash' ? ' on' : ''), href: `#${s.id}-flash` }, h('span', { class: 'n' }, '▤'), h('span', { class: 'lbl' }, 'Flashcards formules'), pill(route.view === 'flash')));
       kids.push(h('a', { class: 'nav sub' + (route.view === 'fiche' ? ' on' : ''), href: `#${s.id}-fiche` }, h('span', { class: 'n' }, '★'), h('span', { class: 'lbl' }, 'Fiche veille de partiel'), pill(route.view === 'fiche')));
+      if (tdOf(s).length) kids.push(h('a', { class: 'nav sub' + (route.view === 'td' ? ' on' : ''), href: `#${s.id}-td` }, h('span', { class: 'n' }, '▦'), h('span', { class: 'lbl' }, 'Tous les TD'), pill(route.view === 'td')));
       if (SUBJECT_DOCS[s.id]) kids.push(h('a', { class: 'nav sub' + (route.view === 'docs' ? ' on' : ''), href: `#${s.id}-docs` }, h('span', { class: 'n' }, '≡'), h('span', { class: 'lbl' }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices'), pill(route.view === 'docs')));
       if (dsOf(s.id).length) kids.push(h('a', { class: 'nav sub' + (route.view === 'sujets' ? ' on' : ''), href: `#${s.id}-sujets` }, h('span', { class: 'n' }, '∑'), h('span', { class: 'lbl' }, 'Sujets de synthèse'), pill(route.view === 'sujets')));
       if (s.id === 'em') kids.push(h('a', { class: 'nav sub' + (route.view === 'atelier' ? ' on' : ''), href: '#em-atelier' }, h('span', { class: 'n' }, '◎'), h('span', { class: 'lbl' }, 'Atelier'), pill(route.view === 'atelier')));
@@ -255,6 +258,38 @@ async function viewAtelier(root, sub) {
   return mountAtelier(pad);
 }
 
+/** Tous les TD d'une matière, sans doublon, avec le chapitre d'origine. */
+function tdOf(sub) {
+  const seen = new Set(), out = [];
+  for (const c of sub.chapters || []) for (const it of CHAPTER_EXOS[c.id] || []) {
+    const k = it.src.join(':');
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ k, it, t: /^(Exercices|Stokes|Préparation)/.test(it.t) ? `${c.num} · ${it.t}` : it.t.replace(' · calculs directs', '') });
+  }
+  return out;
+}
+function viewTD(root, sub) {
+  const all = tdOf(sub), pad = h('div', { class: 'pad' }), bar = h('div', { class: 'td-bar' }), list = h('div', { class: 'td-list' });
+  let sel = new Set((store.get('td:' + sub.id) || []).filter((k) => all.some((x) => x.k === k)));
+  if (!sel.size) sel = new Set([all[0].k]);
+  const draw = () => {
+    store.set('td:' + sub.id, [...sel]);
+    bar.replaceChildren(
+      h('div', { class: 'rd-picks', role: 'group', 'aria-label': 'TD à afficher' }, all.map((x) => h('button', { type: 'button', class: 'pick' + (sel.has(x.k) ? ' on' : ''), 'aria-pressed': String(sel.has(x.k)), onclick: () => { sel.has(x.k) ? sel.delete(x.k) : sel.add(x.k); draw(); } }, x.t))),
+      h('div', { class: 'td-tools' },
+        h('span', { class: 'num' }, `${sel.size} sur ${all.length} affiché${sel.size > 1 ? 's' : ''}`),
+        h('button', { type: 'button', class: 'btn', onclick: () => { sel = new Set(all.map((x) => x.k)); draw(); } }, 'Tout'),
+        h('button', { type: 'button', class: 'btn', onclick: () => { sel = new Set(); draw(); } }, 'Aucun')));
+    const shown = all.filter((x) => sel.has(x.k));
+    list.replaceChildren(...(shown.length ? shown.map((x) => { const box = h('section', { class: 'td-one' }, h('h2', {}, x.t)); mountReader(box, [x.it], { key: 'td-' + x.k, cles: CLES }); return box; })
+      : [h('p', { class: 'note' }, 'Choisis un ou plusieurs TD ci-dessus : ils s’affichent à la suite.')]));
+  };
+  pad.append(bar, list);
+  root.append(subHead(sub, 'toute la matière', 'Tous les TD'), h('div', { class: 'chap-body' }, h('div', { class: 'scroll' }, pad)));
+  draw();
+}
+
 function viewDocs(root, sub) {
   const pad = h('div', { class: 'pad' });
   root.append(subHead(sub, 'documents du cours', sub.id === 'elec' ? 'Annales et révisions' : sub.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices'), h('div', { class: 'chap-body' }, h('div', { class: 'scroll' }, pad)));
@@ -317,6 +352,7 @@ async function render(route) {
   else if (route.view === 'subject') await viewSubject(root, route.sub);
   else if (route.view === 'chapter') c = await viewChapter(root, route);
   else if (route.view === 'allquiz') await viewAllQuiz(root, route.sub);
+  else if (route.view === 'td') viewTD(root, route.sub);
   else if (route.view === 'docs') viewDocs(root, route.sub);
   else if (route.view === 'sujets') c = viewSujets(root, route.sub);
   else if (route.view === 'flash') { const pad = h('div', { class: 'pad' }); root.append(subHead(route.sub, 'toute la matière', 'Flashcards : formules à connaître par cœur'), h('div', { class: 'chap-body' }, h('div', { class: 'scroll' }, pad))); c = await mountFlash(pad, route.sub); }
@@ -332,7 +368,7 @@ async function render(route) {
   motion(root);
   document.title = 'Atlas ING2';
   // Dernière page de travail, proposée sur l'accueil (« Reprendre »).
-  const W = { chapter: () => `${route.sub.short} · ${route.ch.num} · ${{ schemas: 'schémas', resume: 'résumé', cahier: 'cahier', exos: 'exos', ds: 'DS', atelier: 'atelier', qcm: 'QCM' }[route.tab] || ''}`, flash: () => `${route.sub.short} · flashcards`, sujets: () => `${route.sub.short} · sujets de synthèse`, docs: () => `${route.sub.short} · annales et exercices`, plan: () => `${route.sub.short} · ${CAHIERS[route.key].title}`, allquiz: () => `${route.sub.short} · QCM de toute la matière`, fiche: () => `${route.sub.short} · fiche veille de partiel` }[route.view];
+  const W = { chapter: () => `${route.sub.short} · ${route.ch.num} · ${{ schemas: 'schémas', resume: 'résumé', cahier: 'cahier', exos: 'exos', ds: 'DS', atelier: 'atelier', qcm: 'QCM' }[route.tab] || ''}`, flash: () => `${route.sub.short} · flashcards`, sujets: () => `${route.sub.short} · sujets de synthèse`, docs: () => `${route.sub.short} · annales et exercices`, td: () => `${route.sub.short} · tous les TD`, plan: () => `${route.sub.short} · ${CAHIERS[route.key].title}`, allquiz: () => `${route.sub.short} · QCM de toute la matière`, fiche: () => `${route.sub.short} · fiche veille de partiel` }[route.view];
   if (W) store.set('last', { h: location.hash, t: W() });
 }
 
