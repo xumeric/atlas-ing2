@@ -38,6 +38,7 @@ function polyPanel(num, todo) {
     const out = h('div', { class: 'aid-out' });
     const btns = AID.filter(([k]) => qq[k]).map(([k, label]) => {
       const box = h('div', { class: 'aid-txt ' + k, hidden: true }, h('b', {}, label), h('span', { html: rich(qq[k]) }));
+      if (k === 'rep' && qq.fig) box.append(h('figure', { class: 'aid-fig' }, h('div', { class: 'aid-svg', html: schema(qq.fig) }), qq.fig.cap ? h('figcaption', { html: rich(qq.fig.cap) }) : null));
       out.append(box);
       return toggleBtn(label, box);
     });
@@ -198,3 +199,84 @@ const FAIRE = {
     s5: { '9.2': ['AD9.3'], '9.6': ['Q9.4'], '9.10': ['ES9.9'] },
   },
 };
+
+// ---- Schémas des réponses (« Réponse » qui décrit un circuit à dessiner) ----
+const SW = 'stroke="#dfe6f2" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const ln = (...p) => `<polyline points="${p.join(' ')}" ${SW}/>`;
+const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#dfe6f2"/>`;
+const term = (x, y) => `<circle cx="${x}" cy="${y}" r="3.4" ${SW} fill="#0b0d12"/>`;
+/** Étiquette : « R_C », « (β+1)·r_e », « A' » (barre au-dessus). */
+function lab(x, y, s, anchor = 'start', color = '#f3f6fb') {
+  const bar = s.endsWith("'"); if (bar) s = s.slice(0, -1);
+  let out = '', dy = 0, n = 0;
+  s.split(/(_\{[^}]*\}|_[A-Za-z0-9]+)/).forEach((part) => {
+    if (!part) return;
+    if (part[0] === '_') { const t = part.replace(/^_\{?|\}$/g, ''); out += `<tspan dy="${4 - dy}" font-size="9.5">${t}</tspan>`; dy = 4; n += t.length * .7; }
+    else { out += `<tspan dy="${-dy}">${part}</tspan>`; dy = 0; n += part.length; }
+  });
+  const w = n * 7.4, x0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="13.5" font-style="italic" fill="${color}" font-family="Georgia, 'Times New Roman', serif">${out}</text>` + (bar ? `<line x1="${x0}" y1="${y - 12}" x2="${x0 + Math.min(w, 9)}" y2="${y - 12}" stroke="${color}" stroke-width="1.2"/>` : '');
+}
+const resV = (x, y1, y2, name, side = 1) => { const m = (y1 + y2) / 2; return ln(`${x},${y1}`, `${x},${m - 17}`) + `<rect x="${x - 6}" y="${m - 17}" width="12" height="34" ${SW}/>` + ln(`${x},${m + 17}`, `${x},${y2}`) + (name ? lab(x + side * 11, m + 5, name, side > 0 ? 'start' : 'end') : ''); };
+const resH = (x1, x2, y, name) => { const m = (x1 + x2) / 2; return ln(`${x1},${y}`, `${m - 17},${y}`) + `<rect x="${m - 17}" y="${y - 6}" width="34" height="12" ${SW}/>` + ln(`${m + 17},${y}`, `${x2},${y}`) + (name ? lab(m, y - 12, name, 'middle') : ''); };
+const arrow = (x1, y1, x2, y2, c = '#8fd0ff') => { const a = Math.atan2(y2 - y1, x2 - x1), p = (d) => `${(x2 - 7 * Math.cos(a - d)).toFixed(1)},${(y2 - 7 * Math.sin(a - d)).toFixed(1)}`; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.4"/><polygon points="${x2},${y2} ${p(.4)} ${p(-.4)}" fill="${c}"/>`; };
+const srcI = (x, y1, y2, name) => { const m = (y1 + y2) / 2; return ln(`${x},${y1}`, `${x},${m - 15}`) + `<circle cx="${x}" cy="${m}" r="15" ${SW}/>` + arrow(x, m - 9, x, m + 9, '#ffd27a') + ln(`${x},${m + 15}`, `${x},${y2}`) + lab(x - 20, m + 5, name, 'end', '#ffd27a'); };
+const srcV = (x, y1, y2, name, side = -1) => { const m = (y1 + y2) / 2; return ln(`${x},${y1}`, `${x},${m - 15}`) + `<circle cx="${x}" cy="${m}" r="15" ${SW}/><text x="${x}" y="${m - 3}" text-anchor="middle" font-size="12" fill="#ffd27a">+</text><text x="${x}" y="${m + 11}" text-anchor="middle" font-size="13" fill="#ffd27a">−</text>` + ln(`${x},${m + 15}`, `${x},${y2}`) + lab(x + side * 20, m + 5, name, side > 0 ? 'start' : 'end', '#ffd27a'); };
+const gnd = (x, y) => ln(`${x},${y}`, `${x},${y + 8}`) + ln(`${x - 9},${y + 8}`, `${x + 9},${y + 8}`) + ln(`${x - 5},${y + 12}`, `${x + 5},${y + 12}`) + ln(`${x - 2},${y + 16}`, `${x + 2},${y + 16}`);
+const volt = (x, y1, y2, name, side = -1) => arrow(x, y2 - 8, x, y1 + 8, '#8ff0c4') + lab(x + side * 8, (y1 + y2) / 2 + 5, name, side > 0 ? 'start' : 'end', '#8ff0c4');
+const wrap = (w, hh, body) => `<svg viewBox="0 0 ${w} ${hh}" width="${w}" role="img" style="max-width:100%;height:auto;display:block">${body}</svg>`;
+
+/** Schéma équivalent en petits signaux d'un émetteur commun. */
+function figSS({ in: ins = [], rb = '(β+1)·r_e', re, out = [], ue = 'u_e', us = 'u_s' }) {
+  const T = 44, G = 184, E = re ? 112 : G; let x = 34, s = term(x, T) + term(x, G) + volt(x, T, G, ue, -1);
+  const x0 = x; ins.forEach((r) => { x += 68; s += resV(x, T, G, r) + dot(x, T) + dot(x, G); });
+  x += 74; const xb = x; s += ln(`${x0 + 4},${T}`, `${xb},${T}`) + resV(xb, T, E, rb) + arrow(xb - 34, T - 10, xb - 10, T - 10) + lab(xb - 22, T - 16, 'i_b', 'middle', '#8fd0ff') + lab(xb - 4, T - 26, 'B', 'middle', '#9aa6b8');
+  if (re) s += dot(xb, E) + resV(xb, E, G, re) + lab(xb - 10, E + 5, 'E', 'end', '#9aa6b8');
+  x += 150; const xs = x; s += srcI(xs, T, E, 'β·i_b') + lab(xs, T - 10, 'C', 'middle', '#9aa6b8');
+  if (re) s += ln(`${xs},${E}`, `${xb},${E}`);
+  out.forEach((r) => { x += 68; s += resV(x, T, G, r) + dot(x, T) + dot(x, G); });
+  x += 62; s += ln(`${xs},${T}`, `${x - 4},${T}`) + ln(`${x0 + 4},${G}`, `${x - 4},${G}`) + term(x, T) + term(x, G) + volt(x, T, G, us, 1) + gnd(xb + 75, G) + dot(xb + 75, G);
+  if (!re) s += dot(xb, G) + dot(xs, G); else s += dot(xb, G);
+  return wrap(x + 46, 212, s);
+}
+/** Modèle d'amplificateur : impédance d'entrée, source commandée, impédance de sortie. */
+function figAmp({ zi = 'Z_i', zo = 'Z_o', src = 'A_v·u_e', ue = 'u_e', us = 'u_s' }) {
+  const T = 44, G = 164;
+  return wrap(430, 196, term(34, T) + term(34, G) + volt(34, T, G, ue, -1) + ln(`38,${T}`, `110,${T}`) + resV(110, T, G, zi) + dot(110, G)
+    + srcV(230, T, G, src, -1) + dot(230, G) + resH(230, 340, T, zo) + ln(`340,${T}`, `386,${T}`) + ln(`38,${G}`, `386,${G}`) + term(390, T) + term(390, G) + volt(390, T, G, us, 1) + gnd(170, G) + dot(170, G));
+}
+/** Transistor NPN attaqué par un générateur de Thévenin sur la base. */
+function figThev({ vth = 'V_Th', rth = 'R_Th', rc = 'R_C', vcc = 'V_CC', led }) {
+  const G = 214, by = 122, cx = 232; let s = '';
+  s += srcV(52, by, G, vth, 1) + resH(52, 190, by, rth) + ln(`190,${by}`, `${cx - 14},${by}`);
+  s += `<circle cx="${cx}" cy="${by}" r="25" ${SW}/>` + `<line x1="${cx - 14}" y1="${by - 15}" x2="${cx - 14}" y2="${by + 15}" stroke="#dfe6f2" stroke-width="3"/>`;
+  s += ln(`${cx - 14},${by - 7}`, `${cx + 10},${by - 22}`, `${cx + 10},40`) + ln(`${cx - 14},${by + 7}`, `${cx + 10},${by + 22}`, `${cx + 10},${G}`) + arrow(cx - 6, by + 12, cx + 8, by + 21, '#dfe6f2');
+  s += lab(cx - 24, by - 12, 'B', 'end', '#9aa6b8') + lab(cx + 18, by - 26, 'C', 'start', '#9aa6b8') + lab(cx + 18, by + 36, 'E', 'start', '#9aa6b8');
+  const xr = 360; s += ln(`${cx + 10},40`, `${xr},40`);
+  if (led) s += resV(xr, 40, 96, rc) + ln(`${xr},96`, `${xr},104`) + `<polygon points="${xr - 9},120 ${xr + 9},120 ${xr},104" ${SW}/>` + ln(`${xr - 9},104`, `${xr + 9},104`) + ln(`${xr},120`, `${xr},128`) + arrow(xr + 13, 114, xr + 25, 104, '#8ff0c4') + lab(xr + 30, 118, 'LED', 'start', '#8ff0c4') + srcV(xr, 128, G, vcc, 1);
+  else s += resV(xr, 40, 110, rc) + srcV(xr, 110, G, vcc, 1);
+  s += ln(`52,${G}`, `${xr},${G}`) + gnd(cx + 10, G) + dot(cx + 10, G);
+  return wrap(440, 244, s);
+}
+/** Porte CMOS : réseaux P et N décrits par un arbre { s: [...] } (série) ou { p: [...] } (parallèle). */
+function figCMOS({ p, n, out = 'Y', cap }) {
+  const CW = 78, CH = 62, kids = (t) => t.s || t.p;
+  const size = (t) => { if (typeof t === 'string') return [1, 1]; const z = kids(t).map(size); return t.s ? [Math.max(...z.map((a) => a[0])), z.reduce((a, b) => a + b[1], 0)] : [z.reduce((a, b) => a + b[0], 0), Math.max(...z.map((a) => a[1]))]; };
+  const mos = (cx, y, hh, name, isP) => { const cy = y + hh / 2; return ln(`${cx},${y}`, `${cx},${cy - 11}`, `${cx - 10},${cy - 11}`) + ln(`${cx - 10},${cy - 14}`, `${cx - 10},${cy + 14}`) + ln(`${cx - 10},${cy + 11}`, `${cx},${cy + 11}`, `${cx},${y + hh}`) + ln(`${cx - 16},${cy - 10}`, `${cx - 16},${cy + 10}`) + (isP ? `<circle cx="${cx - 20.5}" cy="${cy}" r="3.6" ${SW}/>` + ln(`${cx - 24.5},${cy}`, `${cx - 31},${cy}`) : ln(`${cx - 16},${cy}`, `${cx - 31},${cy}`)) + lab(cx - 34, cy + 5, name, 'end', isP ? '#ffb3c7' : '#8fd0ff'); };
+  const draw = (t, x, y, w, hh, isP) => {
+    const cx = x + w * CW / 2;
+    if (typeof t === 'string') return mos(cx, y, hh * CH, t, isP);
+    let s = '';
+    if (t.s) { let yy = y; const z = kids(t).map(size), extra = hh - z.reduce((a, b) => a + b[1], 0); kids(t).forEach((k, i) => { const kh = z[i][1] + (i === z.length - 1 ? extra : 0); s += draw(k, cx - z[i][0] * CW / 2, yy, z[i][0], kh, isP); yy += kh * CH; }); }
+    else { let xx = x; const cs = []; kids(t).forEach((k) => { const [kw] = size(k); s += draw(k, xx, y, kw, hh, isP); cs.push(xx + kw * CW / 2); xx += kw * CW; }); const a = Math.min(cs[0], cx), b = Math.max(cs.at(-1), cx); s += ln(`${a},${y}`, `${b},${y}`) + ln(`${a},${y + hh * CH}`, `${b},${y + hh * CH}`) + cs.map((c) => dot(c, y) + dot(c, y + hh * CH)).join(''); }
+    return s;
+  };
+  const [pw, ph] = size(p), [nw, nh] = size(n), W = Math.max(pw, nw), X0 = 34, cx = X0 + W * CW / 2, yP = 40, yY = yP + ph * CH + 16, yN = yY + 16, yG = yN + nh * CH + 12, right = X0 + W * CW + 18;
+  let s = ln(`${cx - 46},24`, `${cx + 46},24`) + ln(`${cx},24`, `${cx},${yP}`) + lab(cx + 52, 29, 'V_DD', 'start', '#ffd27a');
+  s += draw(p, cx - pw * CW / 2, yP, pw, ph, true) + ln(`${cx},${yP + ph * CH}`, `${cx},${yN}`) + dot(cx, yY) + ln(`${cx},${yY}`, `${right + (cap ? 44 : 14)},${yY}`) + term(right + (cap ? 48 : 18), yY) + lab(right + (cap ? 56 : 26), yY + 5, out, 'start', '#8ff0c4');
+  s += draw(n, cx - nw * CW / 2, yN, nw, nh, false) + ln(`${cx},${yN + nh * CH}`, `${cx},${yG}`) + gnd(cx, yG);
+  s += lab(X0 - 26, yP + ph * CH / 2 + 4, 'P', 'start', '#ffb3c7').replace('font-style="italic"', '') + lab(X0 - 26, yN + nh * CH / 2 + 4, 'N', 'start', '#8fd0ff').replace('font-style="italic"', '');
+  if (cap) { const xc = right + 18, m = yY + 44; s += dot(xc, yY) + ln(`${xc},${yY}`, `${xc},${m - 4}`) + ln(`${xc - 11},${m - 4}`, `${xc + 11},${m - 4}`) + ln(`${xc - 11},${m + 4}`, `${xc + 11},${m + 4}`) + ln(`${xc},${m + 4}`, `${xc},${m + 30}`) + gnd(xc, m + 30) + lab(xc + 16, m + 5, cap, 'start'); }
+  return wrap(right + 110, yG + 26, s);
+}
+export function schema(f) { return f.ss ? figSS(f.ss) : f.amp ? figAmp(f.amp) : f.thev ? figThev(f.thev) : f.cmos ? figCMOS(f.cmos) : ''; }
