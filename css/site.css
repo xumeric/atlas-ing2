@@ -909,9 +909,16 @@ body.cours-open .cahier-wrap > .toc { display: none; }
 .vids .row > span { grid-row: 1; }
 .vids-go { align-self: flex-start; margin-bottom: 6px; }
 
-/* Méthode d'un exercice dans les coups de pouce */
-.aid-meth { margin-bottom: 6px; }
-.aid-meth > summary { border-color: color-mix(in srgb, var(--sun) 45%, transparent); color: var(--text); }
-.aid-meth ol { margin: 8px 0 4px; padding-left: 20px; font-size: 13.5px; line-height: 1.55; }
-.aid-meth li { margin: 4px 0; }
-.aid-meth li::marker { color: var(--sun); font-weight: 500; }
+/* Méthode d'un exercice : bouton dans les coups de pouce, contenu dans le volet latéral */
+.aid-meth { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 0 0 6px; padding: 8px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--sun) 50%, transparent); background: color-mix(in srgb, var(--sun) 9%, transparent); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; }
+.aid-meth:hover { background: color-mix(in srgb, var(--sun) 17%, transparent); }
+.aid-meth small { color: var(--mute); font-weight: 400; font-size: 11.5px; }
+.meth-note { margin: 0 0 16px; color: var(--mute); font-size: 13px; line-height: 1.5; }
+.meth ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ms { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .035); }
+.ms-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--sun) 20%, transparent); color: var(--sun); font-weight: 600; font-size: 13.5px; }
+.ms-body { font-size: 15.5px; line-height: 1.7; min-width: 0; }
+.ms-body p { margin: 0; }
+.ms-body p + p, .ms-eq + p { margin-top: 6px; }
+.ms-body b { color: var(--sun); font-weight: 600; }
+.ms-eq { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: rgba(0, 0, 0, .28); overflow-x: auto; }

@@ -1,11 +1,11 @@
 // Onglet « Exos » et page d'annales : les pages des PDF du cours, à lire dans le site.
-import { h, rich, store } from './ui.js';
+import { h, tex, rich, store } from './ui.js';
 import { DOCS } from './data/exos.js';
 import { CLES_POS } from './data/cles-pos.js';
 import { AIDES } from './data/aides.js';
 import { AIDES_COURS, AIDES_METH } from './data/aides-cours.js';
 import { CAHIERS } from './data/cahiers.js';
-import { openSection } from './cahier.js';
+import { openSection, openDrawer } from './cahier.js';
 
 const LVL = { 1: 'Base', 2: 'Niveau partiel', 3: 'Pour viser haut' };
 const AID = [['indice', 'Indice'], ['etape', 'Étape clé'], ['rep', 'Réponse']];
@@ -21,13 +21,31 @@ function coursLinks(doc, ex) {
   }));
 }
 
+/** Méthode d'un exercice, aérée : une carte par étape, l'amorce en gras, les longues formules sur leur propre ligne. */
+function methBody(steps) {
+  const step = (s, i) => {
+    const parts = s.split('$'), body = h('div', { class: 'ms-body' });
+    let line = null; const text = (t) => { if (!t) return; (line ||= body.appendChild(h('p', {}))).append(t); };
+    const cut = parts[0].indexOf(' : ');
+    if (cut > 0 && cut < 64) { text(h('b', {}, parts[0].slice(0, cut))); parts[0] = parts[0].slice(cut); }
+    parts.forEach((x, j) => {
+      if (j % 2 === 0) return x.split(' ; ').forEach((t, k) => { if (k) line = null; text(t); });
+      if (x.length > 42) { body.append(h('div', { class: 'ms-eq', html: tex(x, true) })); line = null; const nx = parts[j + 1]; if (nx) parts[j + 1] = nx.replace(/^\s*[.,;:]\s*/, ''); }
+      else text(h('span', { html: tex(x) }));
+    });
+    body.querySelectorAll('p').forEach((p) => { if (!p.textContent.trim()) p.remove(); });
+    return h('li', { class: 'ms' }, h('span', { class: 'ms-n' }, String(i + 1)), body);
+  };
+  return h('div', { class: 'meth' }, h('p', { class: 'meth-note' }, "Le plan d'attaque, dans l'ordre. Il ne donne pas la réponse : elle reste dans « Indices et réponses »."), h('ol', {}, steps.map(step)));
+}
+
 function aidPanel(list, doc) {
   return h('aside', { class: 'aid', 'aria-label': 'Coups de pouce' },
     h('div', { class: 'aid-head' }, h('b', {}, 'Coups de pouce'), h('span', {}, 'Cherche d\'abord. Si tu bloques : relis la partie du cours, puis déplie les indices.')),
     list.map((ex) => h('section', { class: 'aid-ex' },
       h('h3', {}, h('span', { html: rich(ex.ref) }), ex.t ? h('small', { html: rich(ex.t) }) : null),
       coursLinks(doc, ex),
-      AIDES_METH[`${doc}|${ex.page}|${ex.ref}`] ? h('details', { class: 'aid-more aid-meth' }, h('summary', {}, h('span', {}, 'Méthode'), h('small', {}, "le plan d'attaque")), h('ol', {}, AIDES_METH[`${doc}|${ex.page}|${ex.ref}`].map((x) => h('li', { html: rich(x) })))) : null,
+      AIDES_METH[`${doc}|${ex.page}|${ex.ref}`] ? h('button', { type: 'button', class: 'aid-meth', onclick: () => openDrawer(ex.ref.replace(/\$/g, '') + (ex.t ? ' · ' + ex.t.replace(/\$/g, '') : ''), 'Méthode', null, 'Méthode').replaceChildren(methBody(AIDES_METH[`${doc}|${ex.page}|${ex.ref}`])) }, h('span', {}, 'Méthode'), h('small', {}, "le plan d'attaque, à côté")) : null,
       h('details', { class: 'aid-more' }, h('summary', {}, h('span', {}, 'Indices et réponses'), h('small', {}, `${ex.q.length} question${ex.q.length > 1 ? 's' : ''}`)), ex.q.map((qq) => {
         const out = h('div', { class: 'aid-out' });
         const btns = AID.filter(([k]) => qq[k]).map(([k, label]) => {
