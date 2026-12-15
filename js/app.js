@@ -189,6 +189,7 @@ async function viewChapter(root, { ch, sub, tab }) {
     if (id === 'resume') {
       pad.append(h('div', { class: 'col sheet' },
         cah ? h('div', { class: 'card sheet-top' }, h('span', {}, "L'essentiel à savoir par cœur. Le détail est dans ton cahier."), h('a', { class: 'btn', href: href('cahier') }, 'Lire le cahier')) : null,
+        VIDEOS[ch.id] ? h('button', { type: 'button', class: 'btn vids-go', onclick: () => pad.querySelector('.vids')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, `▶ Vidéos pour comprendre (${VIDEOS[ch.id].length})`) : null,
         ...renderSheet(data.resume),
         VIDEOS[ch.id] ? h('div', { class: 'vids' }, h('h3', {}, 'Vidéos pour comprendre'), h('p', { class: 'vids-note' }, "Elles s'ouvrent sur YouTube. Les notations peuvent différer de celles de ton cours."), h('div', { class: 'rows' }, VIDEOS[ch.id].map(([t, v, k]) => h('a', { class: 'row', href: 'https://www.youtube.com/watch?v=' + v, target: '_blank', rel: 'noopener' }, h('span', { class: 'n' }, k), h('span', { class: 't' }, t), h('span', { class: 'r' }, '▶ YouTube'))))) : null,
         h('div', { class: 'sub-actions' }, data.qcm?.length ? h('a', { class: 'btn solid', href: href('qcm') }, 'Passer au QCM') : null, exos ? h('a', { class: 'btn', href: href('exos') }, 'Faire les exos') : null, ds.length ? h('a', { class: 'btn', href: href('ds') }, 'Tenter le DS blanc') : null, scenes.length ? h('a', { class: 'btn', href: href('schemas') }, 'Revoir les schémas') : null)));
