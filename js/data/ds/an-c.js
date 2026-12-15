@@ -753,9 +753,9 @@ return {
   'an-partiel1': {
     chapter: 'an',
     td: 'Partiel blanc 1',
-    duree: 120,
+    duree: 90,
     title: String.raw`Premier partiel blanc : secteur de couronne et paraboloïde, circulation et Green-Riemann, cône fermé, extrema libres et liés`,
-    intro: String.raw`Sujet au niveau de la feuille « Préparation DS2 », à faire en conditions réelles : 2 h, sans calculatrice, sans document. Il balaie les chapitres 4 à 7, un exercice par chapitre : intégrales double et triple (polaires, cylindriques), intégrales curvilignes (calcul direct, potentiel, Green-Riemann), flux (Green-Ostrogradsky et calcul direct sur une surface paramétrée), puis optimisation (points critiques, théorème de Monge, multiplicateurs de Lagrange). Les quatre exercices sont indépendants et tous les résultats sont exacts.`,
+    intro: String.raw`Sujet au niveau de la feuille « Préparation DS2 », à faire en conditions réelles : 1 h 30, sans calculatrice, sans document. Il balaie les chapitres 4 à 7, un exercice par chapitre : intégrales double et triple (polaires, cylindriques), intégrales curvilignes (calcul direct, potentiel, Green-Riemann), flux (Green-Ostrogradsky et calcul direct sur une surface paramétrée), puis optimisation (points critiques, théorème de Monge, multiplicateurs de Lagrange). Les quatre exercices sont indépendants et tous les résultats sont exacts.`,
     calc: false,
     exos: [
       // ------------------------------------------------------------------ Exercice 1
@@ -766,13 +766,13 @@ return {
           { p: String.raw`Partie A (questions 1 et 2). On considère le domaine du plan` },
           { f: String.raw`D = \{(x,y)\in\mathbb{R}^2,\ 1 \le x^2+y^2 \le 4,\ 0 \le y \le x\}` },
           { svg: FIG_SECT, cap: String.raw`Le domaine $D$ : un secteur de couronne.` },
-          { p: String.raw`Partie B (questions 3 à 5). On considère le solide homogène, de densité $1$, situé sous le paraboloïde $z = 4 - x^2 - y^2$ et au-dessus du plan $z = 0$ :` },
+          { p: String.raw`Partie B (questions 3 et 4). On considère le solide homogène, de densité $1$, situé sous le paraboloïde $z = 4 - x^2 - y^2$ et au-dessus du plan $z = 0$ :` },
           { f: String.raw`E = \{(x,y,z)\in\mathbb{R}^3,\ 0 \le z \le 4 - x^2 - y^2\}` },
         ],
         q: [
           {
             q: String.raw`Partie A. Décris $D$ en coordonnées polaires, puis calcule son aire par une intégrale double.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { p: String.raw`On pose $x = r\cos\theta$, $y = r\sin\theta$. La condition $1 \le x^2+y^2 \le 4$ devient $1 \le r \le 2$. La condition $0 \le y \le x$ impose $x \ge 0$ : on est entre le demi-axe des $x$ positifs ($\theta = 0$) et la demi-droite $y = x$ ($\theta = \frac{\pi}{4}$).` },
               { f: String.raw`D \ \longleftrightarrow\ \Delta = \left\{(r,\theta),\ 1 \le r \le 2,\ 0 \le \theta \le \frac{\pi}{4}\right\}` },
@@ -781,7 +781,7 @@ return {
               { p: String.raw`Contrôle : la couronne entière a pour aire $4\pi - \pi = 3\pi$, et $D$ en représente un huitième.` },
               { warn: String.raw`Le jacobien : $dx\,dy = r\,dr\,d\theta$. Sans le $r$ tu trouves $\frac{\pi}{4}$, qui est faux.` },
             ],
-            crit: String.raw`Bornes $1 \le r \le 2$ et $0 \le \theta \le \frac{\pi}{4}$ (0,5) ; intégrale avec le jacobien et aire $\frac{3\pi}{8}$ (0,5).`,
+            crit: String.raw`Bornes $1 \le r \le 2$ et $0 \le \theta \le \frac{\pi}{4}$ (0,5) ; intégrale double posée avec le jacobien $r$ (0,5) ; aire $\frac{3\pi}{8}$ (0,5).`,
           },
           {
             q: String.raw`Partie A. Calcule $I = \iint_D x\,dx\,dy$, puis l'abscisse $\bar x = \dfrac{1}{\text{Aire}(D)}\iint_D x\,dx\,dy$ du centre de gravité de $D$.`,
@@ -806,7 +806,7 @@ return {
           },
           {
             q: String.raw`Partie B. Calcule $\iiint_E z\,dx\,dy\,dz$, puis les coordonnées $(\bar x, \bar y, \bar z)$ du centre de masse de $E$.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { f: String.raw`\iiint_E z\,dx\,dy\,dz = \int_0^{2\pi}\!\!\int_0^2 r\left[\frac{z^2}{2}\right]_0^{4-r^2} dr\,d\theta = \pi\int_0^2 r\,(4-r^2)^2\,dr` },
               { p: String.raw`On reconnaît une forme $u'u^2$ avec $u = 4 - r^2$ et $u' = -2r$ :` },
@@ -814,20 +814,7 @@ return {
               { p: String.raw`Le solide est homogène, sa masse est égale à son volume $8\pi$. Il est invariant par rotation autour de l'axe $(Oz)$ : le centre de masse est sur cet axe, donc $\bar x = \bar y = 0$.` },
               { f: String.raw`\bar z = \frac{1}{V}\iiint_E z\,dx\,dy\,dz = \frac{32\pi}{3}\times\frac{1}{8\pi} = \frac{4}{3} \qquad\Longrightarrow\qquad G\left(0,\ 0,\ \frac{4}{3}\right)`, n: String.raw`Le centre de masse est au tiers de la hauteur : le solide est plus large en bas.` },
             ],
-            crit: String.raw`Intégrale en $z$ puis $\pi\int_0^2 r(4-r^2)^2\,dr$ (0,5) ; valeur $\frac{32\pi}{3}$ (0,25) ; $\bar x = \bar y = 0$ par symétrie et $\bar z = \frac43$ (0,25).`,
-          },
-          {
-            q: String.raw`Partie B. Soit $h$ un réel avec $0 \le h \le 4$. Calcule le volume $V(h)$ de la partie de $E$ située au-dessus du plan $z = h$. Pour quelle valeur de $h$ ce plan partage-t-il $E$ en deux parties de même volume ?`,
-            pts: 1,
-            corr: [
-              { p: String.raw`La partie haute est décrite par $h \le z \le 4 - r^2$, ce qui exige $r^2 \le 4 - h$. On pose $a = \sqrt{4-h}$ : c'est le rayon du disque découpé par le plan $z = h$.` },
-              { f: String.raw`V(h) = \int_0^{2\pi}\!\!\int_0^{a} (4 - h - r^2)\,r\,dr\,d\theta = 2\pi\left[(4-h)\frac{r^2}{2} - \frac{r^4}{4}\right]_0^{a} = 2\pi\left(\frac{(4-h)^2}{2} - \frac{(4-h)^2}{4}\right) = \frac{\pi\,(4-h)^2}{2}` },
-              { p: String.raw`Contrôle : $V(0) = 8\pi$, le volume total, et $V(4) = 0$.` },
-              { p: String.raw`On veut $V(h) = \frac{V}{2} = 4\pi$, soit $(4-h)^2 = 8$. Comme $4 - h \ge 0$ : $4 - h = 2\sqrt2$.` },
-              { f: String.raw`h = 4 - 2\sqrt2`, n: String.raw`Environ $1{,}17$. La moitié du volume est sous cette cote, bien plus bas que la mi-hauteur $z = 2$.` },
-              { warn: String.raw`Le rayon maximal dépend de $h$ : intégrer $r$ jusqu'à $2$ donnerait une hauteur $4 - h - r^2$ négative sur une partie du domaine.` },
-            ],
-            crit: String.raw`Bornes $0 \le r \le \sqrt{4-h}$ et $h \le z \le 4-r^2$ (0,5) ; $V(h) = \frac{\pi(4-h)^2}{2}$ (0,25) ; $h = 4 - 2\sqrt2$ (0,25).`,
+            crit: String.raw`Intégrale en $z$ puis $\pi\int_0^2 r(4-r^2)^2\,dr$ (0,5) ; valeur $\frac{32\pi}{3}$ (0,5) ; $\bar x = \bar y = 0$ par symétrie (0,25) ; $\bar z = \frac43$ (0,25).`,
           },
         ],
       },
@@ -844,7 +831,7 @@ return {
         q: [
           {
             q: String.raw`Donne une paramétrisation de $C_2$, puis calcule directement $\int_{C_2} F\cdot ds = \int_{C_2} P\,dx + Q\,dy$.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { p: String.raw`Segment de $A$ vers $B$ : $c_2(t) = A + t\,\overrightarrow{AB}$ avec $\overrightarrow{AB} = (-2,2)$.` },
               { f: String.raw`c_2(t) = (2 - 2t,\ 2t), \quad t\in[0,1], \qquad c_2'(t) = (-2,\ 2)` },
@@ -853,16 +840,7 @@ return {
               { f: String.raw`F\big(c_2(t)\big)\cdot c_2'(t) = -2P + 2Q = -24t^2 + 24t - 6` },
               { f: String.raw`\int_{C_2} F\cdot ds = \int_0^1 (-24t^2 + 24t - 6)\,dt = -8 + 12 - 6 = -2` },
             ],
-            crit: String.raw`Paramétrisation orientée de $A$ vers $B$ et $c_2'(t)$ (0,25) ; intégrande $-24t^2+24t-6$ (0,5) ; résultat $-2$ (0,25).`,
-          },
-          {
-            q: String.raw`Le champ $F$ est-il un champ de gradient sur $\mathbb{R}^2$ ?`,
-            pts: 0.5,
-            corr: [
-              { f: String.raw`\frac{\partial P}{\partial y} = 2y - 1 \qquad \frac{\partial Q}{\partial x} = 2y + 1` },
-              { p: String.raw`Ces deux dérivées sont différentes. Or si $F = \nabla f$ avec $f$ de classe $C^2$, le théorème de Schwarz impose $\frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}$. Donc $F$ n'est pas un champ de gradient.` },
-            ],
-            crit: String.raw`Les deux dérivées partielles (0,25) ; conclusion « non » justifiée (0,25).`,
+            crit: String.raw`Paramétrisation orientée de $A$ vers $B$ et $c_2'(t)$ (0,5) ; intégrande $-24t^2+24t-6$ (0,5) ; résultat $-2$ (0,5).`,
           },
           {
             q: String.raw`On écrit $F = G + H$ avec $G(x,y) = (y^2 + 2x,\ 2xy - 1)$ et $H(x,y) = (-y,\ x)$. Montre que $G$ est un champ de gradient sur $\mathbb{R}^2$, détermine un potentiel $f$ de $G$, puis calcule $\int_{C_1} G\cdot ds$.`,
@@ -888,7 +866,7 @@ return {
               { f: String.raw`\int_{C_1} H\cdot ds = \int_0^{\pi/2} 4\,dt = 2\pi` },
               { p: String.raw`Par linéarité, puisque $F = G + H$ :` },
               { f: String.raw`\int_{C_1} F\cdot ds = \int_{C_1} G\cdot ds + \int_{C_1} H\cdot ds = 2\pi - 6` },
-              { p: String.raw`Les deux chemins $C_1$ et $C_2$ ont les mêmes extrémités mais donnent $2\pi - 6$ et $-2$ : on retrouve que $F$ n'est pas un champ de gradient.` },
+              { p: String.raw`Les deux chemins $C_1$ et $C_2$ ont les mêmes extrémités mais donnent $2\pi - 6$ et $-2$ : la circulation de $F$ dépend du chemin, donc $F$ n'est pas un champ de gradient. On le voit aussi sur les dérivées croisées : $\frac{\partial P}{\partial y} = 2y - 1$ et $\frac{\partial Q}{\partial x} = 2y + 1$ sont différentes.` },
             ],
             crit: String.raw`Paramétrisation et $c_1'(t)$ (0,25) ; produit scalaire égal à $4$ et intégrale $2\pi$ (0,5) ; $\int_{C_1} F\cdot ds = 2\pi - 6$ (0,25).`,
           },
@@ -956,26 +934,17 @@ return {
             crit: String.raw`Domaine $[0,2]\times[0,2\pi]$ avec $T_r$ et $T_\theta$ (0,5) ; produit vectoriel $(-r\cos\theta, -r\sin\theta, r)$ (0,25) ; « rentrant » justifié en un point (0,25).`,
           },
           {
-            q: String.raw`Calcule directement le flux sortant $\iint_{S_1} F\cdot dS$.`,
-            pts: 1.5,
+            q: String.raw`Calcule directement le flux sortant $\iint_{S_1} F\cdot dS$, puis vérifie la cohérence avec les résultats des questions 1 et 2.`,
+            pts: 2,
             corr: [
               { p: String.raw`On utilise le vecteur sortant $T_\theta\wedge T_r = (r\cos\theta,\ r\sin\theta,\ -r)$. Sur la surface, $F\big(\Psi(r,\theta)\big) = (r\cos\theta,\ r\sin\theta,\ r^2)$.` },
               { f: String.raw`F\big(\Psi(r,\theta)\big)\cdot\big(T_\theta\wedge T_r\big) = r^2\cos^2\theta + r^2\sin^2\theta - r^3 = r^2 - r^3` },
               { f: String.raw`\iint_{S_1} F\cdot dS = \int_0^{2\pi}\!\!\int_0^2 (r^2 - r^3)\,dr\,d\theta = 2\pi\left[\frac{r^3}{3} - \frac{r^4}{4}\right]_0^2 = 2\pi\left(\frac{8}{3} - 4\right) = -\frac{8\pi}{3}` },
               { warn: String.raw`N'ajoute pas de jacobien $r$ : le vecteur $T_\theta\wedge T_r$ contient déjà le facteur d'aire. Et ne garde pas $T_r\wedge T_\theta$ tel quel, il est rentrant : tu trouverais $+\frac{8\pi}{3}$.` },
+              { p: String.raw`Cohérence : le flux sortant à travers la surface fermée est la somme des flux sortants à travers ses deux morceaux.` },
+              { f: String.raw`\iint_{S_1} F\cdot dS + \iint_{S_2} F\cdot dS = -\frac{8\pi}{3} + 16\pi = \frac{40\pi}{3}`, n: String.raw`C'est bien la valeur donnée par Green-Ostrogradsky à la question 1.` },
             ],
-            crit: String.raw`Vecteur sortant utilisé (0,5) ; produit scalaire $r^2 - r^3$ sans jacobien en plus (0,5) ; résultat $-\frac{8\pi}{3}$ (0,5). Avec $+\frac{8\pi}{3}$ par oubli de l'orientation : 1 point sur 1,5.`,
-          },
-          {
-            q: String.raw`Vérifie la cohérence des trois résultats précédents. Sans nouveau calcul, que vaut le flux de $F$ à travers $S_1$ orientée par la normale qui pointe vers le haut ?`,
-            pts: 0.5,
-            corr: [
-              { p: String.raw`Le flux sortant à travers la surface fermée est la somme des flux sortants à travers ses deux morceaux :` },
-              { f: String.raw`\iint_{S_1} F\cdot dS + \iint_{S_2} F\cdot dS = -\frac{8\pi}{3} + 16\pi = \frac{40\pi}{3}` },
-              { p: String.raw`C'est bien la valeur donnée par Green-Ostrogradsky à la question 1.` },
-              { p: String.raw`Sur $S_1$, la normale qui pointe vers le haut est la normale rentrante (troisième composante $r \ge 0$). Changer l'orientation change le signe : le flux vaut $+\frac{8\pi}{3}$.` },
-            ],
-            crit: String.raw`Somme $-\frac{8\pi}{3} + 16\pi = \frac{40\pi}{3}$ comparée à la question 1 (0,25) ; flux $+\frac{8\pi}{3}$ pour l'autre orientation (0,25).`,
+            crit: String.raw`Vecteur sortant utilisé (0,5) ; produit scalaire $r^2 - r^3$ sans jacobien en plus (0,5) ; résultat $-\frac{8\pi}{3}$ (0,5) ; somme $-\frac{8\pi}{3} + 16\pi = \frac{40\pi}{3}$ comparée à la question 1 (0,5). Avec $+\frac{8\pi}{3}$ par oubli de l'orientation : 1 point sur les 1,5 du calcul.`,
           },
         ],
       },
@@ -984,9 +953,9 @@ return {
         t: String.raw`Points critiques, puis extrema sur un cercle`,
         from: String.raw`dans l'esprit du TD du chapitre 7 (théorème de Monge, méthode de Lagrange)`,
         enonce: [
-          { p: String.raw`Partie A (questions 1 à 3). On considère la fonction définie sur $\mathbb{R}^2$ par` },
+          { p: String.raw`Partie A (questions 1 et 2). On considère la fonction définie sur $\mathbb{R}^2$ par` },
           { f: String.raw`f(x,y) = xy\,(3 - x - y) = 3xy - x^2y - xy^2` },
-          { p: String.raw`Partie B (questions 4 et 5). On cherche les extrema de $h(x,y) = x^2y$ sous la contrainte $x^2 + y^2 = 3$.` },
+          { p: String.raw`Partie B (question 3). On cherche les extrema de $h(x,y) = x^2y$ sous la contrainte $x^2 + y^2 = 3$.` },
         ],
         q: [
           {
@@ -1007,7 +976,7 @@ return {
           },
           {
             q: String.raw`Partie A. Donne la nature de chaque point critique et la valeur de $f$ en l'extremum local trouvé.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { f: String.raw`r = \frac{\partial^2 f}{\partial x^2} = -2y \qquad s = \frac{\partial^2 f}{\partial x\partial y} = 3 - 2x - 2y \qquad t = \frac{\partial^2 f}{\partial y^2} = -2x` },
               { list: [
@@ -1020,34 +989,17 @@ return {
               { p: String.raw`Lecture géométrique : $f$ s'annule sur les trois droites $x = 0$, $y = 0$ et $x + y = 3$. Les trois points cols sont les sommets du triangle qu'elles forment, et le maximum local est à l'intérieur, là où $f$ est positive.` },
               { warn: String.raw`En $(0,3)$, $r = -6$ est négatif mais ce n'est pas un maximum : on regarde d'abord le signe de $\Delta$.` },
             ],
-            crit: String.raw`Dérivées secondes $r$, $s$, $t$ (0,25) ; trois points cols avec $\Delta = -9$ (0,5) ; maximum local en $(1,1)$ avec $\Delta = 3$, $r \lt 0$ et $f(1,1) = 1$ (0,25).`,
+            crit: String.raw`Dérivées secondes $r$, $s$, $t$ (0,5) ; trois points cols avec $\Delta = -9$ (0,5) ; maximum local en $(1,1)$ avec $\Delta = 3$, $r \lt 0$ et $f(1,1) = 1$ (0,5).`,
           },
           {
-            q: String.raw`Partie A. La fonction $f$ admet-elle un maximum global ou un minimum global sur $\mathbb{R}^2$ ?`,
-            pts: 0.5,
-            corr: [
-              { p: String.raw`On regarde $f$ le long de la droite $y = x$ :` },
-              { f: String.raw`f(x,x) = x^2\,(3 - 2x) = 3x^2 - 2x^3` },
-              { p: String.raw`Cette quantité tend vers $-\infty$ quand $x \to +\infty$ et vers $+\infty$ quand $x \to -\infty$. Donc $f$ n'est ni majorée ni minorée : elle n'a ni maximum global ni minimum global. La valeur $f(1,1) = 1$ est seulement un maximum local.` },
-            ],
-            crit: String.raw`Réponse « ni l'un ni l'autre » avec une direction où $f$ tend vers $+\infty$ et une où elle tend vers $-\infty$ (0,5) ; un seul des deux : 0,25.`,
-          },
-          {
-            q: String.raw`Partie B. Justifie que $h$ admet un maximum et un minimum sur le cercle $x^2+y^2 = 3$. Écris le Lagrangien avec la convention du cours, puis le système vérifié par ses points critiques.`,
-            pts: 0.5,
+            q: String.raw`Partie B. Justifie que $h$ admet un maximum et un minimum sur le cercle $x^2+y^2 = 3$. Écris le Lagrangien avec la convention du cours et le système vérifié par ses points critiques. Résous ce système, donne tous les points candidats, puis conclus : valeurs du maximum et du minimum de $h$ sur le cercle et points où ils sont atteints.`,
+            pts: 2,
             corr: [
               { p: String.raw`Le cercle est une partie fermée et bornée de $\mathbb{R}^2$, donc compacte, et $h$ est continue : $h$ y est bornée et atteint ses bornes.` },
               { p: String.raw`On écrit la contrainte sous la forme $g(x,y) = x^2 + y^2 - 3 = 0$.` },
               { f: String.raw`L(x,y,\lambda) = x^2y - \lambda\,(x^2 + y^2 - 3)` },
               { f: String.raw`\frac{\partial L}{\partial x} = 2xy - 2\lambda x = 0 \qquad \frac{\partial L}{\partial y} = x^2 - 2\lambda y = 0 \qquad x^2 + y^2 = 3` },
               { p: String.raw`Remarque : $\nabla g = (2x, 2y)$ ne s'annule qu'en $(0,0)$, qui n'est pas sur le cercle. La méthode de Lagrange s'applique donc en tout point de la contrainte.` },
-            ],
-            crit: String.raw`Compacité du cercle et continuité de $h$ (0,25) ; Lagrangien et les trois équations, contrainte comprise (0,25).`,
-          },
-          {
-            q: String.raw`Partie B. Résous le système, donne tous les points candidats, puis conclus : valeurs du maximum et du minimum de $h$ sur le cercle et points où ils sont atteints.`,
-            pts: 1.5,
-            corr: [
               { p: String.raw`La première équation se factorise : $2x\,(y - \lambda) = 0$. Donc $x = 0$ ou $\lambda = y$.` },
               { list: [
                 String.raw`Si $x = 0$ : la contrainte donne $y^2 = 3$, soit $y = \sqrt3$ ou $y = -\sqrt3$. La deuxième équation donne $\lambda y = 0$, donc $\lambda = 0$. Points $(0,\sqrt3)$ et $(0,-\sqrt3)$.`,
@@ -1055,12 +1007,12 @@ return {
               ] },
               { p: String.raw`On compare les valeurs de $h = x^2y$ aux six points candidats :` },
               { f: String.raw`h(0,\pm\sqrt3) = 0 \qquad h(\pm\sqrt2,\,1) = 2 \qquad h(\pm\sqrt2,\,-1) = -2` },
-              { p: String.raw`Le maximum et le minimum existent (question précédente) et sont atteints en des points candidats. Donc :` },
+              { p: String.raw`Le maximum et le minimum existent (compacité du cercle) et sont atteints en des points candidats. Donc :` },
               { f: String.raw`\max h = 2 \ \text{ en } (\sqrt2,1) \text{ et } (-\sqrt2,1) \qquad\qquad \min h = -2 \ \text{ en } (\sqrt2,-1) \text{ et } (-\sqrt2,-1)` },
               { p: String.raw`Les points $(0,\pm\sqrt3)$ sont des candidats qui ne donnent ni le maximum ni le minimum : la condition de Lagrange est nécessaire, pas suffisante.` },
               { warn: String.raw`Ne divise pas la première équation par $x$ : tu perdrais le cas $x = 0$. Ici il ne change pas la conclusion, mais il fait partie de la réponse à « tous les points candidats ».` },
             ],
-            crit: String.raw`Factorisation $x = 0$ ou $\lambda = y$ (0,25) ; les deux points avec $x = 0$ (0,25) ; les quatre points avec $x^2 = 2$ et $y = \pm 1$ (0,5) ; valeurs $0$, $2$, $-2$ et conclusion avec les points (0,5).`,
+            crit: String.raw`Compacité du cercle et continuité de $h$ (0,25) ; Lagrangien et les trois équations, contrainte comprise (0,25) ; factorisation $x = 0$ ou $\lambda = y$ (0,25) ; les deux points avec $x = 0$ (0,25) ; les quatre points avec $x^2 = 2$ et $y = \pm 1$ (0,5) ; valeurs $0$, $2$, $-2$ et conclusion avec les points (0,5).`,
           },
         ],
       },
@@ -1183,9 +1135,9 @@ return {
     chapter: 'an',
     td: 'Partiel blanc 2',
     title: String.raw`Partiel blanc 2 : ordre d'intégration, sphériques, Stokes sur un cône, extrema sur un disque`,
-    intro: String.raw`Conditions du partiel : 2 h, sans calculatrice, sans document. Le sujet balaie les chapitres 4 à 7 : inversion de l'ordre d'intégration et coordonnées sphériques, circulation sur une courbe fermée faite de trois arcs, théorème de Stokes et flux à travers une surface ouverte, extrema globaux sur un compact. Il est un cran au-dessus de la feuille de préparation : garde-le pour te tester en dernier. Tous les résultats sont exacts.`,
+    intro: String.raw`Conditions du partiel : 1 h 30, sans calculatrice, sans document. Le sujet balaie les chapitres 4 à 7 : inversion de l'ordre d'intégration et coordonnées sphériques, circulation sur une courbe fermée faite de trois arcs, théorème de Stokes et flux à travers une surface ouverte, extrema globaux sur un compact. Il est un cran au-dessus de la feuille de préparation : garde-le pour te tester en dernier. Tous les résultats sont exacts.`,
     calc: false,
-    duree: 120,
+    duree: 90,
     exos: [
       // ===================================================================== chapitre 4
       {
@@ -1225,7 +1177,7 @@ return {
           },
           {
             q: String.raw`Partie B. Décris $\Omega$ en coordonnées sphériques $(r,\theta,\varphi)$ avec $x = r\sin\varphi\cos\theta$, $y = r\sin\varphi\sin\theta$, $z = r\cos\varphi$. Calcule ensuite le volume de $\Omega$.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { p: String.raw`La condition $x^2+y^2+z^2 \le 4$ donne $0 \le r \le 2$. Pour le cône, $\sqrt{x^2+y^2} = r\sin\varphi$ et $z = r\cos\varphi$ :` },
               { f: String.raw`z \ge \sqrt{\frac{x^2+y^2}{3}} \iff r\cos\varphi \ge \frac{r\sin\varphi}{\sqrt 3} \iff \tan\varphi \le \sqrt 3 \iff 0 \le \varphi \le \frac{\pi}{3}` },
@@ -1235,7 +1187,7 @@ return {
               { f: String.raw`\mathrm{Vol}(\Omega) = \int_0^2 r^2\,dr\int_0^{2\pi}d\theta\int_0^{\pi/3}\sin\varphi\,d\varphi = \frac{8}{3}\times 2\pi\times\left(1-\frac12\right) = \frac{8\pi}{3}` },
               { warn: String.raw`$\varphi$ est l'angle avec l'axe $Oz$, pas avec le plan horizontal. Sur la coupe, le point $(\sqrt 3, 0, 1)$ du bord donne $\tan\varphi = \frac{\sqrt 3}{1}$, donc $\varphi = \frac{\pi}{3}$ et non $\frac{\pi}{6}$.` },
             ],
-            crit: String.raw`Bornes, dont $\varphi \le \frac{\pi}{3}$ justifié (0,5) ; jacobien $r^2\sin\varphi$ et volume $\frac{8\pi}{3}$ (0,5).`,
+            crit: String.raw`Bornes, dont $\varphi \le \frac{\pi}{3}$ justifié (0,75) ; jacobien $r^2\sin\varphi$ (0,25) ; volume $\frac{8\pi}{3}$ (0,5).`,
           },
           {
             q: String.raw`Détermine les coordonnées du centre de gravité $G$ de $\Omega$.`,
@@ -1248,19 +1200,6 @@ return {
               { p: String.raw`Contrôle : $z_G = 1{,}125$ est bien entre $0$ et $2$, et dans la moitié haute du solide, là où il est le plus large.` },
             ],
             crit: String.raw`$x_G = y_G = 0$ justifié (0,25) ; intégrale de $z$ égale à $3\pi$ (0,5) ; $z_G = \frac98$ (0,25).`,
-          },
-          {
-            q: String.raw`Calcule $J = \iiint_\Omega (x^2+y^2)\,dx\,dy\,dz$.`,
-            pts: 1,
-            corr: [
-              { p: String.raw`En sphériques, $x^2+y^2 = r^2\sin^2\varphi$. Avec le jacobien, l'intégrande devient $r^4\sin^3\varphi$.` },
-              { f: String.raw`J = \int_0^2 r^4\,dr\int_0^{2\pi}d\theta\int_0^{\pi/3}\sin^3\varphi\,d\varphi` },
-              { p: String.raw`Pour $\sin^3\varphi$, on écrit $\sin^3\varphi = \sin\varphi\,(1-\cos^2\varphi)$, de primitive $-\cos\varphi + \frac{\cos^3\varphi}{3}$.` },
-              { f: String.raw`\int_0^{\pi/3}\sin^3\varphi\,d\varphi = \left[-\cos\varphi + \frac{\cos^3\varphi}{3}\right]_0^{\pi/3} = \left(-\frac12+\frac{1}{24}\right) - \left(-1+\frac13\right) = \frac{5}{24}` },
-              { f: String.raw`J = \frac{32}{5}\times 2\pi\times\frac{5}{24} = \frac{8\pi}{3}` },
-              { warn: String.raw`$x^2+y^2$ n'est pas $r^2$ en sphériques : c'est le carré de la distance à l'axe $Oz$, soit $r^2\sin^2\varphi$. La confusion vient des coordonnées cylindriques.` },
-            ],
-            crit: String.raw`Intégrande $r^4\sin^3\varphi$ (0,5) ; intégrale de $\sin^3\varphi$ égale à $\frac{5}{24}$ (0,25) ; résultat $\frac{8\pi}{3}$ (0,25).`,
           },
         ],
       },
@@ -1280,22 +1219,15 @@ return {
         ],
         q: [
           {
-            q: String.raw`Donne une paramétrisation de chacun des trois arcs, dans le sens de parcours imposé.`,
-            pts: 0.5,
+            q: String.raw`Paramètre chacun des trois arcs dans le sens de parcours imposé, puis calcule directement la circulation $\displaystyle\int_C F\cdot ds = \int_C y^2\,dx + (x^2+xy)\,dy$, arc par arc.`,
+            pts: 2,
             corr: [
+              { p: String.raw`Une paramétrisation par arc, dans le sens imposé :` },
               { list: [
-                String.raw`$C_1$ : $c_1(t) = (t,\ t^2)$, $t\in[0,1]$. On va bien de $O$ ($t = 0$) à $A$ ($t = 1$).`,
+                String.raw`$C_1$ : $c_1(t) = (t,\ t^2)$, $t\in[0,1]$, de $O$ à $A$.`,
                 String.raw`$C_2$ : $c_2(t) = A + t\,\overrightarrow{AB} = (1-t,\ 1+t)$, $t\in[0,1]$.`,
-                String.raw`$C_3$ : $c_3(t) = (0,\ 2-t)$, $t\in[0,2]$. On descend de $B$ à $O$.`,
+                String.raw`$C_3$ : $c_3(t) = (0,\ 2-t)$, $t\in[0,2]$, de $B$ à $O$.`,
               ] },
-              { p: String.raw`D'autres choix sont possibles (par exemple $x$ comme paramètre sur $C_2$, de $1$ à $0$), à condition de respecter le sens.` },
-            ],
-            crit: String.raw`Trois paramétrisations correctes et dans le bon sens (0,5) ; une erreur de sens enlève 0,25.`,
-          },
-          {
-            q: String.raw`Calcule directement la circulation $\displaystyle\int_C F\cdot ds = \int_C y^2\,dx + (x^2+xy)\,dy$, arc par arc.`,
-            pts: 1.5,
-            corr: [
               { p: String.raw`Sur $C_1$ : $x = t$, $y = t^2$, $dx = dt$, $dy = 2t\,dt$.` },
               { f: String.raw`\int_{C_1} F\cdot ds = \int_0^1\Big(t^4 + (t^2+t^3)\,2t\Big)dt = \int_0^1 (3t^4+2t^3)\,dt = \frac35+\frac12 = \frac{11}{10}` },
               { p: String.raw`Sur $C_2$ : $x = 1-t$, $y = 1+t$, $dx = -dt$, $dy = dt$.` },
@@ -1304,11 +1236,11 @@ return {
               { f: String.raw`\int_{C_3} F\cdot ds = 0` },
               { f: String.raw`\int_C F\cdot ds = \frac{11}{10} - \frac43 + 0 = \frac{33-40}{30} = -\frac{7}{30}` },
             ],
-            crit: String.raw`$C_1$ : $\frac{11}{10}$ (0,5) ; $C_2$ : $-\frac43$ (0,5) ; $C_3$ nul et total $-\frac{7}{30}$ (0,5).`,
+            crit: String.raw`Trois paramétrisations dans le bon sens (0,5) ; $C_1$ : $\frac{11}{10}$ (0,5) ; $C_2$ : $-\frac43$ (0,5) ; $C_3$ nul et total $-\frac{7}{30}$ (0,5).`,
           },
           {
             q: String.raw`Retrouve ce résultat avec le théorème de Green-Riemann. Vérifie d'abord ses hypothèses.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { p: String.raw`$C$ est une courbe fermée simple, parcourue dans le sens direct, qui borde le domaine $D$. $P$ et $Q$ sont des polynômes, donc de classe $C^1$ sur $D$. Le théorème s'applique :` },
               { f: String.raw`\int_C P\,dx + Q\,dy = \iint_D\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)dx\,dy = \iint_D (2x+y-2y)\,dx\,dy = \iint_D (2x-y)\,dx\,dy` },
@@ -1317,7 +1249,7 @@ return {
               { f: String.raw`\iint_D (2x-y)\,dx\,dy = -2+3-\frac56-\frac12+\frac{1}{10} = \frac{-60+90-25-15+3}{30} = -\frac{7}{30}` },
               { p: String.raw`On retrouve bien $-\frac{7}{30}$.` },
             ],
-            crit: String.raw`Hypothèses et $\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y} = 2x-y$ (0,5) ; bornes de $D$ et résultat $-\frac{7}{30}$ (0,5).`,
+            crit: String.raw`Hypothèses, dont le sens direct (0,25) ; $\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y} = 2x-y$ (0,5) ; bornes de $D$ (0,25) ; résultat $-\frac{7}{30}$ (0,5).`,
           },
           {
             q: String.raw`Le champ $F$ est-il conservatif (est-ce un champ de gradient) sur $\mathbb{R}^2$ ? Justifie. Donne ensuite, sans nouveau calcul d'intégrale, la circulation le long de $C$ du champ $G(x,y) = (y^2+2x,\ x^2+xy+3y^2)$.`,
@@ -1331,17 +1263,6 @@ return {
               { warn: String.raw`Une circulation nulle sur une seule courbe fermée ne prouverait rien. C'est dans l'autre sens que l'argument marche : une seule circulation non nulle suffit à dire que le champ n'est pas conservatif.` },
             ],
             crit: String.raw`$F$ non conservatif avec un argument valable (0,5) ; circulation de $G$ égale à $-\frac{7}{30}$ avec justification (0,5).`,
-          },
-          {
-            q: String.raw`Calcule l'aire de $D$ à l'aide d'une intégrale curviligne le long de $C$.`,
-            pts: 0.5,
-            corr: [
-              { p: String.raw`Green-Riemann avec $P = 0$ et $Q = x$ donne $\mathrm{Aire}(D) = \iint_D 1\,dx\,dy = \int_C x\,dy$. On réutilise les paramétrisations de la question 1.` },
-              { f: String.raw`\int_{C_1} x\,dy = \int_0^1 t\times 2t\,dt = \frac23 \qquad \int_{C_2} x\,dy = \int_0^1 (1-t)\,dt = \frac12 \qquad \int_{C_3} x\,dy = 0` },
-              { f: String.raw`\mathrm{Aire}(D) = \frac23+\frac12 = \frac76` },
-              { p: String.raw`Contrôle par l'intégrale simple : $\int_0^1 (2-x-x^2)\,dx = 2-\frac12-\frac13 = \frac76$.` },
-            ],
-            crit: String.raw`Formule $\int_C x\,dy$ (ou $-\int_C y\,dx$, ou la demi-somme) (0,25) ; résultat $\frac76$ (0,25).`,
           },
         ],
       },
@@ -1371,31 +1292,8 @@ return {
             crit: String.raw`Paramétrisation et domaine (0,5) ; produit vectoriel (0,25) ; conclusion « sens opposé, on prend l'opposé » (0,25).`,
           },
           {
-            q: String.raw`Calcule $\mathrm{rot}\,F$.`,
-            pts: 0.5,
-            corr: [
-              { p: String.raw`Avec $F = (P,Q,R) = (y^2-yz,\ xz,\ z^2)$ :` },
-              { f: String.raw`\mathrm{rot}\,F = \left(\frac{\partial R}{\partial y}-\frac{\partial Q}{\partial z},\ \frac{\partial P}{\partial z}-\frac{\partial R}{\partial x},\ \frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right) = \big(0-x,\ -y-0,\ z-(2y-z)\big)` },
-              { f: String.raw`\mathrm{rot}\,F = (-x,\ -y,\ 2z-2y)` },
-            ],
-            crit: String.raw`Les trois composantes justes (0,5) ; une composante fausse : 0,25.`,
-          },
-          {
-            q: String.raw`Calcule directement le flux $\displaystyle\iint_S \mathrm{rot}\,F\cdot dS$ ($S$ orientée par la normale extérieure).`,
-            pts: 1,
-            corr: [
-              { p: String.raw`On remplace $(x,y,z)$ par $\Psi(r,\theta)$ dans $\mathrm{rot}\,F$ et on fait le produit scalaire avec $N$.` },
-              { f: String.raw`\mathrm{rot}\,F\big(\Psi(r,\theta)\big) = (-2r\cos\theta,\ -3r\sin\theta,\ 2r-6r\sin\theta)` },
-              { f: String.raw`\mathrm{rot}\,F\cdot N = -6r^2\cos^2\theta - 6r^2\sin^2\theta - 12r^2 + 36r^2\sin\theta = -18r^2 + 36r^2\sin\theta` },
-              { p: String.raw`Le terme en $\sin\theta$ a une intégrale nulle sur $[0,2\pi]$.` },
-              { f: String.raw`\iint_S \mathrm{rot}\,F\cdot dS = \int_0^1\int_0^{2\pi}\big(-18r^2+36r^2\sin\theta\big)\,d\theta\,dr = -18\times\frac13\times 2\pi = -12\pi` },
-              { warn: String.raw`Pas de jacobien en plus : le vecteur $T_r\wedge T_\theta$ contient déjà le facteur d'aire. Et si tu oublies de changer son signe, tu trouves $+12\pi$.` },
-            ],
-            crit: String.raw`Intégrande $-18r^2+36r^2\sin\theta$ (0,5) ; résultat $-12\pi$ avec le bon signe (0,5).`,
-          },
-          {
-            q: String.raw`Décris le bord $C$ de $S$ et précise son sens de parcours pour qu'il soit compatible avec la normale extérieure. Paramètre $C$ dans ce sens, calcule $\displaystyle\int_C F\cdot ds$ et conclus.`,
-            pts: 1.5,
+            q: String.raw`Décris le bord $C$ de $S$ et précise son sens de parcours pour qu'il soit compatible avec la normale extérieure. Paramètre $C$ dans ce sens, calcule $\displaystyle\int_C F\cdot ds$, puis déduis-en $\displaystyle\iint_S \mathrm{rot}\,F\cdot dS$ ($S$ orientée par la normale extérieure) grâce au théorème de Stokes.`,
+            pts: 2.5,
             corr: [
               { p: String.raw`Le bord de $S$ est sa section à la hauteur $z = 1$ : l'ellipse $\frac{x^2}{4}+\frac{y^2}{9} = 1$ du plan $z = 1$. Le sommet $O$ n'est pas un bord.` },
               { p: String.raw`Orientation : la normale a une troisième composante négative. Par la règle du tire-bouchon, un tire-bouchon qui avance vers le bas tourne dans le sens horaire quand on le regarde du dessus. $C$ doit donc être parcourue dans le sens horaire vu du dessus.` },
@@ -1404,14 +1302,16 @@ return {
               { f: String.raw`F\big(c(t)\big)\cdot c'(t) = -18\sin^3 t - 6\sin^2 t - 6\cos^2 t = -18\sin^3 t - 6` },
               { p: String.raw`$\int_0^{2\pi}\sin^3 t\,dt = 0$ : la fonction est impaire et $2\pi$-périodique (ou bien $\sin^3 t = \sin t\,(1-\cos^2 t)$, de primitive $-\cos t+\frac{\cos^3 t}{3}$, qui reprend la même valeur en $0$ et en $2\pi$).` },
               { f: String.raw`\int_C F\cdot ds = \int_0^{2\pi}(-18\sin^3 t-6)\,dt = -12\pi` },
-              { p: String.raw`On a bien $\int_C F\cdot ds = \iint_S \mathrm{rot}\,F\cdot dS = -12\pi$ : le théorème de Stokes est vérifié.` },
+              { p: String.raw`$C$ est le bord de $S$ et les orientations sont compatibles : le théorème de Stokes donne le flux du rotationnel sans calculer d'intégrale de surface.` },
+              { f: String.raw`\iint_S \mathrm{rot}\,F\cdot dS = \int_C F\cdot ds = -12\pi` },
+              { p: String.raw`Contrôle par le calcul direct : $\mathrm{rot}\,F = (-x,\ -y,\ 2z-2y)$ et, avec $N$ de la question 1, $\mathrm{rot}\,F\cdot N = -18r^2+36r^2\sin\theta$, d'intégrale $-18\times\frac13\times 2\pi = -12\pi$.` },
               { warn: String.raw`Si tu parcours l'ellipse dans le sens direct, avec $c(t) = (2\cos t,\ 3\sin t,\ 1)$, tu trouves $+12\pi$ : c'est la circulation associée à la normale vers le haut. Le signe de Stokes se joue entièrement sur cette cohérence.` },
             ],
-            crit: String.raw`Bord identifié et sens horaire justifié (0,5) ; paramétrisation dans ce sens et produit scalaire (0,5) ; résultat $-12\pi$ et conclusion (0,5).`,
+            crit: String.raw`Bord identifié et sens horaire justifié (0,75) ; paramétrisation dans ce sens (0,5) ; produit scalaire $-18\sin^3 t-6$ (0,5) ; circulation $-12\pi$ (0,5) ; Stokes cité et flux du rotationnel (0,25).`,
           },
           {
             q: String.raw`Calcule $\mathrm{div}\,G$, puis $\displaystyle\iiint_\Omega \mathrm{div}\,G\,dx\,dy\,dz$. Tu pourras poser $x = 2\rho\cos\theta$, $y = 3\rho\sin\theta$ et garder $z$.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { f: String.raw`\mathrm{div}\,G = \frac{\partial (xz)}{\partial x}+\frac{\partial (yz)}{\partial y}+\frac{\partial (x^2+z^2)}{\partial z} = z+z+2z = 4z` },
               { p: String.raw`Le cône plein est $\Omega = \left\{\frac{x^2}{4}+\frac{y^2}{9} \le z^2,\ 0 \le z \le 1\right\}$. Avec $x = 2\rho\cos\theta$, $y = 3\rho\sin\theta$, on a $\frac{x^2}{4}+\frac{y^2}{9} = \rho^2$ : la condition devient $0 \le \rho \le z$. Le jacobien vaut $2\times 3\times\rho = 6\rho$.` },
@@ -1420,11 +1320,11 @@ return {
               { p: String.raw`Autre lecture : à la hauteur $z$, la tranche de $\Omega$ est une ellipse pleine d'aire $\pi\times 2z\times 3z = 6\pi z^2$, donc l'intégrale vaut $\int_0^1 4z\times 6\pi z^2\,dz = 6\pi$.` },
               { warn: String.raw`Ici $\rho$ ne va pas jusqu'à $1$ mais jusqu'à $z$ : le cône se rétrécit vers le bas. Avec $0 \le \rho \le 1$, tu intègres sur un cylindre elliptique.` },
             ],
-            crit: String.raw`Divergence $4z$ (0,25) ; bornes $0 \le \rho \le z$ et jacobien $6\rho$ (0,5) ; résultat $6\pi$ (0,25).`,
+            crit: String.raw`Divergence $4z$ (0,25) ; bornes $0 \le \rho \le z$ et jacobien $6\rho$ (0,75) ; résultat $6\pi$ (0,5).`,
           },
           {
             q: String.raw`Déduis-en le flux $\displaystyle\iint_S G\cdot dS$ ($S$ orientée par la normale extérieure) en fermant la surface avec $D_1$.`,
-            pts: 1,
+            pts: 1.5,
             corr: [
               { p: String.raw`Le bord de $\Omega$ est la surface fermée $S\cup D_1$. La normale extérieure à $S$ sort bien de $\Omega$. Sur $D_1$, la normale sortante est $(0,0,1)$. Le théorème de Green-Ostrogradsky donne :` },
               { f: String.raw`\iint_S G\cdot dS + \iint_{D_1} G\cdot dS = \iiint_\Omega \mathrm{div}\,G\,dx\,dy\,dz = 6\pi` },
@@ -1435,7 +1335,7 @@ return {
               { p: String.raw`Contrôle par le calcul direct : $G(\Psi)\cdot N = 6r^3\cos^2\theta+6r^3\sin^2\theta-6r\,(4r^2\cos^2\theta+r^2) = -24r^3\cos^2\theta$, d'intégrale $-24\times\frac14\times\pi = -6\pi$.` },
               { warn: String.raw`Green-Ostrogradsky ne s'applique qu'à une surface fermée. $S$ seule est ouverte : écrire $\iint_S G\cdot dS = 6\pi$ est l'erreur classique. Il faut retirer le flux à travers le couvercle.` },
             ],
-            crit: String.raw`Green-Ostrogradsky écrit sur $S\cup D_1$ avec les normales sortantes (0,25) ; flux à travers $D_1$ égal à $12\pi$ (0,5) ; résultat $-6\pi$ (0,25).`,
+            crit: String.raw`Green-Ostrogradsky écrit sur $S\cup D_1$ avec les normales sortantes (0,5) ; flux à travers $D_1$ égal à $12\pi$ (0,5) ; résultat $-6\pi$ (0,5).`,
           },
         ],
       },

@@ -1,6 +1,6 @@
 // Navigation (par ancre), barre latérale, pages matière et chapitre.
 import { h, rich, tex, hm, dayLabel, daysUntil, jLabel, store, pinchZoom, motion } from './ui.js';
-import { SUBJECTS, bySubject, byChapter, EDT_EXPORT } from './data/subjects.js';
+import { SUBJECTS, bySubject, byChapter, EDT_EXPORT, VIDEOS } from './data/subjects.js';
 import { scenesFor } from './scenes/index.js';
 import { mountLab } from './lab.js';
 import { mountQuiz, bestScore } from './qcm.js';
@@ -190,6 +190,7 @@ async function viewChapter(root, { ch, sub, tab }) {
       pad.append(h('div', { class: 'col sheet' },
         cah ? h('div', { class: 'card sheet-top' }, h('span', {}, "L'essentiel à savoir par cœur. Le détail est dans ton cahier."), h('a', { class: 'btn', href: href('cahier') }, 'Lire le cahier')) : null,
         ...renderSheet(data.resume),
+        VIDEOS[ch.id] ? h('div', { class: 'vids' }, h('h3', {}, 'Vidéos pour comprendre'), h('p', { class: 'vids-note' }, "Elles s'ouvrent sur YouTube. Les notations peuvent différer de celles de ton cours."), h('div', { class: 'rows' }, VIDEOS[ch.id].map(([t, v, k]) => h('a', { class: 'row', href: 'https://www.youtube.com/watch?v=' + v, target: '_blank', rel: 'noopener' }, h('span', { class: 'n' }, k), h('span', { class: 't' }, t), h('span', { class: 'r' }, '▶ YouTube'))))) : null,
         h('div', { class: 'sub-actions' }, data.qcm?.length ? h('a', { class: 'btn solid', href: href('qcm') }, 'Passer au QCM') : null, exos ? h('a', { class: 'btn', href: href('exos') }, 'Faire les exos') : null, ds.length ? h('a', { class: 'btn', href: href('ds') }, 'Tenter le DS blanc') : null, scenes.length ? h('a', { class: 'btn', href: href('schemas') }, 'Revoir les schémas') : null)));
       return null;
     }

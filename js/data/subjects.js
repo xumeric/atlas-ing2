@@ -85,3 +85,18 @@ export const bySubject = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
 export const byChapter = {};
 for (const s of SUBJECTS) for (const c of s.chapters) byChapter[c.id] = { ...c, subject: s };
 export const EDT_EXPORT = '2026-12-04';
+
+/** Vidéos YouTube par chapitre : [titre, identifiant de la vidéo, type]. */
+export const VIDEOS = {
+ "an-4": [[ "Changement de variables : polaires, cylindriques, sphériques", "HAjj64KrzE8", "Cours"],[ "Intégrales triples", "yj13EK95I6g", "Cours"],[ "Intégrale double en polaires", "lLtXcLH5prg", "Exercice"],[ "Intégrale triple en cylindriques", "M1qDp8tWEPo", "Exercice"],[ "Intégrale triple en sphériques", "JsoIcPjrrpI", "Exercice"]],
+ "an-5": [[ "Intégrales curvilignes et formule de Green-Riemann", "TKE13cBxTAg", "Cours"],[ "Calculer la circulation d'un champ de vecteurs", "EjVwj5qmXxw", "Méthode"],[ "Green-Riemann : passer à une intégrale double", "_ojQmceYtsA", "Exercice"]],
+ "an-6": [[ "Théorèmes de Green, Stokes et Green-Ostrogradsky", "XfWIhIUDfss", "Cours"],[ "Intégrales de surface et théorème de Stokes", "lwG0XTaZgzs", "Résumé + exo"],[ "Calcul de flux avec Ostrogradsky", "FZUQoAwPid4", "Exercice"]],
+ "an-7": [[ "Points critiques et extremums locaux (notations de Monge)", "NbTwJJpQ_c8", "Cours"],[ "Extremum d'une fonction de deux variables", "L-3MEUTKUkY", "Exercice"],[ "Les multiplicateurs de Lagrange", "W7kzp927xXc", "Cours"],[ "Multiplicateurs de Lagrange : exemple", "vfgIsCeinIw", "Exercice"]],
+ "gr-1": [[ "Graphe, multigraphe, adjacence, degré", "SZr4uTsYXTo", "Cours"],[ "Matrice d'adjacence d'un graphe", "Yzw-V6XcRX4", "Cours"]],
+ "gr-2": [[ "Coloration des graphes", "bAKPXKu47ZA", "Cours"],[ "Coloriage d'un graphe (Welsh-Powell)", "hzDxMDNcBVY", "Méthode"]],
+ "gr-3": [[ "Parcours en largeur (BFS)", "WK4zbPFKVt0", "Cours"],[ "Parcours en profondeur (DFS), version détaillée", "nfRsSozzAKY", "Cours"],[ "Parcours en largeur : exercices", "JuHYeSwem9I", "Exercice"]],
+ "gr-4": [[ "Dijkstra, le plus court chemin dans un graphe", "J8AntuTp1K4", "Cours"],[ "Algorithme de Dijkstra", "JPeCmKFrKio", "Exemple"]],
+ "gr-5": [[ "Algorithme de Tarjan : composantes fortement connexes", "SXJfTZ1fguw", "Cours"]],
+ "gr-6": [[ "Ford-Fulkerson avec exercice pas à pas", "_sgObg_BiHs", "Méthode"],[ "Flots : construire un flot maximal", "eL3fTl4mykY", "Cours"],[ "Flots : choix des chaînes améliorantes", "AJdRuNj9-r4", "Cours"]],
+ "gr-7": [[ "Parcours eulérien et théorème d'Euler", "DXuuJ0fFWN8", "Cours"],[ "Chaînes et cycles eulériens", "56Xo-0jCy8I", "Cours"],[ "Trouver une chaîne eulérienne (algorithme d'Euler)", "9TG_qODBSN8", "Méthode"]]
+};
