@@ -908,3 +908,10 @@ body.cours-open .cahier-wrap > .toc { display: none; }
 .vids .row { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; }
 .vids .row > span { grid-row: 1; }
 .vids-go { align-self: flex-start; margin-bottom: 6px; }
+
+/* Méthode d'un exercice dans les coups de pouce */
+.aid-meth { margin-bottom: 6px; }
+.aid-meth > summary { border-color: color-mix(in srgb, var(--sun) 45%, transparent); color: var(--text); }
+.aid-meth ol { margin: 8px 0 4px; padding-left: 20px; font-size: 13.5px; line-height: 1.55; }
+.aid-meth li { margin: 4px 0; }
+.aid-meth li::marker { color: var(--sun); font-weight: 500; }

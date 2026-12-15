@@ -3,7 +3,7 @@ import { h, rich, store } from './ui.js';
 import { DOCS } from './data/exos.js';
 import { CLES_POS } from './data/cles-pos.js';
 import { AIDES } from './data/aides.js';
-import { AIDES_COURS } from './data/aides-cours.js';
+import { AIDES_COURS, AIDES_METH } from './data/aides-cours.js';
 import { CAHIERS } from './data/cahiers.js';
 import { openSection } from './cahier.js';
 
@@ -27,6 +27,7 @@ function aidPanel(list, doc) {
     list.map((ex) => h('section', { class: 'aid-ex' },
       h('h3', {}, h('span', { html: rich(ex.ref) }), ex.t ? h('small', { html: rich(ex.t) }) : null),
       coursLinks(doc, ex),
+      AIDES_METH[`${doc}|${ex.page}|${ex.ref}`] ? h('details', { class: 'aid-more aid-meth' }, h('summary', {}, h('span', {}, 'Méthode'), h('small', {}, "le plan d'attaque")), h('ol', {}, AIDES_METH[`${doc}|${ex.page}|${ex.ref}`].map((x) => h('li', { html: rich(x) })))) : null,
       h('details', { class: 'aid-more' }, h('summary', {}, h('span', {}, 'Indices et réponses'), h('small', {}, `${ex.q.length} question${ex.q.length > 1 ? 's' : ''}`)), ex.q.map((qq) => {
         const out = h('div', { class: 'aid-out' });
         const btns = AID.filter(([k]) => qq[k]).map(([k, label]) => {
