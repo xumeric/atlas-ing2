@@ -934,3 +934,16 @@ body.cours-open .cahier-wrap > .toc { display: none; }
 .ds-opt.ok b { background: var(--good); color: #000; border-color: var(--good); }
 .ds-opt.ko { border-color: var(--bad); background: rgba(255, 143, 156, 0.09); }
 .ds-opt.ko b { background: var(--bad); color: #000; border-color: var(--bad); }
+
+/* Tableau de Dijkstra (M, dp, P par sommet) dans un corrigé */
+.dj { margin: 12px 0; }
+.dj-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; }
+.dj-t { border-collapse: collapse; width: 100%; font-size: 13px; text-align: center; white-space: nowrap; }
+.dj-t th, .dj-t td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.dj-t thead th { color: var(--mute); font-weight: 500; }
+.dj-t thead .dj-v { color: var(--text); font-weight: 600; font-size: 14px; }
+.dj-t tbody th { text-align: left; color: var(--mute); font-weight: 500; position: sticky; left: 0; background: #0d0f12; }
+.dj-t .dj-m, .dj-t thead tr:first-child th + th, .dj-t thead tr:last-child th:nth-child(3n + 1) { border-left: 1px solid var(--line-2); }
+.dj-t td.hot { background: rgba(143, 240, 196, 0.12); color: var(--good); font-weight: 600; }
+.dj-t td.chg { color: var(--sun); font-weight: 600; }
+.dj-t tbody tr:last-child th, .dj-t tbody tr:last-child td { border-bottom: 0; }

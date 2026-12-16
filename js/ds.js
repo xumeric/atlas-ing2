@@ -17,6 +17,31 @@ const qcm = (t, c) => {
 const pts = (x) => `${fr(x)} pt${x > 1 ? 's' : ''}`;
 
 /** Blocs d'énoncé et de correction → éléments. */
+// Tableau de Dijkstra du cours : une ligne par étape et, pour chaque sommet, M (marqué), dp (distance provisoire), P (parent).
+// `g` : { from, e: [[u, v, poids], …], dir } ; à égalité de dp, le premier sommet dans l'ordre alphabétique est marqué.
+function dijTable(g) {
+  const V = [...new Set(g.e.flatMap((x) => [x[0], x[1]]))].sort(), adj = {};
+  V.forEach((v) => (adj[v] = []));
+  g.e.forEach(([u, v, w]) => { adj[u].push([v, w]); if (!g.dir) adj[v].push([u, w]); });
+  const M = {}, dp = {}, P = {};
+  V.forEach((v) => { M[v] = 0; dp[v] = Infinity; P[v] = ''; });
+  dp[g.from] = 0;
+  const cell = (v, hot, chg) => [h('td', { class: 'dj-m' + (hot ? ' hot' : '') }, String(M[v])), h('td', { class: (hot ? 'hot' : '') + (chg ? ' chg' : '') }, dp[v] === Infinity ? '∞' : String(dp[v])), h('td', { class: 'dj-p' + (hot ? ' hot' : '') + (chg ? ' chg' : '') }, P[v] || '–')];
+  const rows = [h('tr', {}, h('th', {}, 'Init.'), ...V.flatMap((v) => cell(v, false, false)))];
+  for (let k = 1; ; k++) {
+    const s = V.filter((v) => !M[v] && dp[v] < Infinity).sort((a, b) => dp[a] - dp[b] || (a < b ? -1 : 1))[0];
+    if (!s) break;
+    M[s] = 1;
+    const chg = new Set();
+    adj[s].forEach(([v, w]) => { if (!M[v] && dp[s] + w < dp[v]) { dp[v] = dp[s] + w; P[v] = s; chg.add(v); } });
+    rows.push(h('tr', {}, h('th', {}, `${k} · ${s}`), ...V.flatMap((v) => cell(v, v === s, chg.has(v)))));
+  }
+  return h('figure', { class: 'ds-fig dj' }, h('div', { class: 'dj-wrap' }, h('table', { class: 'dj-t num' },
+    h('thead', {}, h('tr', {}, h('th', { rowspan: 2 }, 'Étape'), ...V.map((v) => h('th', { colspan: 3, class: 'dj-v' }, v))), h('tr', {}, ...V.flatMap(() => [h('th', {}, 'M'), h('th', {}, 'dp'), h('th', {}, 'P')]))),
+    h('tbody', {}, rows))),
+    h('figcaption', { html: 'Tableau du cours. M : 0 non marqué, 1 marqué · dp : distance provisoire · P : parent. Dans la colonne Étape : numéro puis sommet marqué (surligné). En couleur : les cases modifiées à cette étape.' }));
+}
+
 export function dsBlocks(blocks) {
   const out = [];
   for (const b of blocks) {
@@ -24,6 +49,7 @@ export function dsBlocks(blocks) {
     else if (b.f) out.push(h('div', { class: 'fbox' }, h('div', { html: tex(b.f, true) }), b.n ? h('small', { html: rich(b.n) }) : null));
     else if (b.list) out.push(h('ul', {}, b.list.map((x) => h('li', { html: rich(x) }))));
     else if (b.warn) out.push(h('div', { class: 'warn' }, h('b', {}, 'Piège'), h('span', { html: rich(b.warn) })));
+    else if (b.dij) out.push(dijTable(b.dij));
     else if (b.svg) out.push(h('figure', { class: 'ds-fig' }, h('div', { class: 'ds-svg', html: b.svg }), b.cap ? h('figcaption', { html: rich(b.cap) }) : null));
     else if (b.fig) {
       const [doc, page] = b.fig, d = DOCS[doc], [y0, y1] = b.crop || [0, 1];

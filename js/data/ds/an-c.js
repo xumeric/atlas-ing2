@@ -1588,6 +1588,8 @@ return {
           { q: String.raw`Applique l'algorithme de Dijkstra depuis le sommet A. Présente le déroulement étape par étape : sommet marqué, puis distances provisoires et parents mis à jour.`, pts: 2,
             corr: [
               { p: String.raw`Initialisation : aucun sommet marqué, $dp(A) = 0$ et $dp = \infty$ pour les autres. À chaque étape, on marque le sommet non marqué de plus petite distance provisoire, puis on met à jour ses voisins non marqués si le passage par ce sommet est plus court.` },
+              { dij: { from: 'A', e: [['A','B',4],['A','C',2],['B','C',1],['B','D',5],['C','D',8],['C','E',10],['D','E',2],['D','F',6],['E','F',3],['E','G',7],['F','G',2]] } },
+              { p: String.raw`Détail des calculs, étape par étape :` },
               { list: [
                 String.raw`Étape 1 : on marque A ($dp = 0$). Mises à jour : $dp(B) = 4$ (parent A), $dp(C) = 2$ (parent A).`,
                 String.raw`Étape 2 : on marque C ($dp = 2$). $dp(B) = 2 + 1 = 3$, mieux que 4 (parent C). $dp(D) = 2 + 8 = 10$ (parent C). $dp(E) = 2 + 10 = 12$ (parent C).`,
@@ -1729,6 +1731,8 @@ return {
             corr: [
               { p: String.raw`C'est le problème du facteur chinois. Un cycle qui passe par toutes les arêtes existe sans répétition seulement si tous les degrés sont pairs. Ici F et H sont de degré impair : on double les arêtes d'un plus court chemin entre F et H, ce qui rend tous les degrés pairs (les sommets intermédiaires gagnent 2, F et H gagnent 1).` },
               { p: String.raw`Plus court chemin de F à H par Dijkstra depuis F (à égalité, ordre alphabétique) :` },
+              { dij: { from: 'F', e: [['A','B',3],['B','C',2],['A','D',2],['B','E',2],['C','F',3],['D','E',3],['E','F',2],['D','G',3],['E','H',2],['G','H',4],['F','H',5],['B','D',4]] } },
+              { p: String.raw`Détail des calculs, étape par étape :` },
               { list: [
                 String.raw`Étape 1 : on marque F ($dp = 0$). $dp(C) = 3$, $dp(E) = 2$, $dp(H) = 5$ (parent F).`,
                 String.raw`Étape 2 : on marque E ($dp = 2$). $dp(B) = 4$, $dp(D) = 5$, et $dp(H) = 2 + 2 = 4$, mieux que 5 (parent E).`,
@@ -1970,6 +1974,8 @@ return {
           { q: String.raw`Applique l'algorithme de Dijkstra depuis D jusqu'à ce que tous les sommets soient marqués. Présente un tableau avec une ligne par étape : sommet marqué, puis distance provisoire $dp$ et parent de chaque sommet modifié.`, pts: 2.5,
             corr: [
               { p: String.raw`Initialisation : aucun sommet marqué, $dp(D) = 0$, $dp = \infty$ pour les autres, pas de parents. À chaque étape on marque le sommet non marqué de plus petite $dp$, puis on met à jour ses voisins non marqués si le passage par lui est strictement plus court.` },
+              { dij: { from: 'D', e: E3 } },
+              { p: String.raw`Détail des calculs, étape par étape :` },
               { list: [
                 String.raw`Étape 1 : on marque D (0). $dp(A) = 12$, parent D. $dp(B) = 3$, parent D.`,
                 String.raw`Étape 2 : on marque B (3). A : $3 + 4 = 7$, inférieur à 12, donc $dp(A) = 7$, parent B. $dp(E) = 3 + 12 = 15$, parent B.`,
@@ -2390,6 +2396,8 @@ return {
           { q: String.raw`Applique cet algorithme depuis A jusqu'à ce que H soit marqué. À chaque étape, indique le sommet marqué, puis les distances provisoires et les parents modifiés.`, pts: 2,
             corr: [
               { p: String.raw`Notations du cours : $dp(s)$ distance provisoire, un sommet marqué a une distance définitive. À chaque étape on marque le sommet non marqué de plus petite $dp$ (ordre alphabétique à égalité) et on ne met à jour que ses voisins non marqués, seulement si c'est strictement mieux.` },
+              { dij: { from: 'A', e: E4 } },
+              { p: String.raw`Détail des calculs, étape par étape :` },
               { list: [
                 String.raw`Initialisation : $dp(A) = 0$, $dp = \infty$ pour les autres, aucun sommet marqué.`,
                 String.raw`Étape 1 : on marque A (0). $dp(B) = 2$, $dp(C) = 5$, $dp(D) = 9$, parent A pour les trois.`,
