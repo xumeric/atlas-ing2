@@ -4,6 +4,12 @@ import { DOCS } from './data/exos.js';
 
 const DUREE_DEF = 90;   // minutes, sauf si le sujet précise `duree`
 const fr = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+// Question de QCM : « énoncé A. … B. … C. … D. … » -> énoncé puis une proposition par ligne
+const qcm = (t) => {
+  const m = /^([\s\S]*?)\sA\.\s([\s\S]*?)\sB\.\s([\s\S]*?)\sC\.\s([\s\S]*?)\sD\.\s([\s\S]*)$/.exec(t);
+  if (!m) return h('div', { html: rich(t) });
+  return h('div', {}, h('div', { html: rich(m[1]) }), h('ol', { class: 'ds-qcm' }, [2, 3, 4, 5].map((k, i) => h('li', {}, h('b', {}, 'ABCD'[i]), h('span', { html: rich(m[k]) })))));
+};
 const pts = (x) => `${fr(x)} pt${x > 1 ? 's' : ''}`;
 
 /** Blocs d'énoncé et de correction → éléments. */
@@ -27,7 +33,7 @@ export function dsBlocks(blocks) {
 
 // ---- Détail pas à pas d'une correction : un fichier par sujet, chargé seulement quand on ouvre le corrigé.
 const detCache = {};
-const loadDet = (id) => detCache[id] ||= /^an-partiel/.test(id) ? Promise.resolve({}) : import(`./data/ds-det/${/^em-partiel[3-9]$/.test(id) ? 'em-partiels' : id}.js`).then((m) => m.default[id] || {}, () => ({}));
+const loadDet = (id) => detCache[id] ||= /^(an|gr)-partiel/.test(id) ? Promise.resolve({}) : import(`./data/ds-det/${/^em-partiel[3-9]$/.test(id) ? 'em-partiels' : id}.js`).then((m) => m.default[id] || {}, () => ({}));
 function mountDet(el, steps) {
   let n = 0;
   const draw = (focus) => {
@@ -130,7 +136,7 @@ export function mountDS(root, list, { key }) {
           const rate = (v) => { st.marks[id] = st.marks[id] === v ? null : v; if (st.marks[id] == null) delete st.marks[id]; save(); draw(false); };
           const opts = q.pts > 0.5 ? [[0, 'Raté'], [q.pts / 2, 'À moitié'], [q.pts, 'Réussi']] : [[0, 'Raté'], [q.pts, 'Réussi']];
           return h('li', {},
-            h('div', { class: 'ds-ql' }, h('div', { html: rich(q.q) }), h('span', { class: 'ds-qr' }, h('span', { class: 'ds-pts num' }, pts(q.pts)),
+            h('div', { class: 'ds-ql' }, qcm(q.q), h('span', { class: 'ds-qr' }, h('span', { class: 'ds-pts num' }, pts(q.pts)),
               cor ? null : h('button', { type: 'button', class: 'pick ds-one' + (open.has(id) ? ' on' : ''), 'aria-pressed': String(open.has(id)), 'aria-label': `Corrigé de la question ${j + 1}`, onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(false); } }, open.has(id) ? 'Masquer' : 'Corrigé'))),
             cor || open.has(id) ? h('div', { class: 'ds-corr' },
               h('b', {}, 'Correction'), ...dsBlocks(q.corr),
@@ -141,7 +147,7 @@ export function mountDS(root, list, { key }) {
     });
 
     // ---- En-tête d'examen, visible seulement à l'impression
-    const MAT = { em: 'Électromagnétisme', elec: "De l'atome à la puce", an: 'Analyse 3' };
+    const MAT = { em: 'Électromagnétisme', elec: "De l'atome à la puce", an: 'Analyse 3', gr: 'Théorie des graphes' };
     const np = /^Partiel blanc(?: (\d+))?$/.exec(d.td);
     const titre = np ? `Entraînement au partiel n° ${np[1] || 1}` : `Devoir surveillé d'entraînement · ${d.td}`;
     const cut = d.intro.indexOf('Constantes pour tout le sujet');
