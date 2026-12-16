@@ -4,11 +4,15 @@ import { DOCS } from './data/exos.js';
 
 const DUREE_DEF = 90;   // minutes, sauf si le sujet précise `duree`
 const fr = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
-// Question de QCM : « énoncé A. … B. … C. … D. … » -> énoncé puis une proposition par ligne
-const qcm = (t) => {
+// Question de QCM : « énoncé A. … B. … C. … D. … » -> énoncé puis une proposition cliquable par ligne.
+// `c` : { ans (indice choisi), good (indice juste), shown (corrigé affiché), pick(i) }.
+const qcm = (t, c) => {
   const m = /^([\s\S]*?)\sA\.\s([\s\S]*?)\sB\.\s([\s\S]*?)\sC\.\s([\s\S]*?)\sD\.\s([\s\S]*)$/.exec(t);
   if (!m) return h('div', { html: rich(t) });
-  return h('div', {}, h('div', { html: rich(m[1]) }), h('ol', { class: 'ds-qcm' }, [2, 3, 4, 5].map((k, i) => h('li', {}, h('b', {}, 'ABCD'[i]), h('span', { html: rich(m[k]) })))));
+  return h('div', {}, h('div', { html: rich(m[1]) }), h('div', { class: 'ds-qcm', role: 'group' }, [2, 3, 4, 5].map((k, i) => {
+    const on = c.ans === i, cls = c.shown && c.good >= 0 ? (i === c.good ? ' ok' : on ? ' ko' : '') : '';
+    return h('button', { type: 'button', class: 'ds-opt' + (on ? ' on' : '') + cls, 'aria-pressed': String(on), onclick: () => c.pick(i) }, h('b', {}, 'ABCD'[i]), h('span', { html: rich(m[k]) }));
+  })));
 };
 const pts = (x) => `${fr(x)} pt${x > 1 ? 's' : ''}`;
 
@@ -119,7 +123,7 @@ export function mountDS(root, list, { key }) {
         const weak = d.exos.map((e, i) => ({ e, i, r: all.filter((q) => q.exo === i).reduce((s, q) => s + st.marks[q.id], 0) / all.filter((q) => q.exo === i).reduce((s, q) => s + q.pts, 0) })).filter((x) => x.r < 0.5);
         if (weak.length) kids.push(h('p', { class: 'ds-weak' }, `À retravailler en priorité : ${weak.map((x) => `exercice ${x.i + 1} (${x.e.t})`).join(', ')}.`));
       } else if (!done.length) kids.push(h('p', { class: 'ds-weak' }, 'Passe en mode Corrigé une fois le DS terminé, puis note chaque question : la note et le verdict apparaissent ici.'));
-      if (done.length) kids.push(h('button', { type: 'button', class: 'btn', onclick: () => { st.marks = {}; save(); draw(false); } }, 'Effacer ma notation'));
+      if (done.length) kids.push(h('button', { type: 'button', class: 'btn', onclick: () => { st.marks = {}; st.ans = {}; save(); draw(false); } }, 'Effacer ma notation'));
       scoreBox.replaceChildren(...kids);
     };
 
@@ -134,9 +138,12 @@ export function mountDS(root, list, { key }) {
         h('ol', { class: 'ds-q' }, e.q.map((q, j) => {
           const id = `${i}.${j}`;
           const rate = (v) => { st.marks[id] = st.marks[id] === v ? null : v; if (st.marks[id] == null) delete st.marks[id]; save(); draw(false); };
+          // QCM : la bonne lettre est lue dans la correction (« Réponse B. … ») ; cocher une proposition note la question.
+          const good = 'ABCD'.indexOf((/^Réponse ([A-D])\b/.exec(q.corr?.[0]?.p || '') || [])[1] ?? '?');
+          const pick = (k) => { st.ans ||= {}; if (st.ans[id] === k) { delete st.ans[id]; delete st.marks[id]; } else { st.ans[id] = k; if (good >= 0) st.marks[id] = k === good ? q.pts : 0; } save(); draw(false); };
           const opts = q.pts > 0.5 ? [[0, 'Raté'], [q.pts / 2, 'À moitié'], [q.pts, 'Réussi']] : [[0, 'Raté'], [q.pts, 'Réussi']];
           return h('li', {},
-            h('div', { class: 'ds-ql' }, qcm(q.q), h('span', { class: 'ds-qr' }, h('span', { class: 'ds-pts num' }, pts(q.pts)),
+            h('div', { class: 'ds-ql' }, qcm(q.q, { ans: st.ans?.[id], good, shown: cor || open.has(id), pick }), h('span', { class: 'ds-qr' }, h('span', { class: 'ds-pts num' }, pts(q.pts)),
               cor ? null : h('button', { type: 'button', class: 'pick ds-one' + (open.has(id) ? ' on' : ''), 'aria-pressed': String(open.has(id)), 'aria-label': `Corrigé de la question ${j + 1}`, onclick: () => { open.has(id) ? open.delete(id) : open.add(id); draw(false); } }, open.has(id) ? 'Masquer' : 'Corrigé'))),
             cor || open.has(id) ? h('div', { class: 'ds-corr' },
               h('b', {}, 'Correction'), ...dsBlocks(q.corr),
