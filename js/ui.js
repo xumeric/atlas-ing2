@@ -41,7 +41,7 @@ export function daysUntil(d, now = new Date()) {
   const a = paris(now), b = paris(d);
   return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 864e5);
 }
-export const jLabel = (n) => (n > 1 ? `J-${n}` : n === 1 ? 'Demain' : n === 0 ? "Aujourd'hui" : 'Passé');
+export const jLabel = (n) => (n > 1 ? `J-${n}` : n === 1 ? 'Demain' : n === 0 ? "Aujourd'hui" : '')   // partiel passé : aucune étiquette;
 
 // ---- Mémoire locale (confort uniquement) -----------------------------------
 export const store = {

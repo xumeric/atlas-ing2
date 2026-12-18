@@ -92,7 +92,7 @@ function renderSide(route) {
     const open = route.sub === s;
     const onS = open && route.view === 'subject';
     kids.push(h('a', { class: 'nav' + (onS ? ' on' : ''), href: '#' + s.id, style: { '--c': onS ? inv(s.color) : s.color } },
-      h('span', { class: 'dot' }), h('span', { class: 'lbl' }, s.short), h('span', { class: 'j' }, jLabel(daysUntil(new Date(s.exam), now))), pill(onS)));
+      h('span', { class: 'dot' }), h('span', { class: 'lbl' }, s.short), jLabel(daysUntil(new Date(s.exam), now)) ? h('span', { class: 'j' }, jLabel(daysUntil(new Date(s.exam), now))) : null, pill(onS)));
     if (open && s.ready) {
       s.chapters.forEach((c, i) => kids.push(h('a', { class: 'nav sub' + (route.ch?.id === c.id ? ' on' : ''), href: '#' + c.id, title: c.title }, h('span', { class: 'n' }, c.num.match(/\d+/)?.[0] ?? String(i)), h('span', { class: 'lbl' }, c.title), pill(route.ch?.id === c.id))));
       kids.push(h('a', { class: 'nav sub' + (route.view === 'allquiz' ? ' on' : ''), href: `#${s.id}-qcm` }, h('span', { class: 'n' }, '?'), h('span', { class: 'lbl' }, 'QCM de toute la matière'), pill(route.view === 'allquiz')));
@@ -120,7 +120,7 @@ async function viewSubject(root, s) {
   root.append(h('div', { class: 'scroll' }, pad));
   pad.append(col);
   col.append(h('div', { class: 'sub-head' },
-    h('div', { class: 'eyebrow' }, h('span', { class: 'dot' }), examLine(s), h('span', { class: 'chip sun num' }, jLabel(daysUntil(new Date(s.exam), now)))),
+    h('div', { class: 'eyebrow' }, h('span', { class: 'dot' }), ...(new Date(s.exam) > now || jLabel(daysUntil(new Date(s.exam), now)) ? [examLine(s), h('span', { class: 'chip sun num' }, jLabel(daysUntil(new Date(s.exam), now)))] : [`${s.chapters.length} chapitres`])),
     h('h1', {}, s.name), h('p', {}, 'Au programme : ' + s.program.charAt(0).toLowerCase() + s.program.slice(1) + '.')));
   if (s.ready) col.append(h('div', { class: 'sub-actions' }, h('a', { class: 'btn solid', href: `#${s.id}-qcm` }, 'QCM de toute la matière'), h('a', { class: 'btn', href: `#${s.id}-flash` }, 'Flashcards formules'), h('a', { class: 'btn', href: `#${s.id}-fiche` }, 'Fiche veille de partiel'), SUBJECT_DOCS[s.id] ? h('a', { class: 'btn', href: `#${s.id}-docs` }, s.id === 'elec' ? 'Annales et révisions' : s.id === 'gr' ? 'Annales corrigées' : 'Tous les exercices') : null, h('a', { class: 'btn', href: '#' + s.chapters[0].id }, 'Commencer par le ' + s.chapters[0].num.toLowerCase())));
   else col.append(h('p', { class: 'note' }, "Les schémas interactifs et les QCM intégrés de cette matière arrivent dans la prochaine version du site. En attendant, tes cahiers et tes pages d'entraînement sont rassemblés ici."));

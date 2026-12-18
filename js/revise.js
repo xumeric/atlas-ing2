@@ -31,11 +31,13 @@ export const subjectMastery = (s, sum) => { const L = examChapters(s); return L.
 // ---- Programme du jour ----------------------------------------------------
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 export function todayTasks(sums, now = new Date()) {
-  const up = SUBJECTS.filter((s) => s.ready && new Date(s.exam) > now).sort((a, b) => a.exam.localeCompare(b.exam));
+  // Hors période de partiels : toutes les matières prêtes, sans échéance.
+  const fut = SUBJECTS.filter((s) => s.ready && new Date(s.exam) > now).sort((a, b) => a.exam.localeCompare(b.exam));
+  const up = fut.length ? fut : SUBJECTS.filter((s) => s.ready);
   const out = [], nErr = Object.keys(qcmErrors()).length;
   for (const s of up.slice(0, 2)) {
     const F = sums?.[s.id];
-    if (daysUntil(new Date(s.exam), now) <= 1) out.push({ t: 'Relire la fiche de veille de partiel', s, href: `#${s.id}-fiche` });
+    if (fut.length && daysUntil(new Date(s.exam), now) <= 1) out.push({ t: 'Relire la fiche de veille de partiel', s, href: `#${s.id}-fiche` });
     if (F?.due) out.push({ t: `${plural(F.due, 'flashcard')} à réviser`, s, href: `#${s.id}-flash` });
     else if (F?.fresh) out.push({ t: `Apprendre ${Math.min(15, F.fresh)} nouvelles flashcards`, s, href: `#${s.id}-flash` });
     const weak = examChapters(s).map((c) => [qcmRatio(c), c]).sort((a, b) => a[0] - b[0])[0];

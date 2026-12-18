@@ -97,7 +97,7 @@ export function mountHome(root) {
     const planets = SUBJECTS.map((s, i) => {
       const P = planet(stage, s, SLOTS[i % SLOTS.length], STYLES[i % STYLES.length], i);
       const d = daysUntil(new Date(s.exam), now);
-      P.label = stage.label(`<b>${s.short}</b><small>${jLabel(d)} · ${s.chapters.length} chapitres</small>`, P.top, { cls: 'ulabel' });
+      P.label = stage.label(`<b>${s.short}</b><small>${[jLabel(d), s.chapters.length + ' chapitres'].filter(Boolean).join(' · ')}</small>`, P.top, { cls: 'ulabel' });
       P.label.el.style.setProperty('--c', s.color);
       P.days = jLabel(d);
       P.label.el.addEventListener('click', () => focus(P));
@@ -121,7 +121,7 @@ export function mountHome(root) {
       P.moons.forEach((o, i) => { const m = mastery(o.ch, sum); o.m.material.color.copy(GREY).lerp(new THREE.Color(s.color).lerp(new THREE.Color('#ffffff'), 0.5), Math.pow(m, 0.7)); o.m.scale.setScalar(1 + 0.7 * m);
         P.tags[i].el.classList.toggle('ok', m >= 0.8); P.tags[i].el.classList.toggle('off', !inExam.has(o.ch.id)); P.tags[i].html(o.ch.num.replace('Chapitre', 'Chap.') + (m >= 0.8 ? ' ✓' : m > 0.02 ? ` · ${Math.round(m * 100)} %` : '')); });
       const g = subjectMastery(s, sum); P.uni.uProg.value = g;
-      P.label.html(`<b>${s.short}</b><small>${P.days} · ${Math.round(g * 100)} % maîtrisé</small><i style="--p:${Math.round(g * 100)}%"></i>`);
+      P.label.html(`<b>${s.short}</b><small>${[P.days, Math.round(g * 100) + ' % maîtrisé'].filter(Boolean).join(' · ')}</small><i style="--p:${Math.round(g * 100)}%"></i>`);
     });
     paint(null); flashSums().then(paint, () => {});
     // Ouverture : la caméra arrive de loin et se pose sur le système.
@@ -197,7 +197,7 @@ export function mountHome(root) {
   const evCard = h('div', { class: 'card rail-card' }, h('h2', {}, 'Prochains créneaux'), h('div', { class: 'none', style: { color: 'var(--dim)' } }, 'Chargement…'));
   view.append(h('div', { class: 'home-ui' },
     h('div', { class: 'home-title' }, h('h1', {}, 'Atlas ING2'), h('p', {}, 'Une planète par matière, une lune par chapitre : elles s’allument à mesure que tu maîtrises. Touche une planète pour t’en approcher.'), h('div', { class: 'home-spacer' })),
-    h('div', { class: 'home-rail' }, todayCard(), examCard, evCard, offlineCard())));
+    h('div', { class: 'home-rail' }, todayCard(), nextId ? examCard : null, evCard, offlineCard())));
 
   upcoming(5).then((list) => {
     const today = paris(now).key;
